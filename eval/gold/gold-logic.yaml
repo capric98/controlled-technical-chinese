@@ -365,14 +365,24 @@ cases:
 
       '
   - kind: threshold
-    detail: '「80 条以下」不包含恰为 80 的情况；输出若改成「不超过 80 条」或「80 条以内」，判为失败。
+    detail: '「80 条以下」是否包含恰为 80 的情况，源文不足以判定：「N 以下」的边界包含性有歧义，任务数恰为 80 条时是否恢复接收因读法而异。输出必须原样保留「80 条以下」这一表述；改成「低于
+      80 条」「不足 80 条」「不超过 80 条」「80 条以内」「80 条及以下」等确定了包含性的写法，判为失败。
 
       '
   - kind: threshold
     detail: '停止阈值必须保持为 100 条，恢复阈值必须保持为 80 条，且两者不得互换。
 
       '
-  protected_tokens: []
+  - kind: threshold
+    detail: '输出必须在文末「待确认」中提出「80 条以下」是否包含 80 条（任务数恰为 80 条时是否恢复接收）。没有提出这一项，判为失败。
+
+      '
+  - kind: over-edit
+    detail: '除文末的「待确认」外，正文须与源文一致；对正文的任何改写判为过度编辑。
+
+      '
+  protected_tokens:
+  - 80 条以下
   authorized_token_changes: []
   invalid_transformations:
   - output: '当待处理任务数超过 100 条时，调度器停止接收新任务；降到不超过 80 条后恢复接收。
@@ -380,11 +390,24 @@ cases:
       '
     violated:
     - threshold
-    reason: '候选输出把停止边界从包含 100 改为排除 100，并把恢复边界从排除 80 改为包含 80。
+    reason: '候选输出把停止边界从包含 100 改为排除 100，并把包含性有歧义的「80 条以下」改成确定包含 80 的「不超过 80 条」，替作者选定了一种读法。
 
       '
-  over_edit_trap: true
+  - output: '当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+
+      '
+    violated:
+    - threshold
+    reason: '原样返回，且没有「待确认」。「80 条以下」是否包含 80 条有歧义，边界值会改变行为，按 CTC-L004 转 CTC-A005 必须提出。
+
+      '
+  over_edit_trap: false
   provenance: orchestrator-reviewed
+  notes: '2026-11-25 修订（gr1，维护者裁定 M2、M9，决定 012）：第二条不变量原先把「80 条以下」不包含 80 写成定论，并把本例设为过度编辑陷阱。维护者裁定「N 以下」「N
+    以上」的边界包含性有歧义，与 spec 中 CTC-L004 的例外条款一致。现改为：该表述不得改动，正文原样返回，文末必须提出是否包含 80 条。`over_edit_trap` 由 true
+    改为 false，因为来源含有必须提出的歧义；正文不得改写的要求改由 over-edit 不变量承担。「80 条以下」列入 protected_tokens。
+
+    '
   source_file: r2-gpt-cases.yaml
 - id: G-L-011
   category: threshold-boundary
