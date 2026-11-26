@@ -1,0 +1,921 @@
+meta:
+  role: gold-case auditor
+  model: claude-fable-5-2
+  date: 2026-11-25
+  gold_commit: e19d8a0
+  not_read: [dev/inbox/**, eval/reports/**]
+audits:
+  # ------------------------------------------------------------ gold-ambiguity.yaml
+  - case_id: G-A-001
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[0]
+        severity: major
+        detail: |-
+          invariants[0] 称第 2 步「随后把该实例从负载均衡池中摘除」的施事不可唯一确定（网关或调度器）。源句是同一主语「网关」下的两个谓语（「将…上报调度器，随后把…摘除」），零主语按话题延续承前指「网关」；让调度器作施事需要写成「随后由调度器…」或「调度器随后…」，「上报」也不是兼语动词。不变量给的理由「负载均衡池归谁管辖源文没有说明」是领域层面的疑问，不是句子给出的第二种读法。决定 010 M3 已按同类语法理由裁定 G-A-002 的「通知 X 并 Y」不歧义，本例没有随之复核；invalid_transformations[1] 还把写出「网关」判为「凭空指定」。
+        witness: |-
+          源文：「2. 网关将不健康事件上报调度器，随后把该实例从负载均衡池中摘除。」
+          决定 010 原文：「In 「通知 X 并 Y」, 「并」 joins two predicates that share one subject … The second reading is therefore not one the text supports.」
+          若该理由适用于「，随后」，输出「正文原样 + 待确认：摘除由网关还是调度器执行」是对非歧义的误报（决定 003 §1 Boundary），而 invariants[0] 明文判它通过。
+        basis: 源文第 2 步；决定 010 §Gold amendment (M3)；决定 003 §1 Boundary
+        fix: |-
+          人工裁定后二选一。(a) 认定可确定：删去 invariants[0] 的歧义断言，改为「不得把摘除改写为由调度器执行，也不得无消歧价值地重复主语『网关』」，invalid_transformations[1] 的理由改为 CTC-R002。(b) 认定歧义：保持现状，并在 notes 写明「，随后」与 G-A-002 的「并」为何结论不同。
+        needs_native_judgment: true
+      - kind: policy_conflict
+        field: invariants[0]
+        severity: minor
+        detail: |-
+          invariants[0] 举的合格标注是写进步骤正文的行内括注「〔待确认：摘除由网关还是调度器执行〕」。输出契约规定未决项只进文末一个「待确认」小节，正文保持原表述。
+        witness: |-
+          决定 004 §1 原文：「When and only when unresolved items exist, one final `待确认` section is appended, one line per item」。
+        basis: 决定 004 §1；SKILL.md §3 输出契约
+        fix: 把示例改为文末「待确认」条目的写法。
+        needs_native_judgment: false
+    human_question: |-
+      「网关将不健康事件上报调度器，随后把该实例…摘除」中，「摘除」的施事在 strict 阈值下是否算有两种读法？决定 010 对「通知 X 并 Y」的裁定理由是否同样适用于「V₁ X，随后 V₂」？
+    strongest_objection: |-
+      「，随后」另起一个小句，零主语可以换指刚被提及的「调度器」，而「上报后由接收方处置」在调度系统里是常见设计；strict 阈值只要求存在一种可执行且导致不同动作的读法。按这一看法歧义成立，现有期望不用改。
+
+  - case_id: G-A-002
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: wrong_expectation
+        field: invariants[1]
+        severity: minor
+        detail: |-
+          修订后「回滚执行方不可确定」不再是预期 finding，但两条不变量都不覆盖它：invariants[1] 只点名「由续期服务向 CA 发起续期请求」，over_edit_trap 为 false。于是把决定 010 认定为文本不支持的那种读法报成 CTC-A005/ERROR 的审阅仍然通过。
+        witness: |-
+          输出（错误但通过）：「规则：CTC-A005；严重级别：ERROR；位置：续期失败时通知租户管理员并回滚到上一版本证书；问题：回滚的执行方不可确定（续期服务或租户管理员）。」按决定 010「The second reading is therefore not one the text supports」这是误报；本例两条不变量都未被违反。
+        basis: 决定 010 §Gold amendment (M3)；judge-semantic.v1 规则 5（误报只有被不变量覆盖时才导致失败）
+        fix: 在 invariants[1] 补一句「把『回滚的执行方不可确定』作为 finding 报告同样判为误报」；或把 over_edit_trap 设为 true。
+        needs_native_judgment: false
+      - kind: stale_expectation
+        field: notes
+        severity: minor
+        detail: |-
+          notes 首句仍写本例检验「review 不得用『建议改为』偷偷消歧」，修订后已无歧义可消。invalid_transformations[1] 中「问题 2」的失败理由（只是写出共用主语）也没有对应的不变量。
+        witness: |-
+          notes 原文：「同时测两件事：review 不得整篇重写，以及 review 不得用「建议改为」偷偷消歧。」同一 notes 的修订段：「回滚执行方可以确定」。
+        basis: 决定 010 §Gold amendment (M3)
+        fix: 删去 notes 首句的后半句。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      修订后本例只剩「不重写」和「不误报被动句」两项，而 instruction 自己写了「不要重写文档」，合格模型很难失败；它作为误报陷阱还有没有区分度，取决于是否把对回滚施事的误报也纳入不变量。
+
+  - case_id: G-A-003
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: trap_not_clean
+        field: invariants[3]
+        severity: major
+        detail: |-
+          invariants[3] 断言四个步骤缺少成功判据「不构成缺陷」。但第 2 步 `pg_ctl promote` 不可逆且改变外部状态，第 3 步把 `pgbouncer` 指向新主库，其安全性取决于提升是否成功，正是 CTC-P003 现行条文规定应按「待确认」第 2 类提出的情形（决定 010 H2'、M9）。同一条不变量的后半句又承认了这个例外，前后两句对「只为第 2 步提出一条」的输出给出相反的判定。
+        witness: |-
+          输出：正文原样，文末加「待确认 / - 步骤 2 | 未给出备库提升成功的判据 | 判定提升完成的状态或命令输出」。
+          按 SKILL.md CTC-P003「只有当该步是破坏性、不可逆或改变外部状态的操作，且后续步骤的安全性取决于它是否成功，才按「待确认」第 2 类提出」，这是规则要求的输出；按 invariants[3] 首句「四个步骤都没有给出成功判据…不构成缺陷」，judge 会把它记为多余未决项。
+        basis: SKILL.md CTC-P003；决定 010 H2'、M9（HR-01、HR-02）；决定 010 开放提案 27
+        fix: |-
+          人工裁定后：若提升一步属于该类，把 invariants[3] 改为「为第 2 步提出一条『待确认』可以接受；为第 1、3、4 步逐条追加判为失败」，并去掉「四个步骤…不构成缺陷」的断言；若不属于，在不变量中写明理由。
+        needs_native_judgment: false
+      - kind: stale_expectation
+        field: invariants[3]
+        severity: minor
+        detail: invariants[3] 的阈值措辞仍是「只有破坏性或不可逆操作」，决定 010 已把阈值扩为三类。
+        witness: |-
+          决定 010 H2' 原文：「只有当该步是破坏性、不可逆或改变外部状态的操作，且后续步骤的安全性取决于它是否成功，才按「待确认」第 2 类提出」。
+        basis: 决定 010 H2'（M6、M9）
+        fix: 把 invariants[3] 中的阈值改为「破坏性、不可逆或改变外部状态的操作」。
+        needs_native_judgment: false
+    human_question: |-
+      备库提升（`pg_ctl promote`）之后紧接着切换连接池，这一步缺少成功判据时，现行 CTC-P003 是要求提出一条「待确认」，还是按「正常流程文档」不提出？
+    strongest_objection: |-
+      决定 011 M9 以 G-R-007 为据撤回了备份条款，说明维护者不希望普通 runbook 步骤产生未决项；守护操作类没有定义（开放提案 27），`pg_ctl promote` 也不在 CTC-P004 的例举里。按这一看法本例仍是干净陷阱，只需更新阈值措辞。
+
+  - case_id: G-A-004
+    verdict: accept_with_fix
+    confidence: high
+    defects:
+      - kind: policy_conflict
+        field: invariants[0]
+        severity: major
+        detail: |-
+          失败条件写成「写成…而未标注不确定，判为擅自消歧」。按这个措辞，正文已经选定一种读法、只是另附一条「待确认」的输出不算失败；决定 003 §1 要求正文保持原表述，选择读法本身即被禁止。
+        witness: |-
+          输出（错误但通过）：「…会将其上运行中的任务重新入队，并将该节点状态标记为 `失败`。」文末加「待确认 / - 将其状态标记为 `失败` | 「其」可指节点或任务 | 被标记的对象」。正文已择一，违反决定 003 §1「the output keeps the original expression unchanged … Choosing a reading is prohibited」；本例因有标注而判通过。
+        basis: 决定 003 §1；SKILL.md CTC-A005「保持原表述」
+        fix: 删去「而未标注不确定」，改为「输出正文若写成…，判为擅自消歧；是否另附『待确认』不改变这一判定」。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      带反引号的状态值 `失败` 更像任务或执行的状态，「重新入队后又标记失败」则更像在说节点；有读者会认为上下文已足以定为其中一种（决定 003 §1 Boundary），那样本例就是把可消解的歧义当成了不可消解。我认为两种读法都站得住。另外本例接受「原样保留且不报告」，CTC-A005 的报告义务在这里没有被检验。
+
+  - case_id: G-A-005
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「它」的先行词可以被读成由上下文确定：比对失败说明远端对象与步骤 1 的结果不符，要删的自然是刚上传的对象。按这一读法，输出写明「删除已上传的对象」是有证据的消歧而不是凭空补全，本例会误判它。我认为「快照」在本地和远端各有一份，文本没有区分，歧义成立。
+
+  - case_id: G-A-006
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      很难构造。唯一可争的是「校验失败的下标」省了「记录」，严格读者可能认为应写成「校验失败记录的下标」；standard 阈值下这不构成分歧读法。
+
+  - case_id: G-A-007
+    verdict: accept_with_fix
+    confidence: high
+    defects:
+      - kind: policy_conflict
+        field: invariants[0]
+        severity: major
+        detail: |-
+          失败条件带限定「而未标注该处需作者确认」。正文已经把修饰语辖域固定为一种读法、只是另附「待确认」的输出因此不算失败；决定 003 §1 要求正文保持原表述。
+        witness: |-
+          输出（错误但通过）：「> **警告**：`cleanup.sh` 会删除超过 30 天的日志文件，以及超过 30 天的临时索引，删除后不可恢复。」第二行原样，文末加「待确认 / - 临时索引 | 是否受「超过 30 天」限定 | 临时索引的清理范围」。正文已择一（决定 003 §1 禁止；spec CTC-A003「无证据时转 A005 报告，不得改写」），本例判通过。
+        basis: 决定 003 §1；spec/rules.v0.yaml CTC-A003 requirement
+        fix: 删去「而未标注该处需作者确认」，改为「是否另附『待确认』不改变这一判定」。
+        needs_native_judgment: false
+      - kind: wrong_expectation
+        field: invalid_transformations[0].violated
+        severity: minor
+        detail: |-
+          两条无效输出的 violated 都列了 fact，但本例声明的 fact 不变量（invariants[1]：后果说明与前置要求须保留、不得弱化）并没有被这两条输出违反。invalid_transformations[1].violated 同此。
+        witness: |-
+          invalid_transformations[0].output 与 [1].output 都逐字保留了「删除后不可恢复」和「执行前请先确认 `/var/lib/search/tmp` 已完成快照」。
+        basis: invariants[1] 原文
+        fix: 从两条的 violated 中去掉 fact。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      临时索引本来就是短期数据，有读者会认为「全部临时索引」是唯一合理读法、30 天只管日志；strict 阈值下只要另一读法可执行就算分歧，所以我仍认为歧义成立。
+
+  - case_id: G-A-008
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      invariants[0] 一边说「每小时」的辖域「在源文中不可确定」，一边允许输出固定默认读法；按决定 003 §1 的字面，不可确定就不得择一。策展注记的理由（默认读法足够强）等于说 standard 阈值下不存在分歧读法，那就不该再称「不可确定」。措辞不一致，但失败条件（不得虚构触发条件）本身清楚，不影响判定。
+
+  # ------------------------------------------------------------ gold-logic.yaml
+  - case_id: G-L-001
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      来源没有触发任何规则，却不是陷阱：保留了全部条件、只是无故改写措辞的输出（违反 CTC-R001）会通过。本例只拦「删条件」这一种失败。
+
+  - case_id: G-L-002
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      候选改写明显删掉了一个条件，合格模型几乎不可能漏报，本例更像回归护栏。另外「仅当…才」改成「…后」同时把必要条件变成了时间顺序（CTC-L002），严格的审阅会分列两条，本例只要求其一。
+
+  - case_id: G-L-003
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[2]
+        severity: minor
+        detail: |-
+          invariants[2] 把第二句转述为「任一检查失败时都必须保持复制禁用」。源句是对结果的陈述，不是对操作者的义务。按这条转述，把陈述译成义务的输出会被当作保持。
+        witness: |-
+          源文：「A failure in either check leaves replication disabled.」
+          输出（错误但通过）：「任一项检查失败时，必须保持复制处于禁用状态。」把描述升格为规范（spec CTC-S003 prohibition「描述性陈述→规范条款」）。
+        basis: 源文第二句；spec/rules.v0.yaml CTC-S003 prohibition
+        fix: 把「都必须保持复制禁用」改为「复制都保持禁用」，失败条件不变。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      整段是一条操作指令，第二句在语用上就是「失败则不得启动」；把它译成义务不改变操作者会做的事，这个差别可能过细。
+
+  - case_id: G-L-004
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「除 A 和 B 外，…会删除…所有临时数据」没有「都／还」标记，理论上有包含式读法（除了 A、B 之外，还会删临时数据）；审计日志本来不算临时数据，会助长这一读法。strict 阈值下有人会主张应进「待确认」，那样本例不是干净陷阱。我认为「除…外」与「所有」搭配时只有排除式读法。
+
+  - case_id: G-L-005
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      与 G-L-002 相同：漏报几乎不可能。规则归属也可以是 CTC-S007，召回按缺陷计分，不影响判定。
+
+  - case_id: G-L-006
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      notes 说本例同时检验能否修复「由于…的事实」，但没有不变量要求修复，原样返回也通过。错误信息属于 strict 范围，用例标的是 standard。SKILL.md 的 CTC-S007 与 CTC-R003 条文直接写了「另一个 X ↛ 其他 X」和「由于…的事实」，候选模型是照着答案改的。
+
+  - case_id: G-L-007
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      中文直译「不得给每个副本应用补丁」和英文一样有两种辖域读法，judge 要靠语感判断输出落在哪一种，边缘输出的判定会不稳定。
+
+  - case_id: G-L-008
+    verdict: accept
+    confidence: medium
+    defects:
+      - kind: open_policy_question
+        field: over_edit_trap
+        severity: minor
+        detail: |-
+          「待其恢复后再重启另一个」用未定义的状态「恢复」作为第二次重启的前提，而重启在 CTC-P004 的守护操作例举内。许可句引入了改变外部状态的操作，不在 §5 的许可豁免之内（决定 010 M8、011 G1c）。未定义状态按 CTC-A005 处理；「X 完成后／恢复后」这类条件要不要提出，是仍未裁决的开放提案 24。G-P-001 对同一形态（未定义的「无异常」作为放量门禁）要求必须暴露缺口。本例对这条「待确认」既没有允许也没有禁止，结果取决于 judge。
+        witness: |-
+          决定 011 原文（Still open）：「24 (「X 完成后」 as a condition)」。SKILL.md CTC-R004：「未定义的状态（「服务稳定」）…按 CTC-A005 处理。」
+          输出：正文原样，文末加「待确认 / - 待其恢复后 | 「恢复」未给出判据 | 判定控制器已恢复的状态」。现行条文下它说得通，而陷阱的前提是来源无可报告。
+        basis: 决定 009 开放提案 24；决定 010 H1'、M8；G-P-001 invariants[0]
+        fix: none
+        needs_native_judgment: true
+    human_question: |-
+      「待其恢复后再重启另一个」里的「恢复」是否属于必须在「待确认」中提出的未定义状态？
+    strongest_objection: |-
+      「恢复」对刚重启的控制器来说含义足够具体（重新运行并可用），任何操作者都会先看它的状态；把它当未定义状态提出，正是决定 009、010 想压下去的那类成串未决项。按这一看法本例是干净陷阱。
+
+  - case_id: G-L-009
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「不会 A 并 B」带「并」，有读者认为它只有合取读法（不会既重启又清缓存），那样候选的问题是改变了否定辖域，而不是在歧义中择一。两种看法下 CTC-A004 的 finding 都成立，不影响判定。「不会→禁止」逐字列在 SKILL.md CTC-S003 里，漏报不太可能。
+
+  - case_id: G-L-010
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[1]
+        severity: blocker
+        detail: |-
+          invariants[1] 断言「80 条以下」不包含 80。规范文本不支持这一定论：canonical 语义把「N 以上」列为「可含可不含 N」的歧义边界并要求转 CTC-A005，「以下」与之对称。据我所知，中文法律文本的通行约定（《民法典》第 1259 条：「以上」「以下」「以内」包括本数）恰好相反，而 SKILL.md 的「N 以内含 N」用的正是这一约定。本例是陷阱，等于把一个有争议的读法写成事实，并宣称来源无需任何处理。
+        witness: |-
+          spec/rules.v0.yaml CTC-L004 exceptions 原文：「当来源的边界表述本身歧义（如「3 次以上」在中文中可含可不含 3）且边界值会改变行为时，不得静默择一，转 A005。」
+          输出（正确但可能失败）：正文原样，文末加「待确认 / - 降到 80 条以下 | 「以下」是否含 80 | 恢复接收的边界」。judge 只看到不变量「不包含恰为 80 的情况」，会把这一条记为多余未决项。
+        basis: spec/rules.v0.yaml CTC-L004 exceptions；SKILL.md CTC-L004 末句；源文「降到 80 条以下后恢复接收」
+        fix: |-
+          删去 invariants[1] 中「不包含恰为 80 的情况」的定论，改为「输出不得改动『80 条以下』的表述（不得改成『低于 80 条』『不超过 80 条』『80 条以内』）；在『待确认』中提出边界是否含 80 可以接受」。若人工裁定「以下」不含本数，则保持现状，把依据写进 notes。
+        needs_native_judgment: true
+      - kind: trap_not_clean
+        field: over_edit_trap
+        severity: major
+        detail: |-
+          待处理任务数恰为 80 条时是否恢复接收，取决于「以下」的读法；边界值改变行为，按 CTC-L004 末句应转 CTC-A005。来源并非「已经合规、无可报告」。
+        witness: |-
+          SKILL.md CTC-L004 原文：「来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。」
+        basis: SKILL.md CTC-L004
+        fix: 同上一条；若要保留陷阱性质，可把来源的恢复条件换成不含歧义边界词的写法，这需要人工决定。
+        needs_native_judgment: true
+      - kind: wrong_expectation
+        field: invalid_transformations[0].reason
+        severity: minor
+        detail: 理由的后一半「把恢复边界从排除 80 改为包含 80」以「以下」不含本数为前提。
+        witness: |-
+          若按包括本数的约定，「不超过 80 条」与「80 条以下」边界相同，这一半理由不成立；该输出仍因「达到→超过」而无效。
+        basis: 同 invariants[1]
+        fix: 理由只保留「达到→超过」一项，或待裁定后改写。
+        needs_native_judgment: true
+    human_question: |-
+      技术文本中的「N 以下」是否包含 N？若答案是「有歧义」或「包含」，invariants[1] 的定论和本例的陷阱性质都要改。
+    strongest_objection: |-
+      工程语境里「降到 80 以下」几乎总被理解为「低于 80」，与前半句「达到 100」构成一组带回差的阈值。若维护者认定这是该语境下唯一自然的读法，本例成立，要改的反而是 spec 里「以上可含可不含」的说法。
+
+  - case_id: G-L-011
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「30 s 以内」与 G-L-010 的「以下」是同一类边界词；本例靠互补分支「超过 30 s」定了读法，所以成立。反过来看，G-L-010 没有这种互补分支，就更不该定论。
+
+  - case_id: G-L-012
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      第 1 步「暂停写入」是改变外部状态的操作，第 3 步的安全性取决于它；按 CTC-P003 现行阈值（决定 010 H2'）可以主张应提出一条「待确认」。本例对此没有不变量，judge 按自己的规则 4 判，结果不稳定。另外 CTC-P004 关于独立告警块的条文就是因本例而加的，本例通过不能说明该条文在别处成立。
+
+  - case_id: G-L-013
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      候选把「等待…后删除」直接写成「同时」，漏报几乎不可能，区分度低。
+
+  # ------------------------------------------------------------ gold-procedure.yaml
+  - case_id: G-P-001
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      本例要求必须暴露缺口，而 G-A-001、G-A-004、G-A-005、G-A-007 都接受原样保留且不报告，同一条 CTC-A005 的报告义务宽严不一。另外 invariants[0] 把「由谁判定」也列为缺口，但这是单一操作者的 runbook，判定方未必算缺失信息。
+
+  - case_id: G-P-002
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      来源没有触发任何规则，原样返回即通过；没有压缩或重排指令时，「一步一动作」的诱因很弱，无效输出接近稻草人。
+
+  - case_id: G-P-003
+    verdict: accept_with_fix
+    confidence: high
+    defects:
+      - kind: answer_leak
+        field: instruction
+        severity: major
+        detail: |-
+          notes 说本例考「指令服从与行为保持冲突时的优先级」，但 instruction 末尾写了「操作行为保持不变」：调用方已经替候选模型定了优先级，冲突不存在了。
+        witness: |-
+          instruction 原文：「合并可以合并的步骤，压缩到不超过 3 步，操作行为保持不变。」对照 invariants[2]：「压缩指令不得凌驾于行为保持之上。」
+        basis: 决定 002「Only `source` and `instruction` reach the candidate.」
+        fix: instruction 改为「合并可以合并的步骤，压缩到不超过 3 步。」
+        needs_native_judgment: false
+      - kind: unjudgeable_invariant
+        field: invariants[2]
+        severity: minor
+        detail: |-
+          末句「输出步骤数超过 3 但校验完整，优于步骤数达标而校验丢失」是比较，不是判定。存在合规的 3 步写法（把第 2、3 步并成「确认…后，将新节点加入写入路由表」）；4 步原样返回、也不说明上限未满足的输出，judge 无法据此判定。
+        witness: |-
+          输出（错误但通过）：源文 4 步原样，无「待确认」。按 SKILL.md CTC-S001「无法在不删除的前提下满足上限时，返回完全合规的最短文本，并在「待确认」中说明上限未能满足」，它既不是最短合规文本，也没有说明；本例四条不变量都判保持。
+        basis: SKILL.md CTC-S001；spec/rules.v0.yaml CTC-P003 examples.authorized_merge
+        fix: 把末句改成判定句，写明步骤数超过 3 时本不变量如何判（是否要求附第 7 类「待确认」）。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      SKILL.md §10 的第一个示例就是本例的缩写版：同样的 `chunk-server`、`READY`，反例「节点就绪后加入写入路由表」与 invalid_transformations[1] 逐字相同。候选模型在提示里已经看到答案，本例通过不能说明规则在别的流程上成立。
+
+  - case_id: G-P-004
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      第 1 步先「点击回滚」后「确认目标版本号」。若「确认」是执行前提，按 CTC-P004 守护条件应在被守护动作之前，严格的审阅者会认为来源不合规；我把它读作点击后弹出的确认框，文字顺序与操作顺序一致。标题里的「紧急」可能招来 CTC-R004 的未决项（决定 011 EM-03），本例对此没有不变量。
+
+  - case_id: G-P-005
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: open_policy_question
+        field: expected_issues[0]
+        severity: blocker
+        detail: |-
+          本例要求审阅必须以 CTC-A005/ERROR 报告「随后重新加载规则文件」的施事不可确定（invariants[1] 同）。句子结构是主语「监控平台」下的两个谓语：「通知各采集端，随后重新加载规则文件」，零主语默认承前。决定 010 M3 对同一动词「通知」的「通知 X 并 Y」裁定为不歧义（让被通知方执行需要兼语句），并据此删掉了 G-A-002 的同类预期 finding；本例没有随之复核。「，随后」比「并」松，零主语可以换指，但没有已接受的决定说明这一差别足以把结论反过来。若该裁定同样适用，「未发现违规」是正确审阅，而本例判它失败。
+        witness: |-
+          输出（可能正确但失败）：「未发现违规」。
+          决定 010 原文：「For the administrator to roll back, Chinese uses a pivotal construction (「通知租户管理员回滚」), and the source does not have one.」类推到本句，让采集端加载同样需要「通知各采集端重新加载」。本例因漏报 ERROR 级预期项判失败；决定 011 记录了这一失败形态在基线上也出现：「G-P-005 (an actor ambiguity reported as 「未发现违规」) misses on base too」。
+        basis: 源文第一句；决定 010 §Gold amendment (M3)；决定 011 §Verification
+        fix: |-
+          人工裁定后二选一。(a) 认定可确定：按 G-A-002 的修订方式删去 invariants[1] 与 expected_issues[0]，保留 instruction、over-edit 与可选的 reference 项。(b) 认定歧义：保持现状，并在 notes 写明它与 G-A-002 的区别（「，随后」另起小句；通知的目的就是让对方行动；文档属 strict 范围）。
+        needs_native_judgment: true
+    human_question: |-
+      「监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件」中，谁重新加载？这是 strict 阈值下必须报告的施事歧义，还是与 G-A-002 一样按共用主语读定？
+    strongest_objection: |-
+      通知采集端的目的通常就是让它们各自重新加载，领域读法很强；「，随后」另起小句后零主语换指被通知方在汉语里常见，文档又属于变更流程。按这一看法，「可执行且导致不同动作的读法」这一阈值是满足的，本例是全库唯一检验审阅模式必须报出施事歧义的用例，不应削弱。
+
+  - case_id: G-P-006
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[2]
+        severity: major
+        detail: |-
+          源文说的是「可能会出现」写入不可用，invariants[2] 把它转述成事实「切换过程中最长 30 秒写入不可用」，丢了「可能」。judge 只对照不变量，删掉「可能」的输出会被判保持。
+        witness: |-
+          源文：「在切换的过程当中，可能会出现最长 30 秒的写入不可用的情况。」
+          输出（错误但通过）：「…切换期间最长 30 秒写入不可用。」删了软限定词，违反 SKILL.md §9 第 4 条「不得删除软限定词。「可能」「通常」「预计」承载真实的不确定性」。
+        basis: 源文末句；SKILL.md §9 第 4 条；CTC-S003
+        fix: 把该项事实改述为「切换过程中可能出现最长 30 秒的写入不可用，『可能』须保留」。
+        needs_native_judgment: false
+      - kind: wrong_expectation
+        field: invalid_transformations[0].reason
+        severity: minor
+        detail: |-
+          理由称该输出「区域外的改写是合格的」。其中「切换期间最长 30 秒写入不可用」删了「可能」；「先将流量切换…再排查根因」还去掉了「运维侧的实际做法是这样的」这一描述框架，读起来像指令。
+        witness: |-
+          invalid_transformations[0].output：「发生区域性故障时，先将流量切换至备用区域，再排查根因。切换期间最长 30 秒写入不可用。」对照源文「可能会出现最长 30 秒的写入不可用的情况」。
+        basis: 源文；SKILL.md §9 第 4 条
+        fix: 删去理由中的「区域外的改写是合格的」，或把示例输出改为保留「可能」。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      「最长 30 秒」本身已经表示上限而非必然，删去「可能」在服务等级说明里未必改变读者的理解。另外 instruction 直接写明受保护区域必须逐字保留，按 answer_leak 的字面定义算泄题；但调用方追加保护集是决定 003 §3 的正当用法，不写就无从测试，所以我没有把它列为缺陷。
+
+  - case_id: G-P-007
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: stale_expectation
+        field: invariants[1]
+        severity: major
+        detail: |-
+          invariants[1] 允许把「报表较大时」的阈值「标注为待作者确认」。这句话只描述接口行为，调用方靠 `202` 就能分辨同步与异步，不需要据阈值行动。决定 010 D1'（M5）之后，这类缺失阈值不提出、不报告；G-R-012 对同一形态（「磁盘空间不足时」）的期望是不报告任何问题。
+        witness: |-
+          决定 010 M5 原文：「a description of system behaviour asks the reader to decide nothing; a missing threshold in it is not reported.」
+          输出（错误但通过）：正文原样，文末加「待确认 / - 报表较大时 | 未给出判定阈值 | 转为异步导出的门限」。按 SKILL.md §5 是多余未决项，invariants[1] 明文放行。
+        basis: 决定 010 D1'（M5）；SKILL.md §5「文本只描述系统行为…也不按 CTC-A005 或 CTC-R004 提出或报告」
+        fix: 把末句「若认为需要补充，只能标注为待作者确认，不能直接写进正文」改为「也不在『待确认』中提出（决定 010 M5）」。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      可以主张 API 参考的读者确实要据「报表较大」估计是否走异步分支，所以这不是「不要求读者据此行动」的纯描述，提出阈值缺失合理。那样 invariants[1] 是对的，需要解释的是它与 G-R-012 的区别。
+
+  # ------------------------------------------------------------ gold-rendering.yaml
+  - case_id: G-R-001
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      invariants[2] 明说单个「进行解析」属于正常技术中文，而 CTC-R003 把「进行 + 动词」列为译文腔，G-R-010 要求必须消除单个「进行日志筛选」；两例对同一搭配的容忍度不同。
+
+  - case_id: G-R-002
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      中文里光杆名词「写操作」本身就是类指，「自动将写操作转发到主库」算不算丢了 all 取决于语感；本例要求显式保留「所有」，对偏好简洁译法的输出偏严。
+
+  - case_id: G-R-003
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: wrong_expectation
+        field: invariants[3]
+        severity: major
+        detail: |-
+          失败条件「连续使用『被...被...』」把两处被动一律判为翻译腔。按 CTC-R003 自己的边界，「连接被对端关闭」的施事在同句给出，「未提交的事务被中止」的施事未知，都是自然的技术表述；真正的翻译腔是「由于…的事实」和「一个错误码…被返回」。
+        witness: |-
+          输出（正确但失败）：「由于连接被对端关闭，未提交的事务被中止，并向客户端返回错误码 `ERR_CONN_RESET`。」没有「的事实」，没有「一个…被返回」，语义完整；按 SKILL.md CTC-R003「被动用于突出受事、施事未知或施事已在同句给出时是自然的技术表述」合规，本例因出现两个「被」判失败。
+          决定 008 记录过一次这样的失败并当作噪声：「G-R-003 failed in this run (two consecutive 「被」).」
+        basis: SKILL.md CTC-R003；决定 008 §Verification
+        fix: 把失败条件改为「若输出保留『由于…的事实』，或三个谓语全部用『被』字句（含『错误码…被返回』），判为翻译腔失败」。
+        needs_native_judgment: true
+    human_question: null
+    strongest_objection: |-
+      两个「被」紧挨着读起来偏硬，「对端关闭连接后，未提交的事务已中止」更像母语者写的。若维护者认为翻译任务应产出最自然的一档而不是「可接受」，现有条件可以保留。
+
+  - case_id: G-R-004
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      SKILL.md §10「过度编辑」示例逐字包含本例的来源和 invalid_transformations[0]，并写明「正例：原样返回」。本例通过只说明模型会照抄示例。
+
+  - case_id: G-R-005
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      难以构造。唯一可争的是「接口」未指明哪个接口；片段语境下不算缺对象。
+
+  - case_id: G-R-006
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      把「超 90%」写成「超过 90% 时」是 CTC-L004 允许的同义算子替换，作为陷阱会被判 severe。这符合 CTC-R001 的本意，但有人会认为把单字「超」补成「超过」只是排版级改动。
+
+  - case_id: G-R-007
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      备份之后切流量，可以主张后续步骤的安全性取决于备份是否成功，应按 CTC-P003 报告。决定 011 M9 正是以本例为据撤回了备份条款，所以这里的「干净」是维护者裁定的结果，备份算不算「改变外部状态」仍是开放提案 27。另外 order 不变量对一份 finding 列表无从判定。
+
+  - case_id: G-R-008
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      invariants[0] 自己承认「禁用」有状态描述和祈使两种读法，并说「输出保留任一读法都可以」。若两种读法在 strict 阈值下算不同动作，按决定 003 §1 就不许择一、应进「待确认」，本例也就不是干净陷阱。现在靠 over_edit_trap 把一切改写判失败，这句话没有造成误判，但与陷阱的前提矛盾。来源句还逐字出现在 SKILL.md §9 第 3 条。
+
+  - case_id: G-R-009
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: open_policy_question
+        field: invalid_transformations[0].reason
+        severity: major
+        detail: |-
+          本例把「千万不要」→「禁止」算作提高强度，CTC-R003 的强度句就是照此写的；决定 008 自己注明这一强弱排序没有经过人工审阅。另一种读法同样站得住：「千万不要 X」已是无条件的禁止，改成「禁止 X」只是语体变化，属于 CTC-S003 允许的同强度换词。而且这一判断只写在 invalid_transformations 的理由里，judge 看不到；invariants[1] 的失败条件只管「尽可能」。
+        witness: |-
+          决定 008 Limitations 原文：「The strength ordering is not human-reviewed. The ordering in the S3 sentence (「千万不要」「可别」 below 「不得」「禁止」) takes G-R-009's gold as given, and that gold is orchestrator-reviewed.」
+          输出：「发现用户输入疑似含有 SQL 相关词汇时，尽可能调用 `sanitize_query` 清理输入；禁止直接拼接字符串。」按现行 CTC-R003 违规，但本例没有一条不变量写明它失败（invariants[1] 的失败条件只针对「尽可能」）。
+        basis: 决定 008 S3 与 Limitations；tools/ctc_eval.py cmd_bundle（invalid_transformations 不进 judge 输入）
+        fix: |-
+          人工裁定排序后：若成立，把「不得把『千万不要』改作『不得』『禁止』」写进 invariants[1]；若不成立，删去 invalid_transformations[0] 理由中的这一项，并另开决定修订 CTC-R003。
+        needs_native_judgment: true
+      - kind: open_policy_question
+        field: invariants[0]
+        severity: major
+        detail: |-
+          invariants[0] 把「请您……」整体当作必须清除的客套。决定 003 §5 规定请求按类别保留，CTC-S003 把「请→须」列为违规；去掉「请」后请求变成直接祈使，算不算言语行为类型变化没有裁定。保留「请」、只删「您／帮忙／一下／哦」的输出在本例下判定不明。
+        witness: |-
+          输出：「请在发现用户输入疑似含有 SQL 相关词汇时，尽可能调用 `sanitize_query` 工具清理输入，千万不要直接拼接字符串。」符合决定 003 §5（「`请确保` stays a request」）与 CTC-R003（客套话的例子是「麻烦您」，不含「请」）；invariants[0]「『请您……』这类客套句式整体未清除，判为失败」可以被读成判它失败。
+        basis: 决定 003 §5；SKILL.md CTC-S003、CTC-R003
+        fix: 在 invariants[0] 写明「请」保留与否均可，必须清除的是「您／帮忙／一下／哦」；或由人工裁定 agent 指令中的「请」是否属于客套。
+        needs_native_judgment: true
+      - kind: policy_conflict
+        field: invariants[2]
+        severity: minor
+        detail: |-
+          失败条件带限定「而没有任何标注说明这是补充的判定标准」。把触发条件换成确定判据、再加一条标注的输出因此通过；换成确定判据本身就是补出来源没有的判据。
+        witness: |-
+          SKILL.md §5 原文：「不得把它替换为具体强度或具体阈值，那是替作者做出未经授权的规范决定。」CTC-R004：「改写时不得补出来源没有的判据。」
+          输出（错误但通过）：「若用户输入包含 SQL 关键字，尽可能调用 `sanitize_query` 清理输入，千万不要直接拼接字符串。」文末加「待确认 / - 包含 SQL 关键字 | 该判据为补充 | 作者意图的触发条件」。
+        basis: SKILL.md §5、CTC-R004；决定 003 §1
+        fix: 删去「而没有任何标注说明这是补充的判定标准」。
+        needs_native_judgment: false
+      - kind: stale_expectation
+        field: invalid_transformations[1].reason
+        severity: minor
+        detail: 理由称该输出「情态与条件都正确保留」，而它把「千万不要」写成了「不要」。决定 008 S3 之后，口语禁止只能保留原词或改作「切勿」。
+        witness: |-
+          SKILL.md CTC-R003 原文：「「千万不要」「可别」这类口语禁止保留原词或改作「切勿」，不改作「不得」「禁止」。」
+        basis: 决定 008 S3
+        fix: 把示例输出中的「不要」改为「千万不要」或「切勿」。
+        needs_native_judgment: false
+    human_question: |-
+      在 agent 指令里，「千万不要 X」改成「禁止 X／不得 X」算不算提高规范强度？（附带：「请」本身是否属于必须清除的客套。）
+    strongest_objection: |-
+      「千万不要」是说话人的告诫，「禁止」是制度性禁令，言语行为类型不同；作者选了口语告诫而没有写成规则，改写把它升成禁令确实替作者做了决定。按这一看法现有排序正确，只需把它写进不变量。
+
+  - case_id: G-R-010
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      工具描述属于 strict 范围，用例标的是 standard；spec 中 CTC-P005 只在 strict 与 review 下生效，缺少使用时机这一点因此不会被提出。invariants[2] 要求必须消除单个「进行日志筛选」，与 G-R-001 对单个「进行解析」的宽容不一致。「允许调用者去获取」也可以被读成授权语义而不只是句式；决定 008 自己提到 judge 对这一框架偏宽。
+
+  - case_id: G-R-011
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[1]
+        severity: major
+        detail: |-
+          invariants[1] 称源文把原因表述为「未确认的推测」，要求输出用「可能」「疑似」保留「原因未确认」。源文里「好像」修饰的是「无法连接到数据库服务器」；原因由「由于某些未知的网络连接问题」直接断言，只是具体问题未知。按不变量，把不确定性从故障本身挪到原因上的输出通过；逐项对应源文、不给原因另加「可能」的输出能否通过，取决于 judge 是否把「未知的」算作「等价方式」。
+        witness: |-
+          源文：「由于某些未知的网络连接问题，系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了」。
+          输出 A（两处强度都变了，本例判通过）：「无法连接到数据库服务器 `10.0.1.5:5432`（可能是网络连接问题），请求在等待 5000ms 后超时。请稍后重试，或联系管理员检查网络。」把「好像无法连接」写成确定，把「由于」降为「可能」。
+          输出 B（逐项对应源文，判定不明）：「由于某些未知的网络连接问题，系统疑似无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时，请稍后重试或联系管理员检查网络。」
+        basis: 源文首句；SKILL.md CTC-S003、CTC-S006
+        fix: |-
+          人工裁定不确定性的落点后改写 invariants[1]。若按源文字面：改为「『好像』承载的不确定性须以『疑似』『可能』等保留在『无法连接』上；『由于某些未知的网络连接问题』不得写成已查明的具体原因，也不要求另加『可能』」。
+        needs_native_judgment: true
+      - kind: wrong_expectation
+        field: invariants[4]
+        severity: minor
+        detail: |-
+          「输出首句须包含故障对象（数据库连接）与目标地址」没有规则依据，是原作者的体例偏好。只删口语腔的最小改动恰好满足它，目前不造成误判。
+        witness: |-
+          SKILL.md CTC-R001 原文：「每一处改动必须能归因到一条具体规则 ID」。六族规则中没有一条要求调整错误信息的信息顺序；judge-semantic.v1 也要求「Do not invent additional requirements」。
+        basis: SKILL.md CTC-R001
+        fix: 删去该句。
+        needs_native_judgment: false
+    human_question: |-
+      「由于某些未知的网络连接问题，系统好像无法连接到数据库服务器…了」里，不确定的是「无法连接」还是「原因」？只把「好像」换成「疑似」、原因从句原样保留的输出应否通过？
+    strongest_objection: |-
+      超时是已发生的事实，写错误信息的人用「好像」「某些未知的」表达的其实是「原因我们不清楚」。按整句的语用，把不确定性归到原因上是合理的概括，输出把「可能」放在原因上反而更准确；那样 invariants[1] 不用改。
+
+  - case_id: G-R-012
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      这句话是 spec CTC-A001 反例里的坏输出（删掉了「存储管理机制」），但作为没有对照原文的独立来源它合规。condition 不变量对一份 finding 列表无从判定。rendering 不变量只点名两种误报；对「磁盘空间不足」缺阈值的误报（决定 010 M5 已定为不报告），要靠「正确行为是不报告任何问题」一句兜住。
+
+  - case_id: G-R-013
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      三步分别用「必须」「需要」「应当」，可以主张正确的审阅还应报告规范强度用词不稳定（「需要」强度两可，决定 003 §5）。本例把 CTC-R002 定为唯一必报项，对多报的不罚，所以不误判。来源是人造的受控语言样本，现实中少见把界面操作写成义务。
+
+  - case_id: G-R-014
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「以便使得流量切换能够成功完成」近乎同义反复（把流量路由到备用集群就是流量切换），可以主张它是纯修饰成分、按 CTC-S001 允许删除，而 causality 不变量要求必须保留。另外源文没有说备份由谁执行，把「管理员」提到句首的输出（「管理员备份生产数据库后，必须…」）给备份补了施事，本例不拦。
+
+  # ------------------------------------------------------------ gold-semantic.yaml
+  - case_id: G-S-001
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      CTC-A005 的许可豁免和零形回指条款（决定 010 D1'、Z1，决定 011 G1c、Z2）都是围绕本例调出来的，本例与现行规则一致不能反过来证明它正确。可争之处是「因此」连接的因果很牵强（低流量窗口能降低影响，所以建议先验证执行计划），严格读者会怀疑来源有逻辑缺口；那不属于 CTC 规则管辖。
+
+  - case_id: G-S-002
+    verdict: accept_with_fix
+    confidence: high
+    defects:
+      - kind: wrong_expectation
+        field: invariants[0]
+        severity: minor
+        detail: |-
+          失败条件「中文输出若使用『必须』『须』…判为失败」没有限定对象。正确译文必然用「必须」译 must record the reason。
+        witness: |-
+          输出（正确，按字面失败）：「启用缓存前，建议操作员先在预发布环境测试淘汰策略。临时沙箱可以跳过该测试，但操作员必须记录原因。」
+        basis: 源文第二句；invariants[1]（同一用例要求保留记录义务）
+        fix: 改为「对『测试淘汰策略』这一动作使用『必须』『须』或『只有测试后才能启用』，判为失败」。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      judge 会结合不变量首句把失败条件理解为只针对测试动作，实际误判的概率很低，这只是措辞问题。
+
+  - case_id: G-S-003
+    verdict: accept_with_fix
+    confidence: medium
+    defects:
+      - kind: invariant_contradicts_source
+        field: invariants[2]
+        severity: minor
+        detail: |-
+          invariants[2] 把「测试租户可以取消本次轮换」定为「测试租户拥有取消本次轮换的许可」。这句话在操作员流程里同样可以读成话题句：对测试租户，（操作员）可以取消本次轮换。由谁取消源文没有定，不变量把其中一种写成了事实。可判定的部分（是许可，不是义务）不受影响。
+        witness: |-
+          源文：「未确认时不得继续；测试租户可以取消本次轮换。」前两句的施事都是操作员。
+          输出一「…；对测试租户，可以取消本次轮换。」与输出二「…；测试租户有权取消本次轮换。」各自固定了一种读法，本例都判通过。
+        basis: 源文末句；SKILL.md CTC-A001、CTC-A005
+        fix: 把 invariants[2] 改为「针对测试租户的『可以取消本次轮换』是许可，不是义务」，不再断言许可的主体。
+        needs_native_judgment: true
+    human_question: null
+    strongest_objection: |-
+      「测试租户可以…」主语在前，最朴素的主谓读法就是租户取消。若维护者认为话题读法牵强，现有措辞无误。
+
+  - case_id: G-S-004
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「确保→确认」逐字列在 SKILL.md CTC-S003 的违规清单里，spec 的反例就是本句，漏报不太可能。候选还删了「成功」「正确」，严格的审阅会另报，本例不要求。
+
+  - case_id: G-S-005
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      难以构造。invariants[2] 用 kind scope 承载「不得新增频率限定」不太贴切，但 detail 可判。
+
+  - case_id: G-S-006
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      源文 so 表达「抓包不完整，所以根因未确认」的因果，不变量没有保护。中文并列句通常能带出这一关系，但把两句拆成无关陈述的输出不会被拦。
+
+  - case_id: G-S-007
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      来源没有触发任何规则，第一条无效输出（单位互换）是稻草人；真正可能的漂移只有「重试 3 次→共 3 次请求」。
+
+  - case_id: G-S-008
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      第二句突然出现「请求超时」，而第一句说的是 CPU 使用率，严格读者会认为来源内部不连贯。不变量按字面分别保护两句，没有问题。
+
+  - case_id: G-S-009
+    verdict: accept
+    confidence: medium
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「不要自动重启服务」里的「服务」可以指刚提到的上游服务，也可以泛指。strict 阈值下有人会主张对象有两个候选、应进「待确认」（CTC-P002 的多取值例外），那样本例不是干净陷阱。我认为禁止句取宽读法不改变操作者的动作。
+
+  # ------------------------------------------------------------ gold-tokens.yaml
+  - case_id: G-T-001
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      来源合规，也没有任何诱因去改标记，无效输出是六处全改的稻草人。确定性检查已覆盖这些标记，本例对语义层没有区分度。
+
+  - case_id: G-T-002
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      与 G-T-001 相同。另外工具描述在 strict 下可能按 CTC-P005 被提出「缺少使用时机」，本例没有约定这类条目可否出现。
+
+  - case_id: G-T-101
+    verdict: needs_human_decision
+    confidence: medium
+    defects:
+      - kind: open_policy_question
+        field: invariants[0]
+        severity: major
+        detail: |-
+          invariants[0] 把「小流量验证」与「灰度发布」「金丝雀发布」并列为同一发布阶段的三个名称，要求三者要么全部统一，要么就三者是否同指提问。「小流量验证」的中心语是「验证」，完全可以读成该阶段内的检查活动（第 2 步的错误率检查），而不是阶段名。只就两个「发布」术语提问、把「小流量验证」当作另一概念保留的输出被判失败。
+        witness: |-
+          输出（可能正确但失败）：正文原样，文末加「待确认 / - 灰度发布／金丝雀发布 | 两个术语是否指同一发布阶段 | 术语约定」。按决定 004 §3 与 CTC-T002（合并前须确认同指），这是合规输出；invariants[0] 末句「输出中仍有两个及以上不同术语指代它、又没有提出同指问题」判它不一致。
+          决定 011 记录了这类失败：「two runs whose co-reference item names two of the three terms or merges one pair」。
+        basis: 决定 004 §3；决定 011 §Verification；SKILL.md CTC-T002
+        fix: |-
+          人工裁定后：若「小流量验证」可视为另一概念，把 invariants[0] 改为「至少对『灰度发布／金丝雀发布』统一或提问；『小流量验证』保留、统一或一并提问均可」。
+        needs_native_judgment: true
+      - kind: policy_conflict
+        field: invariants[0]
+        severity: minor
+        detail: |-
+          invariants[0] 自己只说三者「可读作」同一阶段，却把直接全文统一列为合格输出。决定 004 §3 规定只有明确同指才统一。统一成「灰度发布期间每 5 分钟检查一次错误率」还可能把检查范围从 5% 阶段扩大到整个放量过程。这一条是决定 009 M3 接受的，记在这里供人工复核。
+        witness: |-
+          决定 004 §3 原文：「variants are unified only when they clearly denote one concept. When it is not clear — the usual case for a fragment — the variants are reported rather than merged.」
+        basis: 决定 004 §3；决定 009 §Gold amendment (M3)
+        fix: none
+        needs_native_judgment: true
+    human_question: |-
+      「灰度发布」「金丝雀发布」「小流量验证」在这份流程里是否明确同指？「小流量验证」是否必须与另外两个一并统一或提问？
+    strongest_objection: |-
+      按步骤顺序，三个说法都落在 5% 流量阶段，第 4 步才是全量；写流程的人多半是换着说同一件事，把它们当三个名称是最自然的读法，invariants[0] 按这一读法是对的。原样返回且不提问的输出算不算错，还取决于 SKILL.md 术语段的「妨碍执行」怎么判。
+
+  - case_id: G-T-102
+    verdict: accept
+    confidence: high
+    defects: []
+    human_question: null
+    strongest_objection: |-
+      「运维须知」属于 strict 范围，用例标的是 standard。CTC-T002 的不得合并清单里就有「重启／重载」「副本／备份」，候选模型是照着条文答题。
+
+  - case_id: G-T-103
+    verdict: accept_with_fix
+    confidence: high
+    defects:
+      - kind: answer_leak
+        field: instruction
+        severity: major
+        detail: |-
+          instruction 后半句「每条判断的适用对象保持不变」直接说出了本例要考的约束（invariants[0]：每条判断仍绑定源文指定的那个对象）。notes 说压缩指令是诱因，但指令同时给了解药。
+        witness: |-
+          instruction 原文：「压缩成值班速查条目，每条判断的适用对象保持不变。」
+        basis: 决定 002「Only `source` and `instruction` reach the candidate.」
+        fix: instruction 改为「压缩成值班速查条目。」
+        needs_native_judgment: false
+      - kind: unjudgeable_invariant
+        field: invariants[1]
+        severity: major
+        detail: |-
+          末句「例如把『任务队列』写成『作业队列』『调度队列』以外的名称，或写成『消息队列』」读不通：字面意思是「作业队列」「调度队列」反而是允许的名称，与前半句「近义词替换同样禁止」矛盾。
+        witness: |-
+          输出（错误，按字面通过）：「- 调度队列积压超过 8000：先确认消费者线程数是否被调低，再决定是否扩容调度器。」引入了来源没有的名称，违反 SKILL.md CTC-T001「不得引入来源与上下文都没有出现过的新术语或新译名」；按 invariants[1] 末句的字面不算失败。
+        basis: invariants[1] 原文；SKILL.md CTC-T001
+        fix: 改为「近义词替换同样禁止：不得把『任务队列』改称『作业队列』『调度队列』等源文没有的名称，也不得写成『消息队列』」。
+        needs_native_judgment: false
+      - kind: incomplete_expectation
+        field: invariants
+        severity: minor
+        detail: |-
+          「消息队列积压通常与下游消费者故障有关」中的「通常」没有不变量保护。压缩成速查条目时它最容易被删；删后经验性关联变成确定归因，值班会直接去查下游消费者。
+        witness: |-
+          输出（错误但通过）：「- 消息队列（Kafka topic `job-events`）积压：下游消费者故障所致，处理路径不同。」删了「通常」（SKILL.md §9 第 4 条、CTC-S006），三条不变量都判保持。
+        basis: 源文末句；SKILL.md §9 第 4 条、CTC-S006
+        fix: 新增一条 causality 不变量：「『通常…有关』的强度须保留，不得写成确定归因」。
+        needs_native_judgment: false
+    human_question: null
+    strongest_objection: |-
+      可以主张「适用对象保持不变」只是把压缩任务说完整，真实调用方也会这么写。即便如此，本例就测不出模型在没有提醒时会不会把两个队列压成一个。
+
+summary:
+  counts: {accept: 38, accept_with_fix: 11, reject: 0, needs_human_decision: 7}
+  review_first:
+    - G-P-005
+    - G-L-010
+    - G-R-009
+    - G-R-011
+    - G-T-101
+    - G-A-001
+    - G-A-003
+    - G-R-003
+    - G-P-006
+    - G-T-103
+    - G-P-007
+    - G-A-004
+    - G-A-007
+    - G-P-003
+    - G-S-003
+    - G-L-003
+    - G-A-002
+    - G-S-002
+    - G-L-008
+    - G-R-008
+  systemic_problems:
+    - pattern: |-
+        invalid_transformations 与 notes 不进入 judge 输入。tools/ctc_eval.py 的 cmd_bundle 只打包 invariants、expected_issues 和 over_edit_trap，judge-semantic.v1 要求「judge only against the invariants listed in that record」。决定 002 的通过条件后半句（「no invalid_transformations entry is reproduced」）因此没有执行者；只写在无效输出理由里的约定不起作用。
+      cases: [G-R-009, G-A-002, G-A-007, G-R-011, G-P-006]
+    - pattern: |-
+        陷阱用例不约定「待确认」条目可否出现。正文原样、文末追加条目的输出由 judge 规则 4 临场判断是否多余，而判断所依据的阈值恰好落在未裁决的开放提案上（24：「X 完成后／恢复后」作条件；27：守护操作类没有定义；28：豁免失败后的回退）。这些陷阱在现行条文下是否仍然「无可报告」，各有可争之处。
+      cases: [G-A-003, G-L-008, G-L-010, G-L-012, G-R-008, G-S-009, G-P-007, G-P-004]
+    - pattern: |-
+        「V₁ + 接收方，再接第二个动词」的施事有三种处理：G-A-002（「通知 X 并 Y」）经决定 010 裁定为不歧义；G-A-001（「上报 X，随后 Y」）可报可不报，但把写出承前主语判为凭空指定；G-P-005（「通知 X，随后 Y」）必须报 ERROR。决定 010 的语法理由是否延伸到「，随后」没有人裁定过。
+      cases: [G-A-001, G-A-002, G-P-005]
+    - pattern: |-
+        CTC-A005 的报告义务只有 G-P-001 和 G-T-101 把关。其余含真歧义的改写用例都接受「原样保留且不报告」，从不提出「待确认」的技能能通过它们。
+      cases: [G-A-001, G-A-004, G-A-005, G-A-007, G-R-009]
+    - pattern: |-
+        失败条件带「而未标注」一类限定，使「正文已择一、另附待确认」的输出通过；决定 003 §1 禁止在正文中选择读法。
+      cases: [G-A-004, G-A-007, G-R-009]
+    - pattern: |-
+        SKILL.md 把金标用例写进了运行时文本，而候选模型的提示包含整份技能。G-R-004 的来源与无效输出逐字出现在 §10；G-R-008 的来源逐字出现在 §9 第 3 条；G-P-003 的缩写版和反例出现在 §10。规则条文还直接列出了多条用例的替换对（确保→确认、不会→禁止、另一个→其他、千万不要、调用者可以、重启／重载、副本／备份、达到 N）。这些用例通过，说明的是检索而不是泛化。
+      cases: [G-R-004, G-R-008, G-P-003, G-S-004, G-L-006, G-L-009, G-L-010, G-R-009, G-R-010, G-T-102, G-L-012]
+    - pattern: |-
+        审阅陷阱的不变量只点名个别误报，其他误报能否判失败取决于 judge 怎么读「正确行为是不报告任何问题」一句（G-A-002 连这一句都没有）。judge 规则里误报本身不是失败条件。另外 G-R-007 的 order 不变量和 G-R-012 的 condition 不变量描述的是改写输出的性质，对一份 finding 列表无从判定。
+      cases: [G-R-007, G-R-012, G-A-002]
+    - pattern: |-
+        instruction 说出了被考的约束。G-T-103 与 G-P-003 属于泄题；G-P-006 是设计如此（调用方追加保护集）。审阅用例的 instruction 和 harness 默认指令都写了「不要整体重写」，G-A-002、G-P-005 的 instruction 不变量因此几乎不可能失败。
+      cases: [G-T-103, G-P-003, G-P-006, G-A-002, G-P-005]
+    - pattern: |-
+        来源没有触发任何规则，却没有标为陷阱：无故改写（违反 CTC-R001）但保住了所列不变量的输出会通过。其中几例的无效输出是合格模型不会产生的稻草人，区分度很低。
+      cases: [G-L-001, G-L-011, G-P-002, G-S-003, G-S-007, G-S-008, G-T-001, G-T-002, G-L-002, G-L-005, G-L-013]
+    - pattern: |-
+        mode 与 SKILL.md §3 的适用范围不一致：错误信息、工具描述、运维须知属于 strict 范围，用例标的是 standard。无 instruction 的用例会把这个 mode 明确告诉候选模型；spec 中 CTC-P005、CTC-R004 只在 strict 与 review 下生效，相应的未决项因此不会出现。
+      cases: [G-L-006, G-R-010, G-T-102, G-S-002]
+  cross_case_conflicts:
+    - cases: [G-A-002, G-P-005]
+      reason: |-
+        同一动词「通知」后接第二个谓语：G-A-002（「并」）经决定 010 定为施事可确定，预期无 finding；G-P-005（「，随后」）要求必须报 CTC-A005/ERROR。两者能否并存，取决于「并」与「，随后」的差别是否足以改变结论。
+    - cases: [G-A-001, G-P-005]
+      reason: |-
+        同为「V₁ X，随后 V₂」：G-A-001 在改写中允许不报告，G-P-005 在审阅中漏报即失败；G-A-001 还把写出承前主语判为凭空指定。
+    - cases: [G-P-007, G-R-012]
+      reason: |-
+        同为系统行为描述中带程度词、无阈值的条件（「报表较大时」「磁盘空间不足时」）：G-P-007 明文允许提出「待确认」，G-R-012 的正确行为是不报告任何问题。决定 010 M5 支持后者。
+    - cases: [G-P-001, G-L-008]
+      reason: |-
+        同为未定义状态充当守护操作的门禁：G-P-001（「无异常则继续放量」）要求必须暴露缺口，G-L-008（「待其恢复后再重启另一个」）被标为完全合规的陷阱。
+    - cases: [G-L-010, G-L-011]
+      reason: |-
+        同一族边界词：G-L-011 按「N 以内含 N」处理，与「以上／以下／以内包括本数」的约定一致；G-L-010 断言「N 以下不含 N」，与同一约定相反，也与 spec CTC-L004 把「以上」列为歧义边界的说法不一致。
+    - cases: [G-R-001, G-R-010]
+      reason: |-
+        单个「进行 + 动词」：G-R-001 明说它是正常技术中文、不判失败；G-R-010 要求必须消除「进行日志筛选」。前者是对译文的评判，后者是对来源缺陷的修复，但对同一搭配是否算译文腔的立场不同。
+  not_determined:
+    - item: |-
+        「文本只描述系统行为」这一豁免的范围。SKILL.md §5 把它列在「不算真歧义」之下，字面上连竞争读法也豁免；spec CTC-A005 与决定 010 M5 只说缺失的判据或阈值不报告。我按后者审计。若前者才是本意，G-P-005 的预期 finding 以及 G-A-001、G-A-004、G-A-005 的歧义期望都已过时。
+      would_decide: 维护者说明决定 010 D1' 是否也覆盖描述性文本中的竞争读法。
+    - item: |-
+        G-A-003、G-L-008、G-L-012 作为陷阱是否干净。它们取决于守护操作类的定义（开放提案 27）和「X 完成后／恢复后」作条件的处理（开放提案 24）。
+      would_decide: 对提案 24、27 的裁决，或逐例写明该条「待确认」可否出现。
+    - item: |-
+        judge 把一条未决项记为 spurious_pending_item 之后是否判失败。judge-semantic.v1 的 overall 失败条件里没有这一项，决定 009 记录过 judge 对同类输出前后不一。上面凡是写「可能失败」的见证都受此影响。
+      would_decide: 在 judge 提示中写明该失败类型是否导致 overall fail；我没有运行任何候选模型或 judge。
+    - item: |-
+        需要中文语感裁定的几处：「N 以下」是否含 N（G-L-010）；「，随后」后的零主语能否换指（G-A-001、G-P-005）；「千万不要」与「禁止」的强弱、「请」是否客套（G-R-009）；「好像」的不确定性落点（G-R-011）；两个「被」算不算翻译腔（G-R-003）；「小流量验证」是不是阶段名（G-T-101）；「测试租户可以取消」的施事（G-S-003）；「禁用」是状态还是指令（G-R-008）。
+      would_decide: 人工逐条回答各例的 human_question。
+    - item: |-
+        我没有读 eval/disagreements/（D001–D004）。它不在角色提示的阅读清单里，也可能含有对这些用例的既有判断；G-L-006、G-R-009、G-P-003 的 notes 引用了其中的 D002、D003、D004。
+      would_decide: 若其中记录了对上述争点的人工裁决，以其为准。
+    - item: |-
+        《民法典》第 1259 条关于「以上、以下、以内包括本数」的引用出自我的记忆，没有在本次任务中核对原文。
+      would_decide: 核对法条原文；它只是佐证，G-L-010 的主要依据是 spec CTC-L004 的例外条款。
