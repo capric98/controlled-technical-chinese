@@ -124,7 +124,7 @@ and a mutation corpus of 45 single-defect mutants was detected 45/45. Full asses
 [`eval/reports/release-gates.md`](./eval/reports/release-gates.md).
 
 These measurements were taken on the 2026-08-29 version. The current `SKILL.md` is the si1 merge
-([decision 006](./docs/decisions/006-si1-merged-iteration.md)) plus five iterations:
+([decision 006](./docs/decisions/006-si1-merged-iteration.md)) plus six iterations:
 
 - si2 ([decision 007](./docs/decisions/007-si2-review-routing-and-p002-boundary.md),
   [report](./eval/reports/si2-summary.md)) routes undecidable review findings to `CTC-A005` and bounds
@@ -158,6 +158,15 @@ These measurements were taken on the 2026-08-29 version. The current `SKILL.md` 
   - leaves the text unchanged when a strength authorisation names neither the items nor the target strength,
     and asks the caller in 「待确认」;
   - adds §1's exclusions to the frontmatter `description`.
+- si7 ([decision 013](./docs/decisions/013-si7-system-description-exemption-handoff-actor-boundary-words.md),
+  [report](./eval/reports/si7-summary.md)), the first iteration run on three models (Claude Opus 5.5,
+  GPT-6.2-Sol, Gemini 4 Neon) and judged across models:
+  - limits the exemption for text that only describes system behaviour to a missing criterion or threshold; a
+    competing reading in such text (who acts, whether the boundary value is included) is raised as elsewhere;
+  - treats the omitted actor after a handoff to another component as a competing reading when either party
+    could plausibly act, with four defaults for the original actor (two verbs joined by 「并」, a notified person
+    in a feature's automatic flow, the original actor's own object or continuing work, imperative steps);
+  - names 「N 以上」 and 「N 以下」 in `CTC-L004` as boundary expressions whose inclusivity is ambiguous.
 
 On the gold corpus, run and judged by Claude Opus 5.5 only, the si6 candidate's full run passes 56/56 with
 no deterministic failure and naturalness 4.68; the si5 candidate's passed 56/56 at 4.70 and si4's full runs
@@ -168,18 +177,27 @@ On 2026-11-25 Claude Fable 5.2 audited the gold corpus independently (gr1,
 [decision 012](./docs/decisions/012-gr1-gold-audit-maintainer-rulings.md)): 38 cases accepted, 11 accepted
 with a fix, 7 referred to the maintainer. The maintainer ruled on the seven. The gold of G-L-010, G-A-001,
 G-A-003, G-R-009, G-R-011 and G-T-101 was amended to match, and G-P-005 stands as it was. The seven cases
-were then run three times each on the current `SKILL.md`, with Claude Opus 5.5 as candidate and judge
+were then run three times each on the si6 `SKILL.md`, with Claude Opus 5.5 as candidate and judge
 ([report](./eval/reports/gr1-summary.md)): no deterministic failure; G-A-003, G-R-009, G-R-011 and G-T-101
 pass 3/3, G-P-005 2/3, G-L-010 1/3 and G-A-001 0/3. The other 49 cases were not re-run, so the 56/56 above
 describes the corpus before these amendments. The rulings settle seven contested points; they are not a human
 review of the corpus.
+
+On the amended corpus the si7 candidate's full run with Claude Opus 5.5, judged by GPT-6.2-Sol, passes 55/56
+with no deterministic failure and naturalness 4.70; with GPT-6.2-Sol, judged by Claude Opus 5.5, it passes
+52/56 with one deterministic failure. G-A-001, G-L-010 and G-P-005 pass 5/5 across the two models, against
+0/5, 2/5 and 2/5 on the si6 text. One failure is registered: on G-R-007 GPT-6.2-Sol adds a WARNING finding in
+5 of 7 runs, against 1 of 8 on the si6 text; Claude Opus 5.5 adds it in 0 of 7. Three of GPT-6.2-Sol's four
+misses also occur on the si6 text: it edits text that should be returned unchanged and merges terms without
+confirmation.
 
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate
 measured against unreviewed expectations reports the expectations, not the artifact. That is the
 blocking item. Three narrower gaps are recorded alongside it: GPT's outputs went unjudged for want
 of a fourth model, one model's sweep covered 35 of 56 cases, and the reverse-decoding pass was
-Claude reading Claude-rendered prose.
+Claude reading Claude-rendered prose. si7 closes two of these for the current text: each output is judged by a
+model that did not produce it, and the reverse-decoding was done by GPT-6.2-Sol.
 
 Contributor guidance is in [`AGENTS.md`](./AGENTS.md). New hard rules must clear the admission gate
 in [`docs/decisions/000-design.md`](./docs/decisions/000-design.md) §20: a concrete failing input, a

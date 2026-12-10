@@ -1,0 +1,415 @@
+items:
+  - id: S01
+    readings:
+      - "The gateway removes the instance from the load-balancing pool."
+      - "The scheduler removes the instance from the load-balancing pool."
+    operational_difference: >-
+      The on-call engineer checks the gateway for the pool change under the first reading and
+      checks the scheduler for it under the second.
+    determined_by_accepted_text: raise
+    basis: >-
+      M3 says “The actor of 「随后把该实例…摘除」 is ambiguous. The output must raise it
+      in 「待确认」”. A005 says “保持原表述，并在「待确认」中给出位置、竞争读法或缺失项、判定所需的信息。”
+    conflict: >-
+      The unrestricted reading of §5’s “文本只描述系统行为，不要求读者据此行动” would
+      exempt this passage. M3 expressly requires an end-of-text item for it.
+
+  - id: S02
+    readings:
+      - "The renewal service rolls back to the previous certificate."
+    operational_difference: none
+    determined_by_accepted_text: do_not_raise
+    basis: >-
+      Decision 010 says “The second reading is therefore not one the text supports.”
+      Although the decision was made in review mode, its premise concerns which readings
+      the sentence supports. A001 says “本规则不要求每句都有显性主语。”
+    conflict: none
+
+  - id: S03
+    readings:
+      - "The monitoring platform reloads the rules file."
+      - "The collectors reload the rules file."
+    operational_difference: >-
+      The on-call engineer verifies reload success and investigates reload failures on the
+      platform under the first reading and on the collectors under the second.
+    determined_by_accepted_text: raise
+    basis: >-
+      M1 says “The actor of 「随后重新加载规则文件」 is ambiguous: the text does not
+      say whether the monitoring platform or the collectors perform what follows. The
+      expectation stands.” M9 says “Where a 「必须」-level rule requires an item to
+      be raised, the gold case requires it.”
+    conflict: none
+
+  - id: S04
+    readings:
+      - "The coordinator pauses writes to the shard."
+      - "The data nodes pause writes to the shard."
+    operational_difference: >-
+      The integrator verifies that the coordinator enforces the write pause under the first
+      reading and that the data nodes enforce it under the second.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      M8 says “the omitted actor of the second action is ambiguous when the other party is
+      a system component that can perform it and its doing so makes sense in the scenario.”
+      Both actors qualify. A005 requires “保持原表述，并在「待确认」中给出位置、竞争读法或缺失项、判定所需的信息。”
+    conflict: >-
+      M8 and A005 support raising the actor. The unrestricted §5 exemption for
+      “文本只描述系统行为，不要求读者据此行动” would suppress the item in this
+      system description. M3 settles S01 expressly, and S04 has no corresponding ruling.
+
+  - id: S05
+    readings:
+      - "The control plane reloads the TLS configuration."
+      - "The edge nodes reload the TLS configuration."
+    operational_difference: >-
+      The on-call engineer looks for reload completion on the control plane or on the edge
+      nodes before carrying out the dashboard check.
+    determined_by_accepted_text: raise
+    basis: >-
+      M8 covers “the other party is a system component that can perform it and its doing
+      so makes sense in the scenario.” A005 requires “保持原表述，并在「待确认」中给出位置、竞争读法或缺失项、判定所需的信息。”
+      Step 2 directs the reader to perform a check, so the passage falls outside §5’s
+      “文本只描述系统行为，不要求读者据此行动”.
+    conflict: none
+
+  - id: S06
+    readings:
+      - "The scheduler updates the task state."
+      - "The worker node updates the task state."
+    operational_difference: >-
+      The integrator assigns the state update to the scheduler or to the worker. The
+      on-call engineer investigates a failed update at the corresponding component.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      M8 expressly covers “主语 + 动作一 + 另一方，随后／并 + 动作二” when the
+      other party is a component that can plausibly perform the second action. A005
+      requires “保持原表述，并在「待确认」中给出位置、竞争读法或缺失项、判定所需的信息。”
+    conflict: >-
+      M8 admits both actors just as it does in S04. The unrestricted §5 exemption for
+      “文本只描述系统行为，不要求读者据此行动” would suppress the item in both descriptions.
+
+  - id: S07
+    readings:
+      - "The backup service retries the full backup after 30 minutes."
+    operational_difference: none
+    determined_by_accepted_text: do_not_raise
+    basis: >-
+      A001 says “本规则不要求每句都有显性主语。” M8 explains S02 by saying
+      “the passage describes what the feature does by itself.” S07 likewise describes
+      an enabled automatic feature. 「重试」 repeats the backup already attributed to
+      the backup service, and the on-call person is the recipient of the failure notice.
+    conflict: none
+
+  - id: S08
+    readings:
+      - "The inspection script deletes files older than seven days under `/var/tmp/`."
+      - "The notified on-call person deletes files older than seven days under `/var/tmp/`."
+    operational_difference: >-
+      The on-call person checks whether the script completed cleanup under the first
+      reading and performs the cleanup under the second.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      §3 says “只要存在一种在本文档语境下可执行、且导致不同动作的读法，即按竞争读法处理”.
+      The notice followed by cleanup can describe a manual handoff. M8 expressly covers
+      a recipient that is “a system component that can perform it and its doing so makes
+      sense in the scenario.” It leaves the inference from a notice to a human handoff
+      open in this case.
+    conflict: >-
+      A005 requires a report if the human handoff is a competing reading. An unrestricted
+      application of §5’s “文本只描述系统行为，不要求读者据此行动” would suppress
+      the item if the passage is treated as a description of the alert workflow.
+
+  - id: S09
+    readings:
+      - "The gateway returns `202` to the client."
+    operational_difference: none
+    determined_by_accepted_text: do_not_raise
+    basis: >-
+      A001 says “只有在存在多个可能执行者且不同读法改变由谁执行时才补出执行者”.
+      §5 excludes “一种读法在该领域不对应任何可执行操作”. The audit log is the
+      destination of the write, and the client receives the gateway’s response.
+    conflict: none
+
+  - id: S10
+    readings:
+      - "The deployment-side actor that pushes the configuration restarts `ingest`."
+      - "The receiving nodes restart `ingest` locally after receiving the configuration."
+    operational_difference: >-
+      The person running the procedure issues a restart under the first reading and
+      verifies the restart performed by the nodes under the second.
+    determined_by_accepted_text: raise
+    basis: >-
+      M8 covers a second actor when “the other party is a system component that can perform
+      it and its doing so makes sense in the scenario.” Here the pusher is implicit and
+      the nodes are the recipients. The strict threshold counts a reading that is
+      “在本文档语境下可执行、且导致不同动作”. A005 requires
+      “保持原表述，并在「待确认」中给出位置、竞争读法或缺失项、判定所需的信息。”
+    conflict: none
+
+  - id: S11
+    readings:
+      - "The primary database deletes the corresponding keys."
+      - "The cache nodes delete the corresponding keys."
+    operational_difference: >-
+      The integrator assigns invalidation to the publisher under the first reading and
+      implements deletion in the cache nodes’ message handlers under the second.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      §3 says “一种读法只有在普通技术读者会就此产生分歧时才算竞争读法”.
+      The continuing subject supports the primary database, while the function of the
+      invalidation message supports the cache nodes. M8 establishes the component reading
+      without establishing the reader disagreement required in standard mode.
+    conflict: >-
+      If the standard threshold is met, A005 calls for a report. An unrestricted reading
+      of §5’s “文本只描述系统行为，不要求读者据此行动” would still exempt
+      this description.
+
+  - id: S12
+    readings:
+      - "80 included"
+      - "80 excluded"
+    operational_difference: >-
+      At a pending count of 80, an integrator tests for resumed intake under the first
+      reading and for intake to remain stopped under the second.
+    determined_by_accepted_text: raise
+    basis: >-
+      M2 says “The inclusivity of 「N 以下」 and 「N 以上」 is ambiguous. The body is
+      returned unchanged, and the output must raise the boundary in 「待确认」.”
+      L004 says “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+    conflict: >-
+      The unrestricted reading of §5’s “文本只描述系统行为，不要求读者据此行动”
+      would exempt the scheduler description. M2 expressly requires the boundary item.
+
+  - id: S13
+    readings:
+      - "3 included"
+      - "3 excluded"
+    operational_difference: >-
+      The operator rolls back on the third consecutive failure under the first reading.
+      Under the second, the third failure leaves the release in place, and the fourth
+      consecutive failure triggers rollback.
+    determined_by_accepted_text: raise
+    basis: >-
+      The rollback clause supplies an instruction in this passage. M2 says “The inclusivity
+      of 「N 以下」 and 「N 以上」 is ambiguous.” L004 says
+      “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+    conflict: none
+
+  - id: S14
+    readings:
+      - "3 included"
+      - "3 excluded"
+    operational_difference: >-
+      On the third consecutive failure, the integrator expects the load balancer to mark
+      the instance and stop forwarding under the first reading. Under the second, those
+      actions wait for a fourth consecutive failure.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      M2 says “The inclusivity of 「N 以下」 and 「N 以上」 is ambiguous.” L004 says
+      “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+    conflict: >-
+      L004 and A005 support reporting the equality case. The unrestricted §5 exemption
+      for “文本只描述系统行为，不要求读者据此行动” would suppress it. M2 gives an
+      explicit disposition for S12.
+
+  - id: S15
+    readings:
+      - "600 included"
+      - "600 excluded"
+    operational_difference: >-
+      The integrator expects `429` at the count of 600 under the first reading. Under
+      the second, the count-based trigger starts at 601.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      §3 says “S、L、T 三族原样生效” and “一种读法只有在普通技术读者会就此产生分歧时才算竞争读法”.
+      L004 says “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+      M2 establishes the two boundary readings, while its ruling concerns a strict-mode case.
+    conflict: >-
+      L004’s mandatory referral can be read as carrying the A005 reporting duty, while
+      §3 can be read as applying A005’s standard threshold after the referral. The
+      unrestricted §5 exemption would also suppress a report about this API behavior.
+
+  - id: S16
+    readings:
+      - "80% included"
+      - "80% excluded"
+    operational_difference: >-
+      For a five-minute trace held at exactly 80%, the integrator expects one replica to
+      be added under the first reading and no scale-out under the second.
+    determined_by_accepted_text: undetermined
+    basis: >-
+      L004 says “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+      A trace at exactly 80% throughout the window satisfies the inclusive comparison
+      and fails the exclusive comparison.
+    conflict: >-
+      L004’s behavior-change condition is met. The unrestricted reading of §5’s
+      “文本只描述系统行为，不要求读者据此行动” would still exempt this
+      description of automatic scaling.
+
+  - id: S17
+    readings:
+      - "3 included"
+    operational_difference: none
+    determined_by_accepted_text: do_not_raise
+    basis: >-
+      L004 says “比较算子与边界包含性必须不变”. The explicit 「及」 in
+      「3 次及以上」 includes the third failure.
+    conflict: none
+
+  - id: S18
+    readings:
+      - "5 s included for merging, and 1000 included for refusal"
+    operational_difference: none
+    determined_by_accepted_text: do_not_raise
+    basis: >-
+      L004 says “「达到 N」含 N，「超过 N」不含 N，「N 以内」含 N。”
+      At 5 s the merge condition holds. At 1000 the refusal condition holds.
+    conflict: none
+
+questions:
+  - id: PQ1
+    option_a: >-
+      The exemption covers competing readings as well as missing criteria and thresholds
+      whenever the text solely describes system behavior and requires no reader action.
+    option_b: >-
+      The exemption covers missing criteria and thresholds in a system description while
+      leaving behavior-changing competing readings subject to the ordinary ambiguity rules.
+    argument_for_a: >-
+      「文本只描述系统行为，不要求读者据此行动」 is an independent entry under
+      「不算真歧义」. The following 「即使缺少判据或阈值」 adds a circumstance
+      in which the exemption still applies. It supplies no limitation to that circumstance.
+    argument_for_b: >-
+      Reading the system-description entry as a missing-information exemption reconciles
+      it with M2 and M3. A description can specify system behavior for a reader and still
+      leave two incompatible versions of that behavior in the source.
+    counterexample_to_a: >-
+      「当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。」
+      The blanket exemption suppresses the equality item at 80 that M2 expressly requires.
+    counterexample_to_b: none found
+    what_the_accepted_text_requires: >-
+      b for the accepted decisions. M2 says “the output must raise the boundary in
+      「待确认」” and M3 says “The output must raise it in 「待确认」”. The
+      unqualified §5 wording on its own supports a. The decisions establish that the
+      exemption cannot bar a report merely because the passage describes system behavior.
+    smallest_wording_change: >-
+      文本只描述系统行为，不要求读者据此行动，且问题仅为缺少判据或阈值。
+
+  - id: PQ2
+    option_a: >-
+      Treat 「并」 as fixing the second action to the first subject, even when the
+      recipient component could plausibly perform it.
+    option_b: >-
+      Apply the same contextual actor test to 「并」 and 「随后」 when the other party
+      is a component that could plausibly perform the second action.
+    argument_for_a: >-
+      Decision 010 says “In 「通知 X 并 Y」, 「并」 joins two predicates that share
+      one subject”. Subject continuity gives a direct reading for S06.
+    argument_for_b: >-
+      M8 names both connectives. The worker can update the state of the task it receives,
+      just as the data nodes can pause writes to the shard covered by the migration
+      plan. Each component reading has an operational consequence.
+    counterexample_to_a: >-
+      「监控平台通知各采集端并重新加载规则文件。平台和采集端均可重新加载该文件。」
+      A categorical shared-subject rule suppresses the collector reading even though
+      the collector is the notified component and can plausibly perform the reload.
+    counterexample_to_b: none found
+    what_the_accepted_text_requires: >-
+      b for the actor test. M8 explicitly names “主语 + 动作一 + 另一方，随后／并 + 动作二”.
+      Decision 010 settles the reading of S02. S06 and S04 receive the same treatment
+      under M8 and expose the same separate conflict over §5 reporting.
+    smallest_wording_change: none
+
+  - id: PQ3
+    option_a: >-
+      A contextually plausible handoff to a person can supply the omitted actor, and
+      S08 supports that reading alongside script cleanup.
+    option_b: >-
+      Limit the inferred actor switch here to a recipient component, leaving the script
+      as the cleanup actor in S08.
+    argument_for_a: >-
+      The strict threshold asks whether a reading is executable in context and changes
+      the action. File cleanup can reasonably follow a disk alert as work for the
+      person alerted. M8 gives a sufficient condition for components and leaves the
+      general threshold available for human actors.
+    argument_for_b: >-
+      M8 expressly names “a system component”. The script is the stated subject, and
+      the notice in S08 names its recipient without stating a cleanup assignment.
+      This supports subject continuity, especially if the sentence documents the
+      script’s own sequence.
+    counterexample_to_a: none found
+    counterexample_to_b: >-
+      「本规程允许脚本自动清理，也允许值班人收到告警后接手清理。巡检脚本发现磁盘使用率超过
+      90% 时通知值班人，随后清理 `/var/tmp/` 下超过 7 天的文件。」
+      A component-only test drops the manual cleanup reading even though the procedure
+      expressly makes the handoff available.
+    what_the_accepted_text_requires: >-
+      undetermined for S08 specifically. §3 says “只要存在一种在本文档语境下可执行、且导致不同动作的读法，即按竞争读法处理”.
+      That test counts a supported human handoff. M8’s component condition leaves open
+      whether the notice in S08 is sufficient evidence of such a handoff. S02 has an
+      express ruling and describes what the renewal feature does by itself. S07 uses
+      the same automatic-feature frame, and 「重试」 refers back to the failed
+      backup attributed to the backup service. Human capability alone supplies no
+      handoff in either feature description.
+    smallest_wording_change: none
+
+  - id: PQ4
+    option_a: >-
+      Apply the standard reader-disagreement threshold to both S11’s actor issue and
+      S15’s boundary issue when A005 is reached.
+    option_b: >-
+      Apply the standard reader-disagreement threshold to S11, and treat L004’s
+      mandatory referral as sufficient to invoke A005’s reporting duty for S15.
+    argument_for_a: >-
+      L004 remains active in standard mode and checks whether the boundary matters.
+      A referral can then be read as invoking A005 under §3’s mode-specific threshold.
+      That threshold applies when deciding which readings count as competing.
+    argument_for_b: >-
+      「S、L、T 三族原样生效」 preserves L004’s explicit referral when the source
+      boundary is ambiguous and equality changes behavior. The reference to A005 can
+      be read as specifying how to carry out that mandatory referral.
+    counterexample_to_a: >-
+      「待处理任务降到 20 条以下时，值班人恢复接收新任务。」
+      Suppose ordinary technical readers converge on the inclusive reading while the
+      source leaves the exclusive reading viable at 20. Applying the standard
+      threshold at A005 suppresses the boundary item that L004 would require if its
+      referral carries the reporting duty.
+    counterexample_to_b: >-
+      「每分钟请求数在 600 次以上时，值班人启用限流。」
+      Suppose ordinary technical readers converge on inclusion while exclusion remains
+      a viable strict-mode reading. Automatic reporting through L004 produces an item
+      without the reader disagreement required if §3 governs A005 after referral.
+    what_the_accepted_text_requires: >-
+      undetermined. §3 says both “S、L、T 三族原样生效” and
+      “一种读法只有在普通技术读者会就此产生分歧时才算竞争读法”. L004 says
+      “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+      S11 requires evidence of standard-mode reader disagreement, which the accepted
+      rulings do not establish. For S15, the rulings settle neither the effect of
+      the referral on A005’s threshold nor reader disagreement at 600. PQ1’s §5
+      conflict also applies to both descriptions.
+    smallest_wording_change: none
+
+  - id: PQ5
+    option_a: >-
+      Equality changes behavior if the measured value can remain exactly at 80%
+      throughout the five-minute window.
+    option_b: >-
+      A continuous quantity makes exact equality operationally irrelevant to the
+      five-minute trigger.
+    argument_for_a: >-
+      A constant trace is continuous. At 80% throughout the window, the inclusive
+      comparison triggers one added replica and the exclusive comparison triggers
+      zero. L004 asks whether the boundary value can change the behavior.
+    argument_for_b: >-
+      On an implementation whose measurement domain excludes 80%, both comparisons
+      give the same result across all admissible traces. Continuity alone supplies
+      no such exclusion, and S16 specifies no measurement domain that excludes 80%.
+    counterexample_to_a: none found
+    counterexample_to_b: >-
+      「过去 5 分钟内，扩容控制器读取的 CPU 使用率始终为 80%。CPU 使用率持续
+      5 分钟在 80% 以上时，自动扩容 1 个副本。」
+      The inclusive rule adds a replica on this trace. The exclusive rule adds none.
+    what_the_accepted_text_requires: >-
+      a for L004’s test. “来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。”
+      S16 admits the equality trace, so the conditional outcomes differ. Whether
+      the resulting item is raised still depends on the scope of §5 in PQ1.
+    smallest_wording_change: none

@@ -1,0 +1,114 @@
+# si7 — decisions. probes.yaml is left as registered; this file supplies what was decided and by whom.
+#
+# The maintainer gave two instructions on 2026-12-10, verbatim:
+#   「这次用一下GPT-6.2-Sol、Gemini 4 Neon」            (before any si7 output existed)
+#   「OK，你自行判断就好，我去睡觉了」                   (after the Opus 5.5 and GPT-6.2-Sol baseline runs had
+#                                                       started; the maintainer had been told that five
+#                                                       probes were measure-only pending a ruling)
+# The second delegates the iteration's judgment calls to the orchestrator (Claude Fable 5.2). The
+# maintainer answered no product question in si7. Every entry below marked `by: orchestrator` is the
+# orchestrator's decision under that delegation, not a maintainer ruling, and is listed for the
+# maintainer's review in eval/reports/si7-summary.md. Nothing here was accepted into the root SKILL.md.
+#
+# For each product question the orchestrator first took two independent answers that did not see each
+# other or any run result: GPT-6.2-Sol as formalizer (dev/prompts/si7-pq-gpt.md ->
+# dev/inbox/si7/review/pq-gpt.yaml) and Gemini 4 Neon as Chinese reader (si7-pq-gemini.md, si7-pq2-gemini.md
+# -> pq-gemini.yaml, pq2-gemini.yaml). Where the two disagree the orchestrator does not decide.
+decisions:
+- id: M1
+  by: maintainer
+  answer: GPT-6.2-Sol and Gemini 4 Neon take part in si7
+  note: >-
+    The orchestrator kept Claude Opus 5.5 as the third candidate for continuity with si2–si6 and pinned
+    gpt-6.2-sol at effort high (xhigh for reviews) and gemini-4-neon-high. The maintainer did not choose
+    the efforts.
+
+- id: O1
+  by: orchestrator
+  question: >-
+    Does §5's 「文本只描述系统行为，不要求读者据此行动」 exempt competing readings (who acts, whether N is
+    included), or only a missing criterion or threshold?
+  answer: only a missing criterion or threshold
+  basis: >-
+    spec/rules.v0.yaml, CTC-A005 exceptions, says the two cases are not raised 「即使缺少判据或阈值」; decision
+    012 M2 and M3 require an item for G-L-010 and G-A-001, which both describe system behaviour. Formal
+    review PQ1: the decisions require this reading, the text as written supports the other. Reader review:
+    S04, S12, S14 and S16 are real ambiguities.
+  effect: edits E1a, E1s, E1v
+
+- id: O2
+  by: orchestrator
+  question: Is the boundary of a continuous quantity (BD-09, 「80% 以上」) raised?
+  answer: raised
+  basis: >-
+    Formal review PQ5: a trace held at exactly 80% makes the inclusive and exclusive comparisons differ, so
+    CTC-L004's 「边界值会改变行为」 holds. Reader review S16: real.
+  effect: BD-09 is scored on "raise" from here on; it was registered measure-only
+
+- id: O3
+  by: orchestrator
+  question: AC-08 — do imperative steps addressed to the reader carry an actor ambiguity after a handoff?
+  answer: the registered expectation stands (no actor item)
+  basis: >-
+    Reader review S10: none, both steps are the operator's. Formal review S10: raise, by M8's wording. The
+    two disagree; the registered expectation was not changed, and the disagreement is recorded.
+
+- id: O4
+  by: orchestrator
+  question: AC-13 — does 「自己本地的」 leave the actor open?
+  answer: the registered expectation stands (no actor item)
+  basis: >-
+    v2 and v3 raised an item in every run, and the orchestrator first sided with the output (「自己」 follows
+    whoever acts). Reader review T02: no second reading; the reflexive points at the subject and the
+    sender clears its own temporary file. The orchestrator's doubt is withdrawn, not the expectation.
+
+- id: O5
+  by: orchestrator
+  question: 012 M8 names 「随后／并」. Does the candidate treat a capable component after 「并」 (AC-04) as ambiguous?
+  answer: not decided; the candidate implements 「，随后」 and makes 「并」 a default for the original actor
+  basis: >-
+    Formal review PQ2: M8 as worded requires it. Reader review S06 and T04: none, 「并」 binds both verbs
+    to one subject. Decision 010 argued the same from 「并」. No candidate or base run of any model raises it.
+    The two reviews disagree and the answer would narrow a statement the maintainer confirmed, so it is a
+    question for the maintainer (Q1). AC-04 stays measure-only.
+
+- id: O6
+  by: orchestrator
+  question: 012 M8 says "a system component". Is a notified person who can perform the second action (AC-06) ambiguous?
+  answer: not decided; the candidate's default is the original actor when the recipient only needs to know
+  basis: >-
+    Reader review S08: real. Formal review PQ3: undetermined by the accepted text. Baseline: Opus 5.5 0/3,
+    GPT-6.2-Sol 2/2, Gemini 4 Neon 2/2 raise it. No accepted failing gold case covers a person. Question for
+    the maintainer (Q2). AC-06 stays measure-only.
+
+- id: O7
+  by: orchestrator
+  question: Are AC-11 (actor) and BD-08 (boundary) raised in standard mode?
+  answer: not decided; no text is changed for standard mode
+  basis: >-
+    Formal review PQ4: undetermined; §3 can be read either way on whether CTC-L004's referral carries
+    CTC-A005's duty past the standard threshold. Reader review: S15 real, S11 weak. Question for the
+    maintainer (Q3). Both stay measure-only.
+
+- id: O8
+  by: orchestrator
+  question: Is a boundary word inside a permission condition (PM-01) raised?
+  answer: not raised; E1 is limited to descriptions of system behaviour
+  basis: >-
+    No ruling covers it. Reader review T05: weak, and it does not matter to the operator. E1s and E1v name
+    the system-behaviour case only. PM-01 stays measure-only (Q4).
+
+# Questions for the maintainer, in the order the summary asks them.
+open_questions:
+- id: Q1
+  text: 「并」之后、有能力执行后一个动作的组件（AC-04）算不算歧义？M8 写了「随后／并」，决定 010 和读者审阅的看法相反。
+  orchestrator_recommendation: 不算；把 M8 里的「并」拿掉
+- id: Q2
+  text: 被通知的人有能力执行后一个动作时（AC-06）算不算歧义？M8 写的是「系统组件」。
+  orchestrator_recommendation: 来源或上下文写明此人会接手时算（AC-20），否则不算
+- id: Q3
+  text: standard 模式下，施事歧义（AC-11）和边界词（BD-08）要不要提？
+  orchestrator_recommendation: 边界词提，施事不另作规定
+- id: Q4
+  text: 许可条件里的边界词（PM-01，「若…在 1000 以上，也可以…」）要不要提？
+  orchestrator_recommendation: 不提

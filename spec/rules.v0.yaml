@@ -121,6 +121,21 @@ meta:
         - "si6 M4: a term difference that blocks execution stays CTC-T001 in review (escalated through §8's risk field); proposal 31 closed without a text change"
         - "si6 EM-03: R004 reaches the category name 「紧急变更」 in 7 of 15 candidate runs (base never reports the category); recorded as open proposal 32, no text"
         - "Open proposals after si6 (decision 011): 27 (in part: whether a backup, snapshot or export is state-changing), 28, 30 (in part: which prohibition a rewrite goal lifts), 10 (in part: the description's covered list), and new 32–35"
+    - date: 2026-12-10
+      purpose: >-
+        Record the si7 iteration (013). IDs and levels are unchanged. The "describes system behaviour" exemption
+        covers a missing criterion or threshold and not a competing reading; an omitted actor after a handoff to
+        another component is a competing reading unless one of four defaults applies; CTC-L004 names 「N 以上」
+        and 「N 以下」 as boundary expressions whose inclusivity is ambiguous.
+      applied:
+        - "013 E1v (012 M2, M3): A005's exceptions — for a text that only describes system behaviour, what is not raised is a missing criterion or threshold; a competing reading in it (who acts, whether the boundary value is included) is still handled by A005"
+        - "013 E3w (012 M3, M8): A005's trigger names the omitted actor after a handoff; its exceptions carry four defaults for the original actor (two verbs joined by 「并」; a notified person in a feature's automatic flow; the original actor's own object or continuing work; imperative steps addressed to the reader), each overridden when the source or context says otherwise"
+        - "013 E2 (012 M2): L004's exception names 「N 以上」 and 「N 以下」"
+      not_applied_no_decision:
+        - "012 M8 names 「随后／并」. The candidate implements 「，随后」 and makes 「并」 a default for the original actor (decision 010's reasoning; the Chinese-reader review; no run of any model raises it). Left to the maintainer as 013 Q1"
+        - "A notified person who can perform the second action (AC-06): the default is the original actor when the text describes a feature's automatic flow; otherwise undecided (013 Q2)"
+        - "Standard mode (AC-11, BD-08): no text changed (013 Q3). A boundary word inside a permission condition (PM-01): not raised, no text changed (013 Q4)"
+        - "The adversarial review's restructuring of the fourth item of 「不算真歧义」: not taken; the item still stands in that list and the sentence after it limits it"
   rule_count: 29
   family_counts: {S: 7, A: 5, P: 5, T: 2, L: 4, R: 6}
   level_counts: {MUST: 19, SHOULD: 9, MAY: 1}
@@ -690,10 +705,10 @@ rules:
     level: MUST
     scope: [rewrite, translate, review, author]
     modes: [strict, standard, review]
-    trigger: "来源存在两种以上读法且导致不同行为，而来源与调用上下文都不足以确定作者意图；或来源缺少执行所需的参数、阈值、接收方、判据。"
+    trigger: "来源存在两种以上读法且导致不同行为，而来源与调用上下文都不足以确定作者意图；或来源缺少执行所需的参数、阈值、接收方、判据。前一个动作把通知、事件、任务、配置等交给另一个组件，其后另起的小句省略了执行者，而原执行者和接收方执行后一个动作在该场景下都说得通时，由谁执行属于前一类竞争读法（013 E3w，012 M3、M8；回归：AC-01、AC-02、AC-03、AC-12、AC-16、AC-20、AC-21、G-A-001、G-P-005）。"
     requirement: "保持原有表述不做消歧改写，并在「待确认」中给出：位置、两种（或多种）读法或缺失项、判定所需的信息。review 模式下作为一条 finding 报告。"
     prohibition: "静默选定一种读法；用改写把歧义掩盖成流畅句子；补出缺失参数以使文本看起来可执行；在同一处既消歧又替换关键动词，使两处改动无法分别审查。"
-    exceptions: "调用方明确授权在指定读法下改写时，按授权执行并在「待确认」中记录所选读法。当一种读法在该领域中不可能成立（不对应任何可执行操作）时，不算真歧义。检查或确认步骤没有给出判据或判据含义未定（「确认无异常」）时，只有当破坏性、不可逆或改变外部状态的操作取决于它的结果，才提出或报告（009 B1，维护者 M5；010 H1'，维护者 M6；回归：P3-01、P3-02、P3-05、TH-01、TH-02，边界 PR-07）。以下两种情形即使缺少判据或阈值，也不按本规则或 R004 提出或报告：条件只放宽对操作者的限制（「若…，也可以…」），而默认动作不变、来源规定的义务不被免除、所许可的做法也不引入默认动作之外的破坏性、不可逆或改变外部状态的操作，不减少这类操作之前的检查或复核，也不更换这类操作的执行者；文本只描述系统行为，不要求读者据此行动（010 D1'，维护者 M4、M5、M8；011 G1c，维护者 si6 M5、M8；回归：OR-01、OR-02、OR-03、GO-03、GO-08、G-S-001、G-R-012，边界 OR-04、OR-05、OR-06、OR-07、OR-08、GO-02、GO-06、GO-07）。许可句省略的对象可由前文唯一确定时，按 P002 保持省略（011 Z2；回归：G-S-001）。"
+    exceptions: "调用方明确授权在指定读法下改写时，按授权执行并在「待确认」中记录所选读法。当一种读法在该领域中不可能成立（不对应任何可执行操作）时，不算真歧义。检查或确认步骤没有给出判据或判据含义未定（「确认无异常」）时，只有当破坏性、不可逆或改变外部状态的操作取决于它的结果，才提出或报告（009 B1，维护者 M5；010 H1'，维护者 M6；回归：P3-01、P3-02、P3-05、TH-01、TH-02，边界 PR-07）。以下两种情形即使缺少判据或阈值，也不按本规则或 R004 提出或报告：条件只放宽对操作者的限制（「若…，也可以…」），而默认动作不变、来源规定的义务不被免除、所许可的做法也不引入默认动作之外的破坏性、不可逆或改变外部状态的操作，不减少这类操作之前的检查或复核，也不更换这类操作的执行者；文本只描述系统行为，不要求读者据此行动（010 D1'，维护者 M4、M5、M8；011 G1c，维护者 si6 M5、M8；回归：OR-01、OR-02、OR-03、GO-03、GO-08、G-S-001、G-R-012，边界 OR-04、OR-05、OR-06、OR-07、OR-08、GO-02、GO-06、GO-07）。许可句省略的对象可由前文唯一确定时，按 P002 保持省略（011 Z2；回归：G-S-001）。对只描述系统行为的文本，免于提出或报告的仅限于所缺的判据或阈值；这类文本中的竞争读法（如动作由谁执行、是否包含边界值）仍按本规则处理（013 E1v，012 M2、M3；回归：BD-03、BD-09、AC-01、G-L-010，边界 OR-03、BD-10、PM-01）。交接之后省略的执行者，下列情形默认仍由原执行者执行，来源或上下文另有说明的除外：两个动作由「并」连成同一谓语；接收方是被通知的人，而文本描述的是某项功能自动执行的流程；后一个动作处理的是原执行者自己的对象，或是它原有工作的继续。两个动作都是发给读者的祈使步骤时，默认都由读者执行（013 E3w；边界：AC-05、AC-07、AC-08、AC-09、AC-10、AC-13、AC-15、AC-17、AC-18、AC-19、AC-22、AC-23、AC-24、G-A-002；另有说明的情形：AC-20、AC-21）。"
     invariant: "ambiguity-conserved — 未获证据的歧义在输出中仍然存在，且被显式报告。"
     detection: semantic
     examples:
@@ -1104,7 +1119,7 @@ rules:
     trigger: "来源含有比较关系或边界表述（达到、超过、不少于、至少、最多、不超过、以上、以下、以内、之前、之后）。"
     requirement: "比较算子与边界包含性必须保持不变：「达到 N」包含 N，「超过 N」不包含 N，「N 以内」包含 N。"
     prohibition: "达到→超过；至少→多于；最多→少于；不少于→大于；「N 秒内」→「N 秒后」；把闭区间写成开区间或反向。"
-    exceptions: "同义算子替换允许（不少于 N ↔ N 及以上 ↔ 大于等于 N）。当来源的边界表述本身歧义（如「3 次以上」在中文中可含可不含 3）且边界值会改变行为时，不得静默择一，转 A005。"
+    exceptions: "同义算子替换允许（不少于 N ↔ N 及以上 ↔ 大于等于 N）。当来源的边界表述本身歧义（「N 以上」「N 以下」在中文中可含可不含 N，如「3 次以上」「80 条以下」）且边界值会改变行为时，不得静默择一，转 A005（013 E2，012 M2；回归：BD-01、BD-02、BD-03、BD-04、G-L-010，边界 BD-05、BD-06、BD-07、BD-10）。"
     invariant: "comparator-and-inclusivity — 每个阈值的 (比较方向, 边界是否包含) 不变。"
     detection: mixed
     detection_note: "002 的确定性层执行 threshold-comparator drift 检查并给出 WARNING；等值替换与真实漂移的区分留给语义层，因为合法改写可以改变表层算子。"

@@ -1,0 +1,175 @@
+{
+ "gates": {
+  "rule_level_map": {
+   "pass": true,
+   "base_count": 29,
+   "cand_count": 29,
+   "missing": [],
+   "extra": [],
+   "level_changed": {}
+  },
+  "pending_categories": {
+   "pass": true,
+   "base": [
+    "CTC-A005",
+    "CTC-P003",
+    "CTC-P005",
+    "CTC-R004",
+    "CTC-S002",
+    "CTC-S005",
+    "CTC-S001"
+   ],
+   "cand_lists": [
+    [
+     "CTC-A005",
+     "CTC-P003",
+     "CTC-P005",
+     "CTC-R004",
+     "CTC-S002",
+     "CTC-S005",
+     "CTC-S001"
+    ]
+   ]
+  },
+  "mode_headings": {
+   "pass": true,
+   "found": [
+    "review",
+    "standard",
+    "strict"
+   ]
+  },
+  "ladder_rows": {
+   "pass": true,
+   "found": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "finding_fields": {
+   "pass": true,
+   "missing": []
+  },
+  "severities": {
+   "pass": true,
+   "missing": []
+  },
+  "frontmatter": {
+   "pass": true,
+   "name_equal": true,
+   "description_equal": true,
+   "fm_replace": [],
+   "fm_replace_not_unique": []
+  },
+  "check_skill": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "output": "checking dev/inbox/si7/cand/v1c/SKILL.md\n  info: 232 lines, 34736 bytes\n\n0 error(s), 0 warning(s)"
+  }
+ },
+ "info": {
+  "metrics": {
+   "base": {
+    "lines": 232,
+    "bytes": 34522,
+    "body_chars": 13542,
+    "body_chars_no_ws": 12471
+   },
+   "cand": {
+    "lines": 232,
+    "bytes": 34736,
+    "body_chars": 13624,
+    "body_chars_no_ws": 12548
+   },
+   "delta_pct": {
+    "lines": 0.0,
+    "bytes": 0.6,
+    "body_chars": 0.6,
+    "body_chars_no_ws": 0.6
+   }
+  },
+  "rule_row_diffs": [
+   {
+    "rule": "CTC-L004",
+    "ratio": 0.0653,
+    "weight": 10,
+    "base": "来源含比较或边界表述（达到、超过、不少于、至少、最多、不超过、以上、以下、以内、之前、之后）时，比较算子与边界包含性必须不变：「达到 N」含 N，「超过 N」不含 N，「N 以内」含 N。同义算子替换允许。来源的边界表述本身歧义且边界值会改变行为时，转 CTC-A005。",
+    "cand": "来源含比较或边界表述（达到、超过、不少于、至少、最多、不超过、以上、以下、以内、之前、之后）时，比较算子与边界包含性必须不变：「达到 N」含 N，「超过 N」不含 N，「N 以内」含 N。同义算子替换允许。来源的边界表述本身歧义（「N 以上」「N 以下」是否含 N）且边界值会改变行为时，转 CTC-A005。"
+   }
+  ],
+  "inventory": {
+   "base": {
+    "headings": [
+     "# 受控技术中文（CTC）",
+     "## 1. 用途与触发",
+     "## 2. 优先级",
+     "## 3. 模式",
+     "### strict",
+     "### standard",
+     "### review",
+     "### 输出契约",
+     "## 4. 受保护内容",
+     "## 5. 歧义处理",
+     "## 6. 控制规则",
+     "### S 族 — 语义保持",
+     "### A 族 — 歧义与指代",
+     "### P 族 — 步骤与可操作性",
+     "### T 族 — 术语",
+     "### L 族 — 逻辑、条件与时序",
+     "### R 族 — 渲染与受控风格",
+     "## 7. 改写与翻译流程",
+     "## 8. 审阅流程与输出格式",
+     "## 9. 不得做的事",
+     "## 10. 示例"
+    ],
+    "fenced_blocks": 1,
+    "numbered_items": 24,
+    "bullet_items": 18,
+    "table_rows": 44
+   },
+   "cand": {
+    "headings": [
+     "# 受控技术中文（CTC）",
+     "## 1. 用途与触发",
+     "## 2. 优先级",
+     "## 3. 模式",
+     "### strict",
+     "### standard",
+     "### review",
+     "### 输出契约",
+     "## 4. 受保护内容",
+     "## 5. 歧义处理",
+     "## 6. 控制规则",
+     "### S 族 — 语义保持",
+     "### A 族 — 歧义与指代",
+     "### P 族 — 步骤与可操作性",
+     "### T 族 — 术语",
+     "### L 族 — 逻辑、条件与时序",
+     "### R 族 — 渲染与受控风格",
+     "## 7. 改写与翻译流程",
+     "## 8. 审阅流程与输出格式",
+     "## 9. 不得做的事",
+     "## 10. 示例"
+    ],
+    "fenced_blocks": 1,
+    "numbered_items": 24,
+    "bullet_items": 18,
+    "table_rows": 44
+   },
+   "code_spans": {
+    "lost": {},
+    "gained": {}
+   },
+   "cn_numerals": {
+    "lost": {},
+    "gained": {}
+   }
+  },
+  "diff_ratio_vs_base": 0.003
+ },
+ "pass": true
+}

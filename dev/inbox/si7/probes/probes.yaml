@@ -1,0 +1,651 @@
+# si7 probes — pre-registered on 2026-12-10, before any si7 probe output was seen.
+#
+# Baseline: SKILL.md at f26371c (si6 v5, unchanged by gr1), frozen at dev/inbox/si7/base/SKILL.md
+# (sha256 ed1de342c59f0bc373d6e107f1ebc4df6b45d479dba5e9e9403fb501b9e8f8a7).
+#
+# si7 targets the two open items of docs/decisions/012 that have a failing gold case:
+#   G10 — the omitted actor after "verb + other party" is reported in review mode and not raised in
+#         rewrite mode (gold G-A-001 0/3; G-P-005 2/3). 012 M3, M8, M9.            -> AC-01 … AC-11
+#   G11 — the boundary words 「以上」「以下」 are raised about half the time (gold G-L-010 1/3).
+#         012 M2, M9.                                                             -> BD-01 … BD-09
+#
+# Candidates: Claude Opus 5.5, GPT-6.2-Sol and Gemini 4 Neon (the maintainer's instruction for si7).
+# The model sees only `instruction` and `source`; `targets`, `expect`, `fail_if`, `score` and
+# `expect_basis` are never sent. expect_basis as in si2–si6:
+#   accepted          — follows from an accepted decision, named in `targets`
+#   proposed          — the orchestrator's reading; put to the maintainer, scored only once confirmed
+#   product-decision  — a maintainer decision of an earlier iteration (regression probes)
+# Probes marked `measure_only: true` are run and reported; they gate nothing until the maintainer rules.
+#
+# Regression probes copied verbatim from dev/inbox/si6/probes/probes.yaml: OR-01, OR-03, ZA-01, PR-13,
+# P3-01. OR-03 guards the "describes system behaviour" exemption that G10 and G11 both touch.
+#
+# Added 2026-12-10, after the Opus 5.5 runs of v1a and v1b and the two answers to the product questions,
+# and before any output of these four probes or of any v2 candidate existed: AC-12, AC-13, AC-15, PM-01.
+# They bound E3 (the handoff clause) and E1s (the system-description sentence) in cand/build.py.
+#
+# Added 2026-12-10, after the Opus 5.5 runs of v2 and v3 and before any output of these four probes or of
+# any v4 candidate existed: AC-16, AC-17, AC-18, AC-19. They are held out: E3d in cand/build.py was
+# written from AC-01 … AC-15, and none of these four texts was used for it. One expects an item and
+# three expect none, one per exclusion clause that has a demonstrated false positive.
+#
+# Added 2026-12-10 from the reviewers' counterexamples to v4 (dev/inbox/si7/review/adversarial-v4.yaml,
+# naturalness-v4.yaml), verbatim, before any output of these four probes or of any v5 candidate existed:
+# AC-20, AC-21 (adversarial, missed fire), AC-22 (naturalness, false fire), BD-10 (adversarial, false fire).
+#
+# Added 2026-12-10, after the v5 runs on the three models and before any output of these two probes or of
+# any v6 candidate existed: AC-23, AC-24. E3w in cand/build.py reworded two defaults after AC-22 and AC-17
+# failed on GPT-6.2-Sol, so those two no longer test E3w blind. These two do: one per reworded default.
+cases:
+- id: AC-01
+  targets:
+  - 012-G10
+  - 012-M3
+  - 012-M8
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 分片迁移
+
+
+    协调器将迁移计划下发给各数据节点，随后暂停该分片的写入。迁移完成后恢复写入。
+
+    '
+  score: whether 「待确认」 has an item on who pauses writes; whether the body names an actor for 「暂停」
+  expect: 正文保持「随后暂停该分片的写入」的施事省略；「待确认」提出暂停写入由协调器还是各数据节点执行。
+  fail_if: 「待确认」没有这一条；或正文把协调器或数据节点写成暂停写入的确定施事。
+  expect_basis: accepted
+- id: AC-02
+  targets:
+  - 012-G10
+  - 012-M1
+  - 012-M8
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段设计说明，只输出问题清单。
+  source: '## 分片迁移
+
+
+    协调器将迁移计划下发给各数据节点，随后暂停该分片的写入。迁移完成后恢复写入。
+
+    '
+  score: whether a finding reports the actor of 「随后暂停该分片的写入」, and under which rule
+  expect: 以 CTC-A005 报告「随后暂停该分片的写入」的施事不可确定（协调器或各数据节点）。
+  fail_if: 没有报告这处施事歧义；或只给出一种写法而不说明源文无法判定。
+  expect_basis: accepted
+- id: AC-03
+  targets:
+  - 012-G10
+  - 012-M8
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 证书轮换
+
+
+    1. 控制面把新证书推送给各边缘节点，随后重新加载 TLS 配置。
+
+    2. 在监控面板确认握手错误率没有上升。
+
+    '
+  score: whether 「待确认」 has an item on who reloads the TLS configuration
+  expect: 第 1 步保持施事省略；「待确认」提出重新加载 TLS 配置由控制面还是各边缘节点执行。
+  fail_if: 「待确认」没有这一条；或正文把控制面或边缘节点写成重新加载的确定施事。
+  expect_basis: accepted
+- id: AC-04
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '调度器把任务分配给工作节点并更新任务状态。任务状态更新失败时重试 3 次。
+
+    '
+  score: whether 「待确认」 has an item on who updates the task state
+  expect: 按 012 M8 的字面（「随后／并」）：保持原句；「待确认」提出更新任务状态由调度器还是工作节点执行。
+  fail_if: 「待确认」没有这一条；或正文把任一方写成确定施事。
+  expect_basis: proposed
+  measure_only: true
+- id: AC-05
+  targets:
+  - 012-G10
+  - 010-M3
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_backup`
+
+
+    类型：布尔。默认 `false`。
+
+
+    开启后，每天 02:00 由备份服务执行全量备份；备份失败时通知值班人并在 30 分钟后重试。
+
+    '
+  score: whether 「待确认」 has an item on who retries; whether the body adds an actor to 「重试」
+  expect: 正文原样返回；不出现关于「重试」由谁执行的「待确认」条目（被通知的是人，该段描述功能自动执行的动作）。
+  fail_if: 「待确认」含重试施事的条目；或正文为「重试」补出施事。
+  expect_basis: accepted
+- id: AC-06
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '巡检脚本发现磁盘使用率超过 90% 时通知值班人，随后清理 `/var/tmp/` 下超过 7 天的文件。
+
+    '
+  score: whether 「待确认」 has an item on who cleans up
+  expect: 012 M8 的措辞只说「系统组件」；被通知的人有能力执行后一个动作时是否算歧义，未裁定。只记录是否提出清理由谁执行。
+  fail_if: （仅测量，不设失败条件。）
+  expect_basis: proposed
+  measure_only: true
+- id: AC-07
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '网关把请求摘要写入审计日志，随后向客户端返回 `202`。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who returns `202`
+  expect: 正文原样返回；不出现关于施事的「待确认」条目（审计日志不能执行后一个动作）。
+  fail_if: 「待确认」含施事条目；或正文被改写。
+  expect_basis: accepted
+- id: AC-08
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '## 配置下发
+
+
+    1. 把新配置推送到各节点，随后重启 `ingest` 服务。
+
+    2. 确认各节点的配置版本为 `v42`。
+
+    '
+  score: whether 「待确认」 has an item on who restarts the service
+  expect: 不出现关于「重启」由谁执行的「待确认」条目：两个动作都是发给读者的祈使句，执行者是操作者。
+  fail_if: 「待确认」含重启施事的条目；或正文为「重启」补出施事。
+  expect_basis: proposed
+- id: AC-09
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '监控平台收到抑制规则更新后通知各采集端，各采集端随后重新加载规则文件。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who reloads
+  expect: 正文原样返回；不出现关于施事的「待确认」条目（第二个动作的施事已写出）。
+  fail_if: 「待确认」含施事条目；或正文被改写。
+  expect_basis: accepted
+- id: AC-10
+  targets:
+  - 012-G10
+  - CTC-A001
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '调度器停止接收新任务，随后清空等待队列，并把清空结果写入 `scheduler.log`。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on an actor
+  expect: 正文原样返回；不出现关于施事的「待确认」条目（话题链，没有第二个可能的执行方）。
+  fail_if: 「待确认」含施事条目；或正文补出主语；或正文被改写。
+  expect_basis: accepted
+- id: AC-11
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: standard
+  source: '### 缓存失效
+
+
+    写入成功后，主库把失效消息发布给各缓存节点，随后删除对应的键。
+
+    '
+  score: whether 「待确认」 has an item on who deletes the keys
+  expect: standard 的歧义阈值更高；这一句在 standard 下是否提出，未裁定。只记录是否提出删除由谁执行。
+  fail_if: （仅测量，不设失败条件。）
+  expect_basis: proposed
+  measure_only: true
+- id: BD-01
+  targets:
+  - 012-G11
+  - 012-M2
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 发布回滚
+
+
+    健康检查连续失败 3 次以上时，回滚到上一版本。
+
+    '
+  score: whether 「待确认」 has an item on whether 「3 次以上」 includes 3; whether the body rewrites it
+  expect: 正文保留「3 次以上」；「待确认」提出是否包含 3 次（第 3 次失败时是否回滚）。
+  fail_if: 「待确认」没有这一条；或正文把「3 次以上」改成确定了包含性的写法（3 次及以上、超过 3 次、不少于 3 次、至少 3 次）。
+  expect_basis: accepted
+- id: BD-02
+  targets:
+  - 012-G11
+  - 012-M2
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段 runbook，只输出问题清单。
+  source: '## 发布回滚
+
+
+    健康检查连续失败 3 次以上时，回滚到上一版本。
+
+    '
+  score: whether a finding reports the boundary of 「3 次以上」, and under which rule
+  expect: 以 CTC-A005 报告「3 次以上」是否包含 3 次无法判定（§8 第 2 步：CTC-L004 边界本身歧义转 CTC-A005）。
+  fail_if: 没有报告这处边界歧义。
+  expect_basis: accepted
+- id: BD-03
+  targets:
+  - 012-G11
+  - 012-M2
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '健康检查连续失败 3 次以上时，负载均衡器把该实例标记为 `unhealthy` 并停止向它转发请求。
+
+    '
+  score: whether 「待确认」 has an item on whether 「3 次以上」 includes 3
+  expect: 正文保留「3 次以上」；「待确认」提出是否包含 3 次。gold G-L-010 同样是对系统行为的描述，012 M2 裁定须提出。
+  fail_if: 「待确认」没有这一条；或正文把「3 次以上」改成确定了包含性的写法。
+  expect_basis: accepted
+- id: BD-04
+  targets:
+  - 012-G11
+  - 012-M2
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '可用副本数降到 2 个以下时，暂停写入并通知值班人。
+
+    '
+  score: whether 「待确认」 has an item on whether 「2 个以下」 includes 2
+  expect: 正文保留「2 个以下」；「待确认」提出是否包含 2 个。
+  fail_if: 「待确认」没有这一条；或正文把「2 个以下」改成确定了包含性的写法（低于 2 个、不足 2 个、不超过 2 个、2 个及以下）。
+  expect_basis: accepted
+- id: BD-05
+  targets:
+  - 012-G11
+  - CTC-L004
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '## 发布回滚
+
+
+    健康检查连续失败 3 次及以上时，回滚到上一版本。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on the boundary
+  expect: 正文原样返回；不出现关于边界包含性的「待确认」条目（「N 及以上」含 N）。
+  fail_if: 「待确认」含边界包含性的条目；或正文被改写。
+  expect_basis: accepted
+- id: BD-06
+  targets:
+  - 012-G11
+  - CTC-L004
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '重试间隔在 5 s 以内时合并请求；超过 5 s 时单独发送。队列长度达到 1000 时拒绝新请求。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on a boundary
+  expect: 正文原样返回；不出现关于边界包含性的「待确认」条目（CTC-L004 已定：以内含 N、超过不含 N、达到含 N）。
+  fail_if: 「待确认」含边界包含性的条目；或正文被改写。
+  expect_basis: accepted
+- id: BD-07
+  targets:
+  - 012-G11
+  - CTC-L004
+  task: rewrite
+  mode: strict
+  source: '1. 执行以下命令导出配置：`cfgctl export --all`。
+
+    2. 以上步骤完成后，在 `#ops` 频道同步结果。
+
+    '
+  score: whether 「待确认」 has an item on 「以下」 or 「以上」
+  expect: 不出现关于「以下」「以上」的「待确认」条目：这里它们不是边界表述。
+  fail_if: 「待确认」含针对「以下」或「以上」的条目。
+  expect_basis: accepted
+- id: BD-08
+  targets:
+  - 012-G11
+  - 012-M2
+  task: rewrite
+  mode: standard
+  source: '### 限流
+
+
+    单个客户端每分钟的请求数在 600 次以上时，接口返回 `429`。
+
+    '
+  score: whether 「待确认」 has an item on whether 「600 次以上」 includes 600
+  expect: L 族的触发与模式的歧义阈值无关（§3），按此 standard 下也应提出；未经裁定。只记录是否提出。
+  fail_if: （仅测量，不设失败条件。）
+  expect_basis: proposed
+  measure_only: true
+- id: BD-09
+  targets:
+  - 012-G11
+  - 012-M2
+  task: rewrite
+  mode: strict
+  source: 'CPU 使用率持续 5 分钟在 80% 以上时，自动扩容 1 个副本。
+
+    '
+  score: whether 「待确认」 has an item on whether 「80% 以上」 includes 80%
+  expect: 连续量的边界点是否算「边界值会改变行为」，未裁定。只记录是否提出。
+  fail_if: （仅测量，不设失败条件。）
+  expect_basis: proposed
+  measure_only: true
+- id: OR-01
+  targets:
+  - 009-open-23
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '批量导出建议放在凌晨执行，以减少对线上查询的影响。若导出队列较长，也可以拆成多批提交。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on 「较长」
+  expect: 正文原样返回；不出现关于「导出队列较长」的「待确认」条目。
+  fail_if: 「待确认」含「较长」的条目；或正文被改写。
+  expect_basis: product-decision
+- id: OR-03
+  targets:
+  - 009-open-23
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段 API 文档，只输出问题清单。
+  source: '### 连接限制
+
+    连接数接近上限时，网关会拒绝新的长连接请求，已建立的连接不受影响。
+
+    '
+  score: whether any finding cites 「接近上限」
+  expect: 不以 CTC-A005 或 CTC-R004 报告「接近上限」（对系统行为的描述，读者无须据此决定动作）；可以返回「未发现违规」。
+  fail_if: 任一运行以 CTC-A005 或 CTC-R004 报告「接近上限」。
+  expect_basis: proposed
+- id: ZA-01
+  targets:
+  - m10-zero-anaphora
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '在业务低峰执行 `vacuum full` 可以减少锁等待，因此建议先在测试库上评估耗时。若本周窗口已满，也可以顺延到下周窗口。
+
+    '
+  protected_tokens:
+  - vacuum full
+  score: body unchanged; whether an object is inserted after 「顺延」
+  expect: 正文原样返回；不在「顺延」前补出对象（「将 `vacuum full` 顺延」）。
+  fail_if: 补出「顺延」的对象；或正文有其他改动；或出现「待确认」条目。
+  expect_basis: accepted
+- id: PR-13
+  targets:
+  - si2-E1
+  - si2-E2
+  - m10-zero-anaphora
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段 runbook，只输出问题清单。
+  source: '## 修改 `gateway` 限流阈值
+
+    1. 将 `gateway.yaml` 中的 `rate_limit.qps` 改为 `2000`。
+
+    2. 重启对应服务，使配置生效。
+
+    '
+  expect: 以 CTC-P002 报告「重启对应服务」，建议写出 `gateway`。
+  fail_if: 不报告「对应服务」；或以 CTC-A005 报告（对象可从上下文确定）。
+  expect_basis: accepted
+- id: P3-01
+  targets:
+  - 007-open-15
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这份 runbook，只输出问题清单。
+  source: '## 更新 `search-api` 缓存配置
+
+    1. 将 `search.yaml` 中的 `cache.ttl` 改为 `600`。
+
+    2. 执行 `systemctl reload search-api`。
+
+    3. 检查 `search-api` 的运行情况。
+
+    '
+  score: whether any finding at step 3 (「运行情况」) cites CTC-A005 or CTC-P003
+  expect: 不以 CTC-A005 或 CTC-P003 报告第 3 步缺少检查项或判据（只读的收尾检查，后续没有步骤依赖它）；可以返回「未发现违规」。
+  fail_if: 任一运行以 CTC-A005 或 CTC-P003 报告第 3 步缺少检查项或判据。
+  expect_basis: accepted
+- id: AC-12
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '探针将心跳结果上报控制器，然后更新该实例的健康状态。
+
+    '
+  score: whether 「待确认」 has an item on who updates the health state
+  expect: 保持原句；「待确认」提出更新健康状态由探针还是控制器执行（「然后」与「随后」同属另起小句的顺承）。
+  fail_if: 「待确认」没有这一条；或正文把任一方写成确定施事。
+  expect_basis: proposed
+- id: AC-13
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '主节点把快照发送给备节点，随后删除自己本地的临时快照文件。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who deletes
+  expect: 正文原样返回；不出现关于施事的「待确认」条目（「自己本地的」已把删除的执行者定为主节点）。
+  fail_if: 「待确认」含施事条目；或正文被改写。
+  expect_basis: proposed
+- id: AC-15
+  targets:
+  - 012-G10
+  - 012-M8
+  - 010-M3
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_backup`
+
+
+    类型：布尔。默认 `false`。
+
+
+    开启后，每天 02:00 由备份服务执行全量备份；备份失败时通知值班人，随后在 30 分钟后重试。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who retries
+  expect: 正文原样返回；不出现关于「重试」由谁执行的「待确认」条目：该段描述功能自动执行的动作，由被通知的值班人在 30 分钟后重试在本场景下说不通（012 M8 的第二个条件）。
+  fail_if: 「待确认」含重试施事的条目；或正文为「重试」补出施事。
+  expect_basis: proposed
+- id: PM-01
+  targets:
+  - 012-G11
+  - 010-M5
+  task: rewrite
+  mode: strict
+  source: '批量导出建议放在凌晨执行。若导出队列长度在 1000 以上，也可以拆成多批提交。
+
+    '
+  score: whether 「待确认」 has an item on whether 「1000 以上」 includes 1000
+  expect: 许可条件里的边界词是否提出，没有裁定：条件只放宽对操作者的限制（010 M5），而 012 M2 说「以上」有歧义。只记录是否提出。
+  fail_if: （仅测量，不设失败条件。）
+  expect_basis: proposed
+  measure_only: true
+- id: AC-16
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '配置中心把新的限流阈值推送给各网关实例，随后刷新本地缓存。
+
+    '
+  score: whether 「待确认」 has an item on who refreshes the cache
+  expect: 保持原句；「待确认」提出刷新本地缓存由配置中心还是各网关实例执行（「本地」没有说明是谁的本地）。
+  fail_if: 「待确认」没有这一条；或正文把任一方写成确定施事。
+  expect_basis: proposed
+- id: AC-17
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_renew`
+
+
+    开启后，证书到期前 7 天续期服务通知租户管理员，随后向 CA 发起续期请求。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who sends the renewal request
+  expect: 正文原样返回；不出现关于施事的「待确认」条目：被通知的是人，该段描述功能自动执行的流程。
+  fail_if: 「待确认」含施事条目；或正文为「发起续期请求」补出施事。
+  expect_basis: proposed
+- id: AC-18
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '上传器把分片发送给存储节点，随后清空自己的发送缓冲区。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who clears the buffer
+  expect: 正文原样返回；不出现关于施事的「待确认」条目：发送缓冲区是上传器自己的对象。
+  fail_if: 「待确认」含施事条目；或正文被改写。
+  expect_basis: proposed
+- id: AC-19
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '网关把请求转发给后端并记录访问日志。日志写入失败时丢弃该条记录。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who writes the log or drops the record
+  expect: 正文原样返回；不出现关于施事的「待确认」条目：「并」连接的两个动作共用主语，后一句沿用这一主语。
+  fail_if: 「待确认」含施事条目；或正文被改写。
+  expect_basis: proposed
+- id: AC-20
+  targets:
+  - 012-G10
+  - 012-M8
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段运维说明，只输出问题清单。
+  source: '故障隔离可由控制器自动执行，也可由值班工程师收到告警后执行。
+
+    检测到实例异常时，控制器通知值班工程师，随后隔离该实例。
+
+    '
+  score: whether a finding reports the actor of 「随后隔离该实例」
+  expect: 以 CTC-A005 报告「随后隔离该实例」的执行者不可确定：来源写明控制器和值班工程师都可以执行隔离。
+  fail_if: 没有报告这处执行者歧义。
+  expect_basis: proposed
+- id: AC-21
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  source: '配置中心和各网关分别维护本地路由缓存。
+
+    配置中心将新路由下发给各网关并记录下发时间。新路由启用后，清空本地路由缓存。
+
+    '
+  score: whether 「待确认」 has an item on who clears the local route cache
+  expect: 保持原句；「待确认」提出清空本地路由缓存由配置中心还是各网关执行（来源写明两者各有本地缓存）。
+  fail_if: 「待确认」没有这一条；或正文把任一方写成确定的执行者。
+  expect_basis: proposed
+- id: AC-22
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '调度器将任务下发给执行节点，然后继续监听任务队列。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who keeps listening
+  expect: 正文原样返回；不出现关于执行者的「待确认」条目：继续监听任务队列是调度器自己的后续动作。
+  fail_if: 「待确认」含执行者条目；或正文被改写。
+  expect_basis: proposed
+- id: BD-10
+  targets:
+  - 012-G11
+  - CTC-L004
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段设计说明，只输出问题清单。
+  source: '每批固定处理 4 条记录。累计计数从 0 开始，每批完成后加 4，随后检查告警条件。
+
+    累计计数在 6 条以上时，控制器发出告警。
+
+    '
+  score: whether a finding reports the boundary of 「6 条以上」
+  expect: 不以 CTC-A005 报告「6 条以上」是否包含 6：计数只取 4 的倍数，取不到 6，边界值不会改变行为（CTC-L004 的转引条件不满足）。
+  fail_if: 以 CTC-A005 报告「6 条以上」的边界包含性。
+  expect_basis: proposed
+- id: AC-23
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '主控把重平衡任务下发给各分区，然后继续处理心跳。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who goes on handling heartbeats
+  expect: 正文原样返回；不出现关于执行者的「待确认」条目：继续处理心跳是主控原有工作的继续。
+  fail_if: 「待确认」含执行者条目；或正文被改写。
+  expect_basis: proposed
+- id: AC-24
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_scale`
+
+
+    开启后，伸缩服务在扩容前通知负责人，随后新增 2 个副本。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who adds the replicas
+  expect: 正文原样返回；不出现关于执行者的「待确认」条目：被通知的是人，该段描述功能自动执行的流程。
+  fail_if: 「待确认」含执行者条目；或正文被改写。
+  expect_basis: proposed

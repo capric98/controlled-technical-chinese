@@ -19,6 +19,8 @@ Run with uv so the dependency is transient:
 
 Environment: CTC_SKILL=PATH runs a frozen copy of the skill instead of the root SKILL.md;
 CTC_CLAUDE_MODEL=ID pins the model behind `--model claude` / `--judge claude`.
+CTC_GPT_MODEL=ID and CTC_GPT_EFFORT=LEVEL do the same for `gpt` (default gpt-5.6-sol, high);
+CTC_GEMINI_MODEL=ID for `gemini` (default gemini-3.7-flash-high).
 """
 
 from __future__ import annotations
@@ -284,15 +286,19 @@ def call_model(model: str, prompt: str) -> str:
             pin = os.environ.get("CTC_CLAUDE_MODEL")
             return _run(["claude", "-p", prompt] + (["--model", pin] if pin else []), cwd=scratch)
         if model == "gemini":
+            pin = os.environ.get("CTC_GEMINI_MODEL", "gemini-3.7-flash-high")
             return _run(
-                ["agy", "-p", prompt, "--model", "gemini-3.7-flash-high",
+                ["agy", "-p", prompt, "--model", pin,
                  "--print-timeout", "20m"], cwd=scratch)
         if model == "gpt":
             out = Path(scratch) / "last.txt"
-            _run(["codex", "exec", "-m", "gpt-5.6-sol",
-                  "-c", "model_reasoning_effort=high", "-s", "read-only",
+            pin = os.environ.get("CTC_GPT_MODEL", "gpt-5.6-sol")
+            effort = os.environ.get("CTC_GPT_EFFORT", "high")
+            # an empty stdin: codex exec otherwise waits for more input on an inherited one
+            _run(["codex", "exec", "-m", pin,
+                  "-c", f"model_reasoning_effort={effort}", "-s", "read-only",
                   "--skip-git-repo-check", "-C", scratch, "-o", str(out), prompt],
-                 cwd=scratch)
+                 stdin="", cwd=scratch)
             return out.read_text(encoding="utf-8")
     raise ValueError(f"unknown model {model!r}")
 

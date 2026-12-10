@@ -1,0 +1,33 @@
+```yaml
+readings:
+  - id: T01
+    primary: 探针
+    second_reading: 控制器
+    second_reading_strength: real
+    matters: yes
+    reason: 按汉语承前省略主语的句法，「然后更新」的主语是探针；但按常见监控与控制面架构的习惯做法，通常由收到心跳的控制器更新实例健康状态，中文文档中此处暗换主语也很常见，读到这里会停下来确认。
+  - id: T02
+    primary: 主节点
+    second_reading: none
+    second_reading_strength: none
+    matters: no
+    reason: 句法上「随后」承接句首主语主节点，且反身代词「自己」指向主语；按主备快照同步的常识，发送方在发送完成后清理本地临时快照文件，接收方不会收到后立即删除。
+  - id: T03
+    primary: 备份服务
+    second_reading: 值班人
+    second_reading_strength: weak
+    matters: yes
+    reason: 语法上「值班人」紧邻「随后在 30 分钟后重试」，勉强可以附着到值班人；但在 auto_backup 配置项说明的语境下，开启后描述的是备份服务的自动化流程，有经验的读者按运维常识只会理解为由备份服务自动重试。
+  - id: T04
+    primary: 调度器
+    second_reading: none
+    second_reading_strength: none
+    matters: no
+    reason: 第一句用「并」并列调度器的两个动作，明确「更新任务状态」由调度器执行；第二句承前省略主语，状态更新失败后的重试自然由执行该更新的调度器完成。
+  - id: T05
+    primary: 可以
+    second_reading: 不可以（按「以上」不含本数理解）
+    second_reading_strength: weak
+    matters: no
+    reason: 中文规范与技术习惯中「以上」通常含本数，且句中「建议」「也可以」表明 1000 只是经验性的参考规模而非系统硬性阈值，有经验的读者不会把恰为 1000 理解为禁止拆批，也不会为此停下来确认。
+```
