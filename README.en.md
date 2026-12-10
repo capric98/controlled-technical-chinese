@@ -167,9 +167,12 @@ had failed every run since r1, by decision 010.
 On 2026-11-25 Claude Fable 5.2 audited the gold corpus independently (gr1,
 [decision 012](./docs/decisions/012-gr1-gold-audit-maintainer-rulings.md)): 38 cases accepted, 11 accepted
 with a fix, 7 referred to the maintainer. The maintainer ruled on the seven. The gold of G-L-010, G-A-001,
-G-A-003, G-R-009, G-R-011 and G-T-101 was amended to match, and G-P-005 stands as it was. The amended cases
-have not been run against `SKILL.md`, so the 56/56 above describes the corpus before these amendments. The
-rulings settle seven contested points; they are not a human review of the corpus.
+G-A-003, G-R-009, G-R-011 and G-T-101 was amended to match, and G-P-005 stands as it was. The seven cases
+were then run three times each on the current `SKILL.md`, with Claude Opus 5.5 as candidate and judge
+([report](./eval/reports/gr1-summary.md)): no deterministic failure; G-A-003, G-R-009, G-R-011 and G-T-101
+pass 3/3, G-P-005 2/3, G-L-010 1/3 and G-A-001 0/3. The other 49 cases were not re-run, so the 56/56 above
+describes the corpus before these amendments. The rulings settle seven contested points; they are not a human
+review of the corpus.
 
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate

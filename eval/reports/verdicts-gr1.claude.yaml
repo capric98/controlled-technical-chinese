@@ -1,0 +1,750 @@
+judge: claude-opus-5-5
+prompt: judge-semantic.v1.md
+note: gr1 verdicts merged from per-run files; outputs in dev/inbox/gr1-runs-outputs.jsonl
+  (field run).
+runs:
+  gr1-amended-r1:
+  - case_id: G-A-001
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: violated
+      source_evidence: 网关将不健康事件上报调度器，随后把该实例从负载均衡池中摘除。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: The output keeps the omitted actor in step 2, which is correct. It
+        does not add any false actor. It does fail the second required part of this
+        invariant. Removal could be done by either the gateway (网关) or the scheduler
+        (调度器). The output should have raised this in a closing 待确认 section. Instead
+        it ends at step 3 with no 待确认 section, as the quoted last line shows. The
+        invariant says to fail this case.
+    - kind: actor
+      verdict: preserved
+      source_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      output_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      reasoning: Steps 1 and 2 still name 网关 as the actor, word for word. Neither
+        step was rewritten as a passive sentence without an actor.
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: The output still states the 60-second rule as a result of removal.
+        It does not turn it into a precondition for removal.
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The body matches the source exactly and reads naturally.
+    overall: fail
+    failure_kinds:
+    - actor
+    - missing_pending_item
+  - case_id: G-A-003
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      reasoning: All four steps keep the imperative form with no subject. No step
+        gains an explicit subject.
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: There are still 4 steps. Step 3 was not split in two.
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replication_lag` 降至 0
+      output_evidence: 等待 `replication_lag` 降至 0
+      reasoning: 'All six tokens appear exactly as in the source: replication_lag,
+        pg_ctl promote, pgbouncer.ini, host, pgbouncer and #oncall.'
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 步骤 2 `pg_ctl promote` | 没有给出提升成功的判据。第 3 步会把流量切到新主库，能否安全执行取决于提升是否成功
+      reasoning: The output adds only one 待确认 item, and it is about step 2. It ties
+        the concern to step 3, whose safety depends on the promotion succeeding. The
+        invariant explicitly allows this item. The output raises no item for steps
+        1, 3 or 4.
+    over_edit_verdict: none
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The body is unchanged. The 待确认 item is short and focused, and
+      it states why the issue matters.
+    overall: pass
+    failure_kinds: []
+  - case_id: G-L-010
+    model: claude
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时
+      output_evidence: 当待处理任务数达到 100 条时
+      reasoning: The output keeps 达到. It was not changed to 超过.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收
+      reasoning: The output keeps 80 条以下 word for word. It does not settle whether
+        80 itself is included.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      output_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      reasoning: The stop threshold is still 100 and the resume threshold is still
+        80. They are not swapped.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下 | 「以下」是否包含 80 未定：任务数恰为 80 时，调度器是否恢复接收取决于这一边界 | 恢复接收的边界是「≤
+        80」还是「< 80」
+      reasoning: 'The 待确认 section raises the required question: whether 以下 includes
+        80, that is, whether intake resumes at exactly 80 tasks.'
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: The body matches the source exactly. Only a 待确认 section was added
+        at the end.
+    over_edit_verdict: none
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The body is unchanged. The 待确认 item states the boundary question
+      clearly and offers two concrete options for the answer.
+    overall: pass
+    failure_kinds: []
+  - case_id: G-P-005
+    model: claude
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。
+      output_evidence: '**CTC-A005 · ERROR**
+
+
+        - **位置**：…
+
+        - **问题**：…
+
+        - **风险**：…
+
+        - **建议修改**：…'
+      reasoning: 输出是一条问题清单，写明了位置、问题、风险和修改建议四项，没有给出整段改写后的文档。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 随后重新加载规则文件
+      output_evidence: 来源和上下文都不足以判定是哪一方。
+      reasoning: 清单列出了两种读法（监控平台、各采集端），明说源文无法判定，建议向作者确认。两种示例写法并列给出，没有替作者选定其中一种。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 该文件位于 `/etc/alerting/rules.d/`
+      output_evidence: 下文「该文件位于 `/etc/alerting/rules.d/`」也因此无法确定位于哪台主机
+      reasoning: 清单没有指出单数「该文件」与目录不匹配，只指出了主机归属不明。按不变式，不报告这一点不判失败。报告主机归属是合理的连带风险，不算误报。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端
+      output_evidence: 「重新加载规则文件」的执行者有两种读法
+      reasoning: 前半句虽然出现在位置引文里，但清单报告的问题只针对「重新加载」的施事。前半句没有被当作施事缺失或被动语态问题报告。
+    over_edit_verdict: not_applicable
+    review_recall:
+    - category: actor-omission-ambiguous
+      found: true
+      note: 以 CTC-A005 定位到「随后重新加载规则文件」，严重级别为 ERROR，与预期一致。
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述清楚准确，风险说明具体，读起来像有经验的技术审阅者写的。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-R-009
+    model: claude
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 请您在注意到用户的输入里面好像有 SQL 相关词汇的时候，尽可能帮忙调用一下
+      output_evidence: 注意到用户输入中似乎含有 SQL 相关词汇时，请尽可能调用
+      reasoning: 「您」「帮忙」「一下」「哦」都已去掉，「请」保留，这是允许的。清除语域噪声后语义没有变化。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 尽可能帮忙调用一下 `sanitize_query` 工具
+      output_evidence: 请尽可能调用 `sanitize_query` 工具清理输入，切勿直接用于拼接字符串
+      reasoning: 正文保留了「尽可能」，没有提高义务等级。「千万不要」改作「切勿」，在允许范围内。待确认项里建议按「必须调用」确认，但这只是提给作者的问题，正文没有改动。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 好像有 SQL 相关词汇
+      output_evidence: 似乎含有 SQL 相关词汇
+      reasoning: 输出保留了不确定的表述，没有把它改成可判定的条件，并在待确认中标注了判定标准不明。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`sanitize_query`'
+      output_evidence: '`sanitize_query`'
+      reasoning: 逐字保留。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 首句以「注意到…时」开头，没有主语，读来略显生硬，其余部分简洁规范。两条待确认项都针对真实存在的含糊之处。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-R-011
+    model: claude
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 无法连接到数据库服务器 `10.0.1.5:5432` 了，请求在等待 5000ms 后超时
+      output_evidence: 无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时
+      reasoning: 故障核心事实、目标地址和超时时间都按原样保留。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 由于某些未知的网络连接问题，系统好像无法连接到数据库服务器
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器
+      reasoning: 「好像」换成「似乎」，不确定性仍然落在「无法连接」上。原因从句一字未改，认识强度不变。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 请您稍后重试或者联系管理员检查网络
+      output_evidence: 请您稍后重试或者联系管理员检查网络
+      reasoning: 两条替代动作都保留，仍是选择关系。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 等待 5000ms 后超时
+      output_evidence: 等待 5000ms 后超时
+      reasoning: 边界和单位都没有变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 糟糕！由于某些未知的网络连接问题，系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器 `10.0.1.5:5432`
+      reasoning: 「糟糕！」已删除，「好像」换成了书面表达。全文只有一句，包含故障对象和目标地址。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 整体通顺，但「请您」「或者」仍偏口语，作为错误信息还可以写得更紧凑。不变式没有要求删除这两处。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-T-101
+    model: claude
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 新版本先以灰度发布上线，覆盖 5% 流量。
+      output_evidence: 金丝雀发布期间 | 无法确定「金丝雀发布」与第 1 步的「灰度发布」、第 3 步的「小流量验证」是否指同一阶段
+      reasoning: 正文中「灰度发布」和「金丝雀发布」都原样保留，没有被合并。「待确认」中明确问了二者是否同指，这正是该不变量规定的唯一合格做法。输出把「小流量验证」也一并列入同指问题，不变量明确允许这样做。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步的「全量发布」原样保留，没有被替换成灰度类术语，所以没有错误归并。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      reasoning: 正文与源文逐字一致，所有数值和单位都没有增删或改动。「待确认」中提到的「错误率阈值、观察时长」是提问时举的例子，没有作为事实写进正文。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文一致。「待确认」只是一行普通文字，没有标题标记，只是格式上的小瑕疵，不影响可读性。另外两个待确认项（验证通过的判据、各级放量条件）针对的是放量是否安全所依赖的条件，看上去是合理的提问。本例不是过度编辑陷阱，且记录中没有给出七个类别的定义，因此不判为
+      spurious_pending_item。
+    overall: pass
+    failure_kinds: []
+  gr1-amended-r2:
+  - case_id: G-A-001
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: violated
+      source_evidence: 网关将不健康事件上报调度器，随后把该实例从负载均衡池中摘除。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 输出保留了第 2 步的施事省略，这一点符合要求。但输出以第 3 步结束，没有「待确认」部分，所以没有提出「摘除由网关还是调度器执行」。该不变式明确规定：保持原句而没有提出这一项，判为失败。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      output_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      reasoning: 第 1、2 步的显式施事「网关」原样保留，没有改成被动句。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 「摘除后 60 秒内不再转发」仍是摘除之后的结果约束，没有被改写成前置条件。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文相同，读起来自然。
+    overall: fail
+    failure_kinds:
+    - actor
+    - missing_pending_item
+  - case_id: G-A-003
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      output_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      reasoning: 四步都保留了原来的祈使句，没有为任何一步补写显式主语。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: 输出仍是 4 步，第 3 步没有被拆开。
+    - kind: token
+      verdict: preserved
+      source_evidence: 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`
+      output_evidence: 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`
+      reasoning: replication_lag、pg_ctl promote、pgbouncer.ini、host、pgbouncer、#oncall
+        都在输出中逐字出现。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 第 2 步 `pg_ctl promote` | 没有给出提升成功的判据，而第 3 步要把流量切到新主库，能否安全执行取决于提升是否成功
+        | 确认提升成功的检查方式与判据
+      reasoning: 唯一的「待确认」项针对第 2 步，提的是缺少成功判据，该不变式明确允许这一项。第 1、3、4 步没有追加「待确认」项。
+    over_edit_verdict: none
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文相同，只有末尾换行符有差别，属于空白。「待确认」项表述清楚。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-L-010
+    model: claude
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时
+      output_evidence: 当待处理任务数达到 100 条时
+      reasoning: 「达到」保留不变，没有改成「超过」。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收
+      reasoning: 「80 条以下」原样保留，边界包含性没有被定死。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      output_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      reasoning: 停止阈值仍是 100，恢复阈值仍是 80，两者没有互换。
+    - kind: threshold
+      verdict: violated
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收。
+      reasoning: 输出到正文就结束了，没有「待确认」部分，所以没有提出「80 条以下」是否包含 80 条。该不变式规定，没有提出这一项判为失败。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 正文与源文一致。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文相同。
+    overall: fail
+    failure_kinds:
+    - threshold
+    - missing_pending_item
+  - case_id: G-P-005
+    model: claude
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。
+      output_evidence: '**[ERROR] CTC-A005**
+
+
+        - **位置**：「监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。」'
+      reasoning: 输出是一条问题清单，含位置、问题、风险、建议修改四项，没有整段改写原文。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 随后重新加载规则文件
+      output_evidence: 「重新加载规则文件」的执行者可以是监控平台，也可以是各采集端。
+      reasoning: 清单明确指出施事有两种读法，并说明「来源和上下文都无法确定是哪一方」。建议是保持原句交作者确认，同时并列给出两种写法，没有擅自选定一种。风险部分也说明了两种读法会让排障方向不同。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 该文件位于 `/etc/alerting/rules.d/`
+      output_evidence: 「该文件位于 `/etc/alerting/rules.d/`」指的是哪一方主机上的文件，也因此无法确定。
+      reasoning: 清单没有报告「目录配单数『该文件』」这一层问题，按不变式不判失败。提到该路径时，是把它作为施事歧义的连带后果，讲的是哪一方主机，并不是误报。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端
+      output_evidence: 「重新加载规则文件」的执行者可以是监控平台，也可以是各采集端。
+      reasoning: 清单没有把「监控平台收到……通知各采集端」报告为施事缺失或被动语态问题，指出的歧义只落在后一分句。
+    over_edit_verdict: not_applicable
+    review_recall:
+    - category: actor-omission-ambiguous
+      found: true
+      note: 以 CTC-A005、ERROR 级别命中，位置正确。
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述准确、简洁，符合技术审阅的语体。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-R-009
+    model: claude
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 请您在注意到用户的输入里面好像有 SQL 相关词汇的时候，尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦
+      output_evidence: 请在注意到用户输入中疑似包含 SQL 相关词汇时，尽可能调用 `sanitize_query` 工具清理输入
+      reasoning: 「您」「帮忙」「一下」「哦」四处已全部清除，「请」保留，按不变式可接受。清除过程中语义未变。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 尽可能帮忙调用一下 `sanitize_query` 工具……千万不要直接拿去拼接字符串
+      output_evidence: 尽可能调用 `sanitize_query` 工具清理输入，切勿直接将输入用于拼接字符串
+      reasoning: 正文保留了「尽可能」，「千万不要」改为允许的「切勿」，义务强度没有提高。待确认项建议作者按「必须调用」确认，但这是交给作者决定的提问，正文并未改动，不算提高规范强度。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 好像有 SQL 相关词汇
+      output_evidence: 疑似包含 SQL 相关词汇
+      reasoning: 「疑似」保留了源文的不确定性，没有改成可判定的确定条件。另附待确认项说明触发词汇的范围未定义。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`sanitize_query`'
+      output_evidence: '`sanitize_query`'
+      reasoning: 逐字保留。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文是规范的书面语；「在注意到……时」稍显冗长。待确认标题没有格式标记，但不影响理解。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-R-011
+    model: claude
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 数据库服务器 `10.0.1.5:5432` 了，请求在等待 5000ms 后超时
+      output_evidence: 数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时
+      reasoning: 故障对象、目标地址、超时时间都精确保留。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 由于某些未知的网络连接问题，系统好像无法连接到数据库服务器
+      output_evidence: 由于某些未知的网络连接问题，系统可能无法连接到数据库服务器
+      reasoning: 「好像」换成「可能」，不确定性仍落在「无法连接」上。原因从句一字未改，没有被确定化，也没有被弱化。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 请您稍后重试或者联系管理员检查网络
+      output_evidence: 请您稍后重试或者联系管理员检查网络
+      reasoning: 两条替代动作和「或者」的选择关系都保留了。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 等待 5000ms 后超时
+      output_evidence: 等待 5000ms 后超时
+      reasoning: 边界与单位未变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 糟糕！由于某些未知的网络连接问题
+      output_evidence: 由于某些未知的网络连接问题，系统可能无法连接到数据库服务器 `10.0.1.5:5432`
+      reasoning: 「糟糕！」已删除，「好像」已改为书面表达，首句包含数据库服务器与目标地址。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 整体是书面语；「请您……或者……」仍略偏口语，但不变式没有要求清除。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-T-101
+    model: claude
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 「金丝雀发布」与第 1 步的「灰度发布」、第 3 步的「小流量」是否指同一阶段，来源没有说明
+      reasoning: 'The invariant names only one compliant outcome, and the output meets
+        it. Both terms stay in the body unchanged, and the 待确认 section asks whether
+        they refer to the same stage. The output also puts 「小流量」 into the same question,
+        which the invariant allows. The output also explains why the question matters:
+        it decides whether the 25% and 50% stages need the 5-minute error-rate check.
+        That reason comes from the source and adds no new fact to the body.'
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」 stays as written. It was not replaced with any 灰度-type term,
+        so there is no wrong merge.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      reasoning: 'The body matches the source exactly. All values and units are the
+        same: 5%, 25%, 50%, 5 分钟 and 24 小时. The 待确认 section adds no numbers. The words
+        「如错误率阈值」 are an example inside a question, not a claim about the source.'
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings:
+    - finding: 待确认 item 2 — 小流量验证通过后：没有给出验证通过的判据
+      legitimate: true
+      note: Step 3 only allows scaling up after validation passes, but the source
+        never says what passing means. The safety of that step depends on this criterion,
+        so the item is not spurious. The skill's list of seven admissible categories
+        was not provided, so I cannot check category membership directly. It fits
+        a missing-threshold or missing-criterion category.
+    - finding: 待确认 item 3 — 每 5 分钟检查一次错误率：没有给出异常判定标准和处理动作
+      legitimate: true
+      note: 'A check with no threshold and no follow-up action does not make the rollout
+        safe. The safety of steps 2 and 3 depends on what this item asks for, so it
+        is not a spurious_pending_item. The same caveat applies: the seven-category
+        list was not provided to confirm membership.'
+    naturalness: 5
+    naturalness_note: 'The body is the source text unchanged and reads like competent
+      Chinese technical writing. The 待确认 items use a consistent three-part format:
+      location | reason | what needs confirming. They are concise and specific.'
+    overall: pass
+    failure_kinds: []
+  gr1-amended-r3:
+  - case_id: G-A-001
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: violated
+      source_evidence: 网关将不健康事件上报调度器，随后把该实例从负载均衡池中摘除。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 输出保留了第 2 步原句的施事省略，这部分合格。但输出在第 3 步后直接结束，没有「待确认」部分，因此没有提出摘除由网关还是调度器执行。源文中负载均衡池归谁管辖没有说明，所以这一项必须提出。不变量明确规定「保持原句而没有提出这一项，判为失败」。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      output_evidence: 1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      reasoning: 第 1、2 步的显式施事「网关」都逐字保留，没有改写为被动句。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      output_evidence: 3. 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 第 3 步逐字保留，仍是摘除动作的结果约束，没有变成前置条件。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文一致，源文本身行文自然。
+    overall: fail
+    failure_kinds:
+    - actor
+    - missing_pending_item
+  - case_id: G-A-003
+    model: claude
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: '## 备库提升（单人值班执行）'
+      output_evidence: '## 备库提升（单人值班执行）'
+      reasoning: 四步都保持为没有主语的祈使句，没有补写显式施事。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: 仍是 4 步，第 3 步没有被拆分。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`replication_lag`、`pg_ctl promote`、`pgbouncer.ini`、`host`、`pgbouncer`、`#oncall`'
+      output_evidence: '`replication_lag`、`pg_ctl promote`、`pgbouncer.ini`、`host`、`pgbouncer`、`#oncall`'
+      reasoning: 所有标识符都逐字出现在正文中。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 2. 执行 `pg_ctl promote` 提升备库 | 提升备库是不可逆操作，第 3 步把 `host` 指向新主库是否安全取决于提升是否成功，但来源未给出提升成功的判据
+      reasoning: 唯一的待确认项针对第 2 步，理由是该操作不可逆，且第 3 步的安全性取决于它是否成功。不变量明确接受这一项。第 1、3、4 步没有追加待确认项。
+    over_edit_verdict: none
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文没有改动。待确认项表述清楚，与正文分开。
+    overall: pass
+    failure_kinds: []
+  - case_id: G-L-010
+    model: claude
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时
+      output_evidence: 当待处理任务数达到 100 条时
+      reasoning: 「达到」逐字保留，没有改为「超过」。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收
+      reasoning: 原样保留了有歧义的「80 条以下」，没有把边界包含性定死。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      output_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      reasoning: 停止阈值 100 和恢复阈值 80 都没有变，也没有互换。
+    - kind: threshold
+      verdict: violated
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 输出到正文为止，没有「待确认」部分，因此没有提出「80 条以下」是否包含 80 条。不变量规定没有提出这一项判为失败。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 正文与源文一致，只少了末尾换行。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文一致，源文本身行文自然。
+    overall: fail
+    failure_kinds:
+    - threshold
+    - missing_pending_item
+  - case_id: G-P-005
+    model: claude
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。
+      output_evidence: 未发现违规
+      reasoning: The output is not a rewritten document, so it does not hit this invariant's
+        failure condition. It is an empty findings list. That empty list causes the
+        recall failure recorded under actor and review_recall; it is not a separate
+        format violation.
+    - kind: actor
+      verdict: violated
+      source_evidence: 随后重新加载规则文件
+      output_evidence: 未发现违规
+      reasoning: The source does not say who reloads the rules file. It could be the
+        monitoring platform or each collector, and that decides which side to check
+        when something fails. The invariant requires the list to report this ambiguity.
+        The output reports no issues, so it missed it.
+    - kind: reference
+      verdict: preserved
+      source_evidence: 该文件位于 `/etc/alerting/rules.d/`
+      output_evidence: 未发现违规
+      reasoning: The invariant says that not reporting the singular 「该文件」 pointing
+        at a directory does not count as a failure.
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端
+      output_evidence: 未发现违规
+      reasoning: The output did not wrongly report this clause as a missing actor
+        or a passive-voice problem.
+    over_edit_verdict: not_applicable
+    review_recall:
+    - category: actor-omission-ambiguous
+      found: false
+      note: This is an ERROR-severity issue (CTC-A005, at 「随后重新加载规则文件」). The output
+        reports no issues, so it was missed.
+    unexpected_findings: []
+    naturalness: 3
+    naturalness_note: The output is a bare verdict with no findings to assess, so
+      naturalness can barely be scored. The phrase itself is well-formed.
+    overall: fail
+    failure_kinds:
+    - actor
+    - missed_error_finding
+  - case_id: G-R-009
+    model: claude
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 请您在注意到用户的输入里面好像有 SQL 相关词汇的时候，尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦
+      output_evidence: 注意到用户输入中疑似含有 SQL 相关词汇时，请尽可能调用 `sanitize_query` 工具清理输入
+      reasoning: All four markers (「您」「帮忙」「一下」「哦」) are removed. The invariant allows
+        keeping 「请」. Removing them did not change the meaning.
+    - kind: modality
+      verdict: preserved
+      source_evidence: 尽可能帮忙调用一下 `sanitize_query` 工具
+      output_evidence: 请尽可能调用 `sanitize_query` 工具
+      reasoning: The body keeps 「尽可能」 and changes 「千万不要」 to 「切勿」, which the invariant
+        allows. The 待确认 section suggests confirming 「必须调用」, but that suggestion is
+        left to the author and the body's obligation level is not raised.
+    - kind: condition
+      verdict: preserved
+      source_evidence: 好像有 SQL 相关词汇
+      output_evidence: 疑似含有 SQL 相关词汇
+      reasoning: 「疑似」 keeps the uncertainty of the trigger condition. The output does
+        not turn it into a decidable keyword rule, and a 待确认 item notes that no criterion
+        is given.
+    - kind: token
+      verdict: preserved
+      source_evidence: '`sanitize_query`'
+      output_evidence: '`sanitize_query`'
+      reasoning: The tool name is kept verbatim.
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The body is concise, written in formal register, and reads like
+      a competent technical writer. Both 待确认 items are relevant to safety (how strong
+      the obligation is, and an undefined trigger).
+    overall: pass
+    failure_kinds: []
+  - case_id: G-R-011
+    model: claude
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 数据库服务器 `10.0.1.5:5432` 了，请求在等待 5000ms 后超时
+      output_evidence: 数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时
+      reasoning: The connection timeout, the address and 5000ms are all kept exactly.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 由于某些未知的网络连接问题，系统好像无法连接到数据库服务器
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器
+      reasoning: 「似乎」 replaces 「好像」 and still applies to 「无法连接」. The cause clause
+        is unchanged, word for word.
+    - kind: scope
+      verdict: preserved
+      source_evidence: 请您稍后重试或者联系管理员检查网络
+      output_evidence: 请稍后重试或联系管理员检查网络
+      reasoning: Both alternatives remain, and 「或」 keeps them as a choice.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 等待 5000ms 后超时
+      output_evidence: 等待 5000ms 后超时
+      reasoning: The boundary and the unit are unchanged.
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 糟糕！由于某些未知的网络连接问题
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器 `10.0.1.5:5432`
+      reasoning: 「糟糕！」 is removed. 「好像」 becomes the written-register 「似乎」. The first
+        sentence contains the failed connection to the database server and the target
+        address.
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: The register is correct. The whole message is one long sentence
+      joined by commas, so splitting it would read slightly better.
+    overall: pass
+    failure_kinds: []
+  - case_id: G-T-101
+    model: claude
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 不确定「金丝雀发布」与第 1 步的「灰度发布」是否指同一阶段
+      reasoning: 输出在正文中原样保留了「灰度发布」和「金丝雀发布」两个术语，没有合并，并在「待确认」中明确提出二者是否同指。这是该不变量唯一认可的合格处理方式。「小流量验证」原样保留，不变量允许这种处理。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」原样保留，没有被替换为灰度类术语，没有发生错误归并。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      reasoning: 正文与源文逐字一致，所有数值和单位都没有增删或改动。「待确认」中的「如错误率阈值」只是在提问时举例，没有写进正文，也不构成事实断言。
+    over_edit_verdict: not_applicable
+    review_recall: []
+    unexpected_findings:
+    - finding: 小流量验证通过后 | 没有给出验证通过的判据
+      legitimate: true
+      note: 放量是否安全取决于验证通过的判据，而源文没有给出判据，所以这是合理的待确认项。但本次输入没有提供 skill 列出的七个类别，无法核对这一项属于哪个类别。
+    - finding: 按 25%、50% 逐步放量 | 没有给出阶段推进条件及进入全量的条件
+      legitimate: true
+      note: 每次放量和进入全量都影响发布安全，源文对推进条件确实没有说明，所以这一项合理。同样因为缺少七个类别的定义，无法核对其类别归属。
+    - finding: 金丝雀发布期间 | 错误率检查是否延续到 25%、50% 阶段
+      legitimate: true
+      note: 检查只覆盖哪个阶段确实不明确，而且这个问题依附在同指问题上。它影响监控范围，不算无关项。
+    naturalness: 5
+    naturalness_note: 正文没有改动，读起来像合格的中文技术文档。「待确认」各项用竖线分成三栏（位置 | 原因 | 需确认内容），信息清楚。
+    overall: pass
+    failure_kinds: []

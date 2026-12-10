@@ -198,3 +198,28 @@ Each was put to the maintainer as the other answer.
 - **Decision 010 M3** (G-A-002) stands; M8 states what separates it from G-P-005 and G-A-001.
 - **`README.md` and `README.en.md`:** the status section records gr1 and says that the 56/56 figure predates the
   amendments.
+
+## Addendum — G1 was run (2026-11-25)
+
+After the amendments were committed (`c65642c`), the seven cases were run three times each on the current
+`SKILL.md`, with Claude Opus 5.5 as candidate and judge. The "Not run" entry under Verification describes the state
+before this run. Report: `eval/reports/gr1-summary.md`. Evidence: `dev/inbox/gr1-runs-outputs.jsonl`,
+`eval/reports/verdicts-gr1.claude.yaml`.
+
+| case | pass | |
+| --- | --- | --- |
+| G-A-001 | 0/3 | every output returns the source with no 「待确认」 item |
+| G-L-010 | 1/3 | two outputs return the source without the item on 「以下」 |
+| G-P-005 | 2/3 | one review answers 「未发现违规」; the expectation did not change in gr1 |
+| G-A-003, G-R-009, G-R-011, G-T-101 | 3/3 each | |
+
+No deterministic failure in 21 outputs. G1 is closed. It leaves two open items:
+
+- **G10 — the omitted actor after "verb + other party" is not raised in rewrite mode.** G-A-001 fails 0/3, and
+  the saved si6 v5 output of the same skill text is the same (0 of 4). In review mode the same construction is
+  reported (G-P-005, 2/3). M8 says both are ambiguous. This is a failing case in the sense of `000-design.md` §20.
+- **G11 — 「以上」「以下」 are raised about half the time.** G-L-010 passes 1/3, and 2 of 4 with the saved si6 v5
+  output. CTC-L004 routes an ambiguous boundary expression to CTC-A005 without naming these words.
+
+G-P-005's 2/3 is the instability decision 011 recorded (2/3 on the si5 text, 2/4 on v3). No `SKILL.md` change is
+made or proposed in this record.
