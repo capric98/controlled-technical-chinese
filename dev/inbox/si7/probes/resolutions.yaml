@@ -112,3 +112,35 @@ open_questions:
 - id: Q4
   text: 许可条件里的边界词（PM-01，「若…在 1000 以上，也可以…」）要不要提？
   orchestrator_recommendation: 不提
+
+# Answered by the maintainer on 2026-12-10, one question at a time, after decision 013 was accepted and
+# committed and after every output of the five probes existed. Recorded in docs/decisions/014. The
+# orchestrator stated a recommendation each time; the maintainer followed it on Q1, Q3 and Q4 and ruled
+# against it on Q2. Answers verbatim.
+maintainer_rulings:
+- id: R1
+  question: Q1
+  answer: 「不算歧义」
+  ruling: two actions joined by 「并」 share their actor; AC-04 expects no item on the actor
+- id: R2
+  question: Q2
+  answer: >-
+    「我觉得可以不问，因为如果是让值班人清理，应该是"之后"而不是"随后"，这里我的理解是"随后"是巡检脚本干的，
+    而且即使脚本清理前也可以汇报一声，工作留痕」
+  on_the_difference_from_G-P-005_and_G-A-001: >-
+    「我觉得这两者有微妙的不同，前面两处的两个执行者都是可以立刻响应的，这次的人可能不能立刻响应，
+    因此"随后"的理解更倾向于前者」
+  ruling: >-
+    a notified person is not a competing actor after 「，随后」; a system component, which can respond at
+    once, is. AC-06 expects no item on the actor
+  orchestrator_recommended: ambiguous, to be raised
+- id: R3
+  question: Q3
+  answer: 「按建议」
+  ruling: >-
+    in standard mode a boundary word is raised as in strict mode (BD-08 expects an item); for the omitted
+    actor after a handoff nothing is prescribed (AC-11: either)
+- id: R4
+  question: Q4
+  answer: 「不问」
+  ruling: a boundary word inside a condition that only relaxes what the operator may do is not raised (PM-01)

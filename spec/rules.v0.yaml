@@ -136,6 +136,17 @@ meta:
         - "A notified person who can perform the second action (AC-06): the default is the original actor when the text describes a feature's automatic flow; otherwise undecided (013 Q2)"
         - "Standard mode (AC-11, BD-08): no text changed (013 Q3). A boundary word inside a permission condition (PM-01): not raised, no text changed (013 Q4)"
         - "The adversarial review's restructuring of the fourth item of 「不算真歧义」: not taken; the item still stands in that list and the sentence after it limits it"
+    - date: 2026-12-10
+      purpose: >-
+        Record the maintainer's rulings on si7's four open questions (014). No rule text, ID or level changes;
+        the rulings fix what four boundary cases of CTC-A005 and CTC-L004 mean.
+      maintainer_rulings:
+        - "014 R1: two actions joined by 「并」 share their actor; the omitted actor after a handoff is a competing reading only across a new clause (「，随后」). Replaces 012 M8's 「随后／并」"
+        - "014 R2: after 「，随后」 a system component, which can respond at once, is a competing actor; a notified person, who may not, is not, unless the source says the person takes over"
+        - "014 R3: in standard mode a boundary word (「N 以上」「N 以下」) is raised as in strict mode; for the omitted actor after a handoff nothing is prescribed"
+        - "014 R4: a boundary word inside a condition that only relaxes what the operator may do is not raised (with 010 M5)"
+      not_applied_no_decision:
+        - "A005's exception for a notified person still carries 「而文本描述的是某项功能自动执行的流程」, which R2 does not require (open item 44); L004's named words read literally reach a permission condition (open item 45)"
   rule_count: 29
   family_counts: {S: 7, A: 5, P: 5, T: 2, L: 4, R: 6}
   level_counts: {MUST: 19, SHOULD: 9, MAY: 1}
