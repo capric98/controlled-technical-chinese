@@ -1,7 +1,8 @@
 # 013 — si7: the system-description exemption, the omitted actor after a handoff, and 「以上」「以下」
 
 - **Status:** Accepted by the maintainer on 2026-12-10 (「LGTM，完成后可以提交到main」), after summaries of the
-  results through v6. The acceptance came before the G-R-007 result below was known. The maintainer
+  results through v6. The acceptance came before the G-R-007 result below was known; shown that result the same day, the
+  maintainer kept v6 (「保留新版」). The maintainer
   delegated the iteration's judgment calls (「你自行判断就好」) and answered none of the four open questions.
 - **Date:** 2026-12-10
 - **Relates to:** `000-design.md` §20; `012-gr1-gold-audit-maintainer-rulings.md` (M2, M3, M8, M9; open items G10,
@@ -153,7 +154,7 @@ Full tables: `eval/reports/si7-summary.md`; every probe run: `dev/inbox/si7/prob
 
 ## Limitations
 
-- **The maintainer accepted v6 before the G-R-007 result existed.**
+- **The maintainer accepted v6 before the G-R-007 result existed**, and kept it once shown the result.
 - **The orchestrator decided O1–O8.** They are not maintainer rulings.
 - **Gemini 4 Neon ran v6 once**, after its quota was exhausted, and has no gold baseline; its v5 probe results
   are from two runs.

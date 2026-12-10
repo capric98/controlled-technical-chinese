@@ -3,7 +3,7 @@
 - **Status:** complete. The maintainer accepted v6 as decision 013 on 2026-12-10; `SKILL.md` is v6.
 - **Date:** 2026-12-10
 - **Orchestrator:** Claude Fable 5.2 (this session). The maintainer's instructions, verbatim:
-  「这次用一下GPT-6.2-Sol、Gemini 4 Neon」; 「OK，你自行判断就好，我去睡觉了」; 「LGTM，完成后可以提交到main」.
+  「这次用一下GPT-6.2-Sol、Gemini 4 Neon」; 「OK，你自行判断就好，我去睡觉了」; 「LGTM，完成后可以提交到main」; and, shown the G-R-007 result, 「保留新版」.
 - **Relates to:** `docs/decisions/012-gr1-gold-audit-maintainer-rulings.md` (open items G10, G11),
   `docs/decisions/013-si7-system-description-exemption-handoff-actor-boundary-words.md`
 - **Evidence:** `dev/inbox/si7/` (probes, decisions and scorer; candidates and `cand/build.py`; reviews and the
@@ -195,7 +195,7 @@ against it.
 
 ## 9. Limitations
 
-- The maintainer's acceptance came before the G-R-007 result.
+- The maintainer's acceptance came before the G-R-007 result; shown it, the maintainer kept v6.
 - O1–O8 are the orchestrator's decisions. On every product question it stated a recommendation.
 - Gemini ran v6 once and has no gold baseline. GPT and Gemini ran two replicates elsewhere; Opus three.
 - GPT has a baseline for 12 of the 56 gold cases only.
