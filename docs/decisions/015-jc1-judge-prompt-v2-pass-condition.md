@@ -150,6 +150,12 @@ Three texts, all kept under `dev/inbox/jc1/review/`; the rulings are in `adjudic
 - **50 — a full run with the lineup of 2026-12-15 under v2** would be the new baseline. Not run.
 - Decision 012's G4–G9 and decision 014's 43–46 are unchanged.
 
+*Added on 2026-12-16 after bl1 (`eval/reports/bl1-summary.md`); the list above stands as written.* Item 50 was
+run: Opus 51/56, GPT-6.3-Astra 53/56, Gemini 53/56, one run each. On item 49, the two records named there pass
+3 of 3 in their new outputs. The instability shows in another place: one judge gives different verdicts to the
+same 「待确认」 item, or reads the same invariant differently, on different outputs (bl1 §4). On item 47, the
+judges that count record four more false-positive findings on passing review records.
+
 ## Consequences
 
 - **`tools/ctc_eval.py`:** `bundle` writes the two new fields; `judge` takes `--prompt`, matches each verdict to

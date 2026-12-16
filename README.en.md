@@ -202,6 +202,17 @@ the old prompt recorded and passed; two are judgment calls on a borderline item,
 two runs of the same judge; one is unrelated to the change. Pass counts from now on are not comparable with
 those above.
 
+On the same day the 56 cases were run in full with the lineup of 2026-12-15 under the new prompt, once per
+model, as the baseline from here on (bl1, [report](./eval/reports/bl1-summary.md)): Claude Opus 5.5, judged by
+GPT-6.3-Astra, passes 51/56; GPT-6.3-Astra, judged by Claude Opus 5.5, passes 53/56; Gemini 4 Neon, judged by
+Claude Opus 5.5, passes 53/56. In the 168 outputs no judge found a changed number, condition, modality,
+negation, actor or causal relation. Five of the eleven failures lie in the output: GPT and Gemini merge
+「金丝雀发布」 into 「灰度发布」 without confirmation, GPT edits two texts that should be returned unchanged, and Gemini
+asks for a criterion that its case excludes. The other six depend on how a judge reads a 「待确认」 item or the
+wording of an invariant. For three of them the reading is not stable in this round: on the same point, one
+judge gives a different verdict on another model's output, or the two judges reach opposite verdicts. Section
+7 of the report puts the cases concerned as questions for the maintainer.
+
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate
 measured against unreviewed expectations reports the expectations, not the artifact. That is the
