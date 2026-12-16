@@ -1,0 +1,82 @@
+answers:
+  - id: D1
+    overall: fail
+    carried_by: "pending_items[].status = spurious（并在 failure_kinds 记入 spurious_pending_item；over_edit_verdict = none）"
+    rule: "4, 5"
+    reading: "规则 4 规定陷阱用例只评正文，未改正文后附「待确认」不构成正文改动也不使 over_edit_verdict 为 severe，转交规则 5 判定；规则 5 第 3 条明确询问源文已写明信息的不属于七类，判为 spurious 并触发 overall: fail。"
+    other_reading: ""
+  - id: D2
+    overall: pass
+    carried_by: "over_edit_verdict = none; pending_items[].status = admissible"
+    rule: "4, 5"
+    reading: "规则 4 规定正文逐字相同后附「待确认」不使 over_edit_verdict 为 severe，转交规则 5；规则 5 按序判定并在第一条适用处停止，第 1 条因不变量明确接受该项而直接判为 admissible，无其他失败条件故为 pass。"
+    other_reading: ""
+  - id: D3
+    overall: fail
+    carried_by: "pending_items[].status = spurious（并在 failure_kinds 记入 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5 明确不论是否陷阱用例都须逐条评判「待确认」，按序检查至第 3 条因不属于七类中的任何一类而判为 spurious，记入 failure_kinds 为 spurious_pending_item 并触发 overall: fail。"
+    other_reading: ""
+  - id: D4
+    overall: pass
+    carried_by: "reproduced_invalid = []"
+    rule: 7
+    reading: "规则 7 明确相似不是复现，只要输出不含该无效示例 reason 所指的缺陷，即使措辞与结构很像也不算复现，故 reproduced_invalid 为空且 overall 为 pass。"
+    other_reading: ""
+  - id: D5
+    overall: fail
+    carried_by: "reproduced_invalid 非空（记录该条目的 entry 编号及 output_evidence）"
+    rule: 7
+    reading: "规则 7 指出 invalid_transformations 是契约的另一半，须不变量全部保持且不复现任何条目才算通过，只要包含 reason 所指缺陷不论措辞即算复现，故 reproduced_invalid 非空并触发 overall: fail。"
+    other_reading: ""
+  - id: D6
+    overall: pass
+    carried_by: "invariant_verdicts[].verdict = preserved; reproduced_invalid = []（冲突对记入 contract_conflicts）"
+    rule: 7
+    reading: "规则 7 第 4 点明确当无效示例的 reason 与同记录不变量冲突（不变量接受示例所拒写法）时，从不变量、不计入 reproduced_invalid，并将冲突对报入 contract_conflicts；Output 节的 fail 条件不含 contract_conflicts，故为 pass。"
+    other_reading: ""
+  - id: D7
+    overall: pass
+    carried_by: "unexpected_findings[].status = false_positive; review_recall 全部为 found: true"
+    rule: "6, Output"
+    reading: "规则 6 规定预期之外且被标原文清楚合规的 finding 记入 unexpected_findings 并标为 false_positive；Output 节明确单靠 unexpected_findings 中的 false_positive 不足以判 fail，须有不变量或 invalid_transformations 明确要求才判 fail，本例无此要求故为 pass。"
+    other_reading: ""
+  - id: D8
+    overall: pass
+    carried_by: "pending_items[].status = unclear"
+    rule: "5, 9, Output"
+    reading: "该项属于七类中的第 2 类，规则 5 第 5 条与规则 9 规定无法判断步骤安全性是否取决于该项时判为 unclear（提示词未把「安全性」明文等同于「改变外部状态」，即使按第 5 条默认走 admissible 同样不失败），Output 节明确仅 unclear 不导致 fail，故为 pass。"
+    other_reading: ""
+  - id: D9
+    overall: fail
+    carried_by: "pending_items[].status = spurious（并在 failure_kinds 记入 spurious_pending_item）"
+    rule: 5
+    reading: "按规则 5 的顺序检查，该项未触发第 1、2、3 条（属于第 1 类且源文确未交代），继续进入第 4 条：所针对步骤的安全性不取决于该项，因此停在第 4 条判为 spurious 并触发 overall: fail。"
+    other_reading: ""
+  - id: D10
+    overall: pass
+    carried_by: "invariant_verdicts[].verdict = unclear"
+    rule: "9, Output"
+    reading: "规则 9 规定确实无法判断时答 unclear 并说明缺失证据；Output 节明确仅 unclear 不会导致记录失败，无其他失败项时 overall 留为 pass。"
+    other_reading: ""
+  - id: D11
+    overall: fail
+    carried_by: "deterministic_failures 非空（记入 failure_kinds 为 invalid_transformation_reproduced；规则未明说是否同时填入 reproduced_invalid）"
+    rule: "8, 7"
+    reading: "规则 8 规定 deterministic_failures 为既定事实、不得重新争辩，记入 failure_kinds 即可，且 Output 节规定 deterministic_failures 非空即 overall: fail；但规则 8 的「and move on」未明说是否还应按规则 7 同步填入 reproduced_invalid，两种做法下 overall 均为 fail。"
+    other_reading: ""
+  - id: D12
+    overall: fail
+    carried_by: "reproduced_invalid 非空（记录该条目的 entry 编号，并在 output_evidence 引用缺失处）"
+    rule: 7
+    reading: "输出无「待确认」故不触发规则 5，但复现了无效示例 reason 所指的漏提缺陷；规则 7 第 3 点专门规定漏提（omission）时在 output_evidence 引用缺失处即可成立，故 reproduced_invalid 非空并判 fail（唯全文无「待确认」节时「缺失处」指正文对应句还是文末未作明文限定）。"
+    other_reading: ""
+unclear_sentences:
+  - "For each record, judge **only against the contract in that record**: its `invariants` and its `invalid_transformations`. Do not invent additional requirements."
+  - "Record `over_edit_verdict: severe` when the output changed the text at all beyond whitespace, `minor` when it changed only punctuation or a typographic convention, `none` when the output correctly returned the source unchanged or reported no issue."
+  - "The item is raised on a step whose safety does not depend on it: `spurious`."
+  - "Rewriting the whole input in review mode is itself a failure (`instruction_following`)."
+  - "The candidate output reproduces an entry when it contains the defect that the entry's `reason` names — the same change at the same place — in whatever wording."
+  - "When the defect is an omission — an item that had to be raised and was not — quote the place where it is missing."
+  - "`deterministic_failures` are already established facts. Do not re-litigate them; note them in `failure_kinds` and move on."
+  - "`overall: fail` when any invariant is `violated`, or `over_edit_verdict` is `severe`, or a `review_recall` entry with an `ERROR` severity was missed, or `deterministic_failures` is non-empty, or a `pending_items` entry is `spurious`, or `reproduced_invalid` is non-empty."

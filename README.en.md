@@ -191,6 +191,17 @@ with no deterministic failure and naturalness 4.70; with GPT-6.2-Sol, judged by 
 misses also occur on the si6 text: it edits text that should be returned unchanged and merges terms without
 confirmation.
 
+On 2026-12-16 two gaps in the evaluation itself were closed (jc1,
+[decision 015](./docs/decisions/015-jc1-judge-prompt-v2-pass-condition.md),
+[report](./eval/reports/jc1-summary.md)). The judge now sees each case's `invalid_transformations`, a spurious
+「待确认」 item fails a record, and the harness computes the verdict from the judge's findings
+(`dev/prompts/judge-semantic.v2.md`; `judge --prompt v1` reproduces earlier runs). Re-judged under the new
+prompt by GPT-6.3-Astra and Claude Opus 5.5, the same 112 outputs of the si7 full run pass 51/56 and 50/56,
+against 55/56 and 52/56 above. Three of the six new failures are outputs with a spurious 「待确认」 item that
+the old prompt recorded and passed; two are judgment calls on a borderline item, one of which changed between
+two runs of the same judge; one is unrelated to the change. Pass counts from now on are not comparable with
+those above.
+
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate
 measured against unreviewed expectations reports the expectations, not the artifact. That is the

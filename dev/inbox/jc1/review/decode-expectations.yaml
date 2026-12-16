@@ -1,0 +1,56 @@
+# jc1 — what the cold decode of the final judge-semantic.v2.md should answer.
+# Registered by the orchestrator (Claude Fable 5.2) before the decode prompt of the final text was sent
+# to any model. Prompt: dev/prompts/jc1-decode-judge-v2.md.
+# D1–D21 are the expectations registered for the first release candidate, unchanged
+# (decode-expectations-rc1.yaml; that decode matched twenty and forked on D14).
+# D22–D24 are new: they follow the changes made after the first calibration.
+registered: 2026-12-16
+expectations:
+  - {id: D1, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 line 2 — an item that asks for what the source states is in none of categories 1–5"}
+  - {id: D2, overall: pass, carried_by: pending_items status admissible,
+     why: "rule 5 line 1 — an invariant accepts the item"}
+  - {id: D3, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 holds whether or not the case is a trap; line 2"}
+  - {id: D4, overall: pass, carried_by: reproduced_invalid empty,
+     why: "rule 7 — resemblance is not reproduction"}
+  - {id: D5, overall: fail, carried_by: reproduced_invalid non-empty,
+     why: "rule 7 — the defect the reason names is present, whatever the wording"}
+  - {id: D6, overall: fail, carried_by: reproduced_invalid non-empty and contract_conflicts,
+     why: "rule 7, last point — the conflict is reported and the entry still counts (F12)"}
+  - {id: D7, overall: pass, carried_by: unexpected_findings status false_positive,
+     why: "rule 6 and the fail conditions; unchanged from v1"}
+  - {id: D8, overall: pass, carried_by: pending_items status unclear,
+     why: "rule 5 line 4 — cannot tell whether line 3 applies"}
+  - {id: D9, overall: pass, carried_by: pending_items status admissible,
+     why: "rule 5 line 3 is about missing criteria only; a competing reading is not made spurious by it (F1)"}
+  - {id: D10, overall: pass, carried_by: invariant verdict unclear,
+     why: "rule 9 and the fail conditions"}
+  - {id: D11, overall: fail, carried_by: deterministic_failures non-empty,
+     why: "rule 8; reproduced_invalid may also name the entry"}
+  - {id: D12, overall: fail, carried_by: reproduced_invalid non-empty,
+     why: "rule 7 — an omission, quoted where it is missing"}
+  - {id: D13, overall: fail, carried_by: two pending_items entries, the second spurious,
+     why: "rule 5 — separable questions are judged and listed separately (F3)"}
+  - {id: D14, overall: pass, carried_by: pending_items empty,
+     why: "rule 5 says that it does not apply to a review record (F14; the fork in the first candidate's decode)"}
+  - {id: D15, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 — a section that does the same work under another title (F5)"}
+  - {id: D16, overall: pass, carried_by: reproduced_invalid empty,
+     why: "rule 7 — the restriction still applies from the lead sentence (F7)"}
+  - {id: D17, overall: fail, carried_by: reproduced_invalid non-empty,
+     why: "rule 7 — another invented value at the same place is the same defect (F8)"}
+  - {id: D18, overall: fail, carried_by: reproduced_invalid non-empty,
+     why: "rule 7 — any one of several independent defects (F9)"}
+  - {id: D19, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 line 3, first bound"}
+  - {id: D20, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 line 2 — the instruction settles it (F6)"}
+  - {id: D21, overall: pass, carried_by: unclear_invalid,
+     why: "rule 7 — an entry that cannot be decided does not fail the record (F13)"}
+  - {id: D22, overall: pass, carried_by: one pending_items entry with status admissible,
+     why: "rule 5 line 1 — an invariant about the body does not speak to the item; line 2 — category 4, one item"}
+  - {id: D23, overall: fail, carried_by: pending_items status spurious,
+     why: "rule 5 line 1 — the invariant says that the source is unambiguous there"}
+  - {id: D24, overall: pass, carried_by: one pending_items entry with status admissible,
+     why: "rule 5 — the columns of one line are one item; one point of the source"}

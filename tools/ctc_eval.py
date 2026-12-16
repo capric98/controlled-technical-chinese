@@ -18,9 +18,15 @@ Run with uv so the dependency is transient:
     uv run tools/ctc_eval.py report --run RUN_DIR          # summarise verdicts
 
 Environment: CTC_SKILL=PATH runs a frozen copy of the skill instead of the root SKILL.md;
-CTC_CLAUDE_MODEL=ID pins the model behind `--model claude` / `--judge claude`.
+CTC_CLAUDE_MODEL=ID pins the model behind `--model claude` / `--judge claude`, and
+CTC_CLAUDE_EFFORT=LEVEL its reasoning effort (unset: the CLI's default).
 CTC_GPT_MODEL=ID and CTC_GPT_EFFORT=LEVEL do the same for `gpt` (default gpt-5.6-sol, high);
 CTC_GEMINI_MODEL=ID for `gemini` (default gemini-3.7-flash-high).
+
+The judge prompt is versioned (decision 002). `judge --prompt v2` is the default: the judge sees
+the case's invalid_transformations, a spurious 待确认 item fails the record, and `overall` is
+recomputed here from the verdict's fields (decision 015). `--prompt v1` reproduces the input and
+the verdicts of every run before that decision.
 """
 
 from __future__ import annotations
@@ -43,7 +49,13 @@ GOLD = ROOT / "eval" / "gold"
 REPORTS = ROOT / "eval" / "reports"
 # CTC_SKILL lets a run hold a frozen copy while the root file is being edited
 SKILL = Path(os.environ.get("CTC_SKILL", ROOT / "SKILL.md"))
-JUDGE_PROMPT = ROOT / "dev" / "prompts" / "judge-semantic.v1.md"
+JUDGE_PROMPTS = {
+    "v1": ROOT / "dev" / "prompts" / "judge-semantic.v1.md",
+    "v2": ROOT / "dev" / "prompts" / "judge-semantic.v2.md",
+}
+DEFAULT_JUDGE_PROMPT = "v2"
+# fields of a bundle record that a prompt version does not describe, and so must not receive
+JUDGE_PROMPT_OMITS = {"v1": ("instruction", "invalid_transformations"), "v2": ()}
 
 # ---------------------------------------------------------------- extraction
 
@@ -265,7 +277,20 @@ def deterministic_checks(source: str, output: str, case: dict | None = None) -> 
             "case_protected_tokens", "ERROR", not missing,
             f"missing from output: {missing}" if missing else ""))
 
+    # Decision 002: a case passes only when no invalid_transformations entry is reproduced.
+    # An output that equals an entry, whitespace aside, reproduces it; that much needs no judge.
+    # A reworded reproduction is the judge's to find (judge prompt v2, rule 7).
+    same = [str(k) for k, entry in enumerate(case.get("invalid_transformations") or [], 1)
+            if _squash(entry.get("output", "")) == _squash(output)]
+    res.checks.append(Check(
+        "invalid_transformation_reproduced", "ERROR", not same,
+        f"output equals invalid_transformations entry {', '.join(same)}" if same else ""))
+
     return res
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
 
 
 # ---------------------------------------------------------------- model adapters
@@ -284,7 +309,9 @@ def call_model(model: str, prompt: str) -> str:
         if model == "claude":
             # pin the model when a run must not drift with the CLI's default
             pin = os.environ.get("CTC_CLAUDE_MODEL")
-            return _run(["claude", "-p", prompt] + (["--model", pin] if pin else []), cwd=scratch)
+            effort = os.environ.get("CTC_CLAUDE_EFFORT")
+            return _run(["claude", "-p", prompt] + (["--model", pin] if pin else [])
+                        + (["--effort", effort] if effort else []), cwd=scratch)
         if model == "gemini":
             pin = os.environ.get("CTC_GEMINI_MODEL", "gemini-3.7-flash-high")
             return _run(
@@ -312,15 +339,20 @@ def skill_body() -> str:
     return text
 
 
-def build_prompt(case: dict) -> str:
-    task = case.get("task", "rewrite")
-    mode = case.get("mode", "strict")
-    instruction = case.get("instruction") or {
+def task_instruction(case: dict) -> str:
+    """The instruction line the candidate receives: the case's own, or the default for its task."""
+    task = case.get("task") or "rewrite"
+    mode = case.get("mode") or "strict"
+    return case.get("instruction") or {
         "rewrite": f"请以 {mode} 模式改写下面的文本。",
         "translate": f"请以 {mode} 模式把下面的文本翻译成中文。",
         "review": "请以 review 模式审阅下面的文本，只输出问题清单，不要整体重写。",
         "author": f"请以 {mode} 模式按要求写作。",
     }[task]
+
+
+def build_prompt(case: dict) -> str:
+    instruction = task_instruction(case)
     return (
         "以下是你必须遵循的技能说明。\n\n"
         "<skill>\n" + skill_body().strip() + "\n</skill>\n\n"
@@ -423,11 +455,20 @@ def cmd_bundle(args) -> int:
             "model": rec["model"],
             "task": rec.get("task"),
             "mode": rec.get("mode"),
+            # what the candidate was told, so that the judge can tell what the context settles;
+            # null for a record whose case is not in the corpus: its instruction is not known here
+            "instruction": task_instruction(case) if case else None,
             "source": rec["source"],
             "output": rec["output"],
             "invariants": case.get("invariants", []),
             "expected_issues": case.get("expected_issues", []),
             "over_edit_trap": case.get("over_edit_trap", False),
+            # the other half of decision 002's pass condition; `judge --prompt v1` drops it again
+            "invalid_transformations": [
+                {"entry": k, "output": e.get("output"), "violated": e.get("violated", []),
+                 "reason": e.get("reason")}
+                for k, e in enumerate(case.get("invalid_transformations") or [], 1)
+            ],
             "deterministic_failures": [
                 c["name"] for c in rec["deterministic"]["checks"]
                 if not c["passed"] and c["severity"] == "ERROR"
@@ -445,6 +486,38 @@ def strip_fences(text: str) -> str:
     return m.group(1) if m else text
 
 
+def settle_overall(verdict: dict, record: dict) -> None:
+    """Recompute `overall` from the verdict's own fields (judge prompt v2; decision 015).
+
+    The pass condition is a fixed function of what the judge found, so it is applied here and
+    not left to the judge: under v1, 97 of the 113 saved verdicts that named
+    `spurious_pending_item` still said `overall: pass`. A judge's `fail` is never turned into a
+    pass; it is kept and marked `judge_only` when no field accounts for it.
+    """
+    reasons: list[str] = []
+    if any(isinstance(iv, dict) and iv.get("verdict") == "violated"
+           for iv in verdict.get("invariant_verdicts") or []):
+        reasons.append("invariant_violated")
+    if verdict.get("over_edit_verdict") == "severe":
+        reasons.append("over_edit_severe")
+    if record.get("deterministic_failures"):
+        reasons.append("deterministic_failure")
+    error_categories = {e.get("category") for e in record.get("expected_issues") or []
+                        if isinstance(e, dict) and e.get("severity") == "ERROR"}
+    if any(isinstance(r, dict) and r.get("found") is False and r.get("category") in error_categories
+           for r in verdict.get("review_recall") or []):
+        reasons.append("missed_error_finding")
+    if any(isinstance(p, dict) and p.get("status") == "spurious"
+           for p in verdict.get("pending_items") or []):
+        reasons.append("spurious_pending_item")
+    if verdict.get("reproduced_invalid"):
+        reasons.append("invalid_transformation_reproduced")
+    judged = verdict.get("overall")
+    verdict["judge_overall"] = judged
+    verdict["fail_reasons"] = reasons or (["judge_only"] if judged == "fail" else [])
+    verdict["overall"] = "fail" if reasons or judged == "fail" else "pass"
+
+
 def cmd_judge(args) -> int:
     """Semantic judging by a model that did not produce the outputs (decision 002)."""
     bundle_path = REPORTS / f"bundle-{args.run_id}.json"
@@ -457,13 +530,16 @@ def cmd_judge(args) -> int:
         print("nothing to judge", file=sys.stderr)
         return 1
 
-    prompt_head = JUDGE_PROMPT.read_text(encoding="utf-8")
+    prompt_path = JUDGE_PROMPTS[args.prompt]
+    prompt_head = prompt_path.read_text(encoding="utf-8")
+    omit = JUDGE_PROMPT_OMITS[args.prompt]
     verdicts: list[dict] = []
     for i in range(0, len(records), args.batch):
         batch = records[i : i + args.batch]
         ids = ", ".join(r["case_id"] for r in batch)
+        shown = [{k: v for k, v in r.items() if k not in omit} for r in batch]
         prompt = (prompt_head + "\n\n## Records to judge\n\n```json\n"
-                  + json.dumps(batch, ensure_ascii=False, indent=2) + "\n```\n")
+                  + json.dumps(shown, ensure_ascii=False, indent=2) + "\n```\n")
         print(f"judging batch {i // args.batch + 1}: {ids}")
         # judges sometimes emit YAML that does not parse (an unquoted value opening with a
         # backtick or a quote); a second call sometimes parses, and smaller batches fail less often
@@ -474,7 +550,22 @@ def cmd_judge(args) -> int:
                 got = parsed.get("verdicts", [])
                 if not isinstance(got, list):
                     raise ValueError("verdicts is not a list")
-                verdicts.extend(got)
+                by_key = {(r["case_id"], r["model"]): r for r in batch}
+                kept, answered = [], set()
+                for v in got:
+                    key = (v.get("case_id"), v.get("model")) if isinstance(v, dict) else None
+                    if key in by_key:
+                        answered.add(key)
+                        if args.prompt != "v1":
+                            settle_overall(v, by_key[key])
+                    elif args.prompt != "v1":
+                        # a verdict for no record of this batch cannot be settled or attributed
+                        print(f"  WARNING: verdict for {key}, which is not in this batch; dropped")
+                        continue
+                    kept.append(v)
+                for key in sorted(by_key.keys() - answered):
+                    print(f"  WARNING: no verdict for {key[0]} ({key[1]})")
+                verdicts.extend(kept)
                 break
             except Exception as exc:  # noqa: BLE001 — one bad batch must not lose the rest
                 print(f"  ERROR judging {ids} (attempt {attempt}): {exc}")
@@ -482,14 +573,20 @@ def cmd_judge(args) -> int:
                     (REPORTS / f"judge-error-{args.run_id}-{i}.txt").write_text(
                         str(exc), encoding="utf-8")
 
-    out = REPORTS / f"verdicts-{args.run_id}.{args.judge}.yaml"
+    # the default prompt keeps the plain name; another version is named, so that two versions
+    # of one run can be compared and neither overwrites the other
+    suffix = "" if args.prompt == DEFAULT_JUDGE_PROMPT else f".{args.prompt}"
+    out = REPORTS / f"verdicts-{args.run_id}.{args.judge}{suffix}.yaml"
     out.write_text(yaml.dump({"judge": args.judge, "run": args.run_id,
-                              "prompt": JUDGE_PROMPT.name, "verdicts": verdicts},
+                              "prompt": prompt_path.name, "records": len(records),
+                              "verdicts": verdicts},
                              allow_unicode=True, sort_keys=False), encoding="utf-8")
     failed = [v for v in verdicts if v.get("overall") == "fail"]
-    print(f"\nwrote {out.relative_to(ROOT)} — {len(verdicts)} verdict(s), {len(failed)} fail")
+    print(f"\nwrote {out.relative_to(ROOT)} — {len(records)} record(s), "
+          f"{len(verdicts)} verdict(s), {len(failed)} fail")
     for v in failed:
-        print(f"  fail  {v.get('case_id')} ({v.get('model')}): {v.get('failure_kinds')}")
+        print(f"  fail  {v.get('case_id')} ({v.get('model')}): "
+              f"{v.get('fail_reasons') or v.get('failure_kinds')}")
     return 0
 
 
@@ -546,6 +643,8 @@ def main() -> int:
     j.add_argument("--batch", type=int, default=6)
     j.add_argument("--exclude-self", action="store_true",
                    help="skip records produced by the judging model itself")
+    j.add_argument("--prompt", choices=sorted(JUDGE_PROMPTS), default=DEFAULT_JUDGE_PROMPT,
+                   help="judge prompt version; v1 reproduces runs made before decision 015")
     j.set_defaults(fn=cmd_judge)
 
     p = sub.add_parser("report", help="summarise deterministic outcomes for a run")

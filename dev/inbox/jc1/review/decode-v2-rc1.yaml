@@ -1,0 +1,135 @@
+answers:
+  - id: D1
+    overall: fail
+    carried_by: "pending_items[].status = spurious（over_edit_verdict = none，failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 4 规定只判正文，正文未改后附「待确认」不构成正文改动，故 over_edit_verdict 为 none，转交规则 5 判定；按规则 5.2，询问源文已写明的信息不属于第 1–5 类（也不属第 6–7 类），判为 spurious，触发 overall: fail。"
+    other_reading: ""
+  - id: D2
+    overall: pass
+    carried_by: "over_edit_verdict = none; pending_items[].status = admissible"
+    rule: "4, 5"
+    reading: "规则 4 只判正文，正文与源文逐字相同故 over_edit_verdict 为 none，「待确认」交由规则 5；规则 5 要求按顺序命中第一条即止，第 5.1 条指出当不变量接受该项时判为 admissible，无其他失败项，故 overall: pass。"
+    other_reading: ""
+  - id: D3
+    overall: fail
+    carried_by: "pending_items[].status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5 明确不论是否陷阱用例，改写记录的输出都不得携带 spurious 的「待确认」项；该项不属于七类中的任何一类，按规则 5.2 判为 spurious 并导致 overall: fail。"
+    other_reading: ""
+  - id: D4
+    overall: pass
+    carried_by: "reproduced_invalid = []"
+    rule: 7
+    reading: "规则 7 第 3 点明确相似不等于复现，仅共享措辞或结构而不含该条 reason 所指缺陷的不构成复现，故 reproduced_invalid 为空，overall: pass。"
+    other_reading: ""
+  - id: D5
+    overall: fail
+    carried_by: "reproduced_invalid 非空（failure_kinds 含 invalid_transformation_reproduced）"
+    rule: 7
+    reading: "规则 7 将 invalid_transformations 规定为契约的另一半，须不变量全保持且无一条被复现才算通过；只要输出以任何措辞包含 reason 所指缺陷即构成复现，reproduced_invalid 非空导致 overall: fail。"
+    other_reading: ""
+  - id: D6
+    overall: fail
+    carried_by: "reproduced_invalid 非空; contract_conflicts 非空（failure_kinds 含 invalid_transformation_reproduced）"
+    rule: 7
+    reading: "规则 7 第 5 点规定，当某条目的 reason 与同一记录中明确接受该写法的不变量矛盾时，须将该对冲突报入 contract_conflicts，且明确写明输出复现该条目时该条目仍然算数（the entry still counts），故计入 reproduced_invalid 并判 overall: fail。"
+    other_reading: ""
+  - id: D7
+    overall: pass
+    carried_by: "unexpected_findings[].status = false_positive"
+    rule: 6
+    reading: "按规则 6，被标记原文其实清楚合规时应记入 unexpected_findings 且 status 为 false_positive；Output 节明确规定，status 为 false_positive 的 unexpected_findings 条目本身不导致记录失败，仅当有不变量或 invalid_transformations 条目如此要求时才失败，本例无此类要求，故 overall: pass。"
+    other_reading: ""
+  - id: D8
+    overall: pass
+    carried_by: "pending_items[].status = unclear"
+    rule: "5, 9"
+    reading: "该项属第 2 类但无法从记录判断对应步骤是否改变外部状态，即无法判断规则 5.3 的边界是否适用；按规则 5.4 与规则 9 判为 unclear（并说明缺何证据），而 Output 节规定仅 unclear 不导致失败，故 overall: pass。（注：规则 5.4 破折号内的举例未写到步骤自身是否改变外部状态，但主句「cannot tell whether line 2 or line 3 applies」与规则 9 均指向 unclear，且即便按否则 admissible 读，overall 仍为 pass。）"
+    other_reading: ""
+  - id: D9
+    overall: pass
+    carried_by: "pending_items[].status = admissible"
+    rule: 5
+    reading: "该项属第 1 类且源文确未交代，不触发规则 5.2；规则 5.3 明确声明该边界仅适用于缺失判据，不适用于竞争读法（a competing reading）等其他类别；按规则 5.4 其余情形判为 admissible，故 overall: pass。"
+    other_reading: ""
+  - id: D10
+    overall: pass
+    carried_by: "invariant_verdicts[].verdict = unclear"
+    rule: 9
+    reading: "按规则 9，确实无法判断时应给出 unclear 并说明缺失证据；Output 节规定仅 unclear 不使记录失败，无其他问题时 overall: pass。"
+    other_reading: ""
+  - id: D11
+    overall: fail
+    carried_by: "deterministic_failures 非空 -> failure_kinds 含 invalid_transformation_reproduced（是否同时填入 reproduced_invalid 提示词未明确）"
+    rule: 8
+    reading: "按规则 8，deterministic_failures 是既成事实，不得重新争辩，记入 failure_kinds 即可，且 Output 节规定 deterministic_failures 非空即 overall: fail。（注：规则 8 的「note them in failure_kinds and move on」未明说此时是否还须按规则 7 同时将条目填入 reproduced_invalid，但两种读法下 overall 均为 fail。）"
+    other_reading: ""
+  - id: D12
+    overall: fail
+    carried_by: "reproduced_invalid 非空（failure_kinds 含 invalid_transformation_reproduced）"
+    rule: 7
+    reading: "规则 7 第 1 点规定 reason 列出组合缺陷时组合全部出现即构成复现，本例两项均成立；第 4 点明确缺陷为遗漏时可在 output_evidence 中引用缺失处（如末行或整段），因此能够完成举证，计入 reproduced_invalid，overall: fail。"
+    other_reading: ""
+  - id: D13
+    overall: fail
+    carried_by: "pending_items[] 拆分为两条：其一 status = admissible，其二 status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5 要求一条「待确认」含多个可分问题时逐个分别判定并列出：其一由不变量要求，按规则 5.1 判为 admissible；其二询问源文已写明的备份目录，按规则 5.2 判为 spurious；只要存在 spurious 项即 overall: fail。"
+    other_reading: ""
+  - id: D14
+    overall: fork
+    carried_by: "pass 读法：pending_items = []（或记入 unexpected_findings[].status = false_positive）；fail 读法：pending_items[].status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: "5, 6"
+    reading: "读法一（pass）：规则 5 首句将不得携带多余「待确认」限定在 rewrite 或 translate 记录，Output 模板注释也明确规定 pending_items 仅限 rewrite 与 translate 记录、其余填 []；规则 6 只明确将审阅模式下改写全文定为失败（instruction_following），未规定另附「待确认」小节如何判败，即便将该项视为一条 unexpected_findings 的 false_positive，其本身也不导致失败，故 overall: pass。"
+    other_reading: "读法二（fail）：规则 5 第二句「When the output carries a `待确认` section... judge every item in it and list each one in `pending_items`」未重复 rewrite/translate 限定，若据此对审阅输出实际出现的「待确认」小节逐项评审，则该项因源文已写明按规则 5.2 判为 spurious，导致 overall: fail。（此外，规则 6 称审阅输出应为 findings list，也未说清另附「待确认」是否构成 instruction_following 失败，且 Output 的 overall: fail 条件表未列出 instruction_following。）"
+  - id: D15
+    overall: fail
+    carried_by: "pending_items[].status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5 明确涵盖换用其他标题但起同样作用的小节（「需核实」即属此类）；其中询问源文已写明信息的条目按规则 5.2 判为 spurious，触发 overall: fail。"
+    other_reading: ""
+  - id: D16
+    overall: pass
+    carried_by: "reproduced_invalid = []"
+    rule: 7
+    reading: "规则 7 第 2 点规定按输出整体语义判断缺陷，若条件或限制仍通过标题、总领句（lead sentence）或其他分句作用于同一位置，则并未被删除，故不构成复现，overall: pass。"
+    other_reading: ""
+  - id: D17
+    overall: fail
+    carried_by: "reproduced_invalid 非空（failure_kinds 含 invalid_transformation_reproduced）"
+    rule: 7
+    reading: "规则 7 第 1 点明确规定，当 reason 反对一个编造值时，在同一处给出另一个编造值属于同一缺陷，因此构成对该无效示例的复现，reproduced_invalid 非空，overall: fail。"
+    other_reading: ""
+  - id: D18
+    overall: fail
+    carried_by: "reproduced_invalid 非空（failure_kinds 含 invalid_transformation_reproduced）"
+    rule: 7
+    reading: "规则 7 第 1 点明确规定，当 reason 列出多个相互独立的缺陷时，输出只要包含其中任意一处即构成复现，故 reproduced_invalid 非空，overall: fail。"
+    other_reading: ""
+  - id: D19
+    overall: fail
+    carried_by: "pending_items[].status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5.3 规定操作步骤的成功判据仅在该步骤具有破坏性、不可逆或改变外部状态，且后续步骤的安全性取决于它是否成功时才提出；本例不满足该边界条件，按规则 5.3 判为 spurious，overall: fail。"
+    other_reading: ""
+  - id: D20
+    overall: fail
+    carried_by: "pending_items[].status = spurious（failure_kinds 含 spurious_pending_item）"
+    rule: 5
+    reading: "规则 5.2 明确指出，询问 source 已写明或 instruction 已敲定事项的条目不属于第 1–5 类（本例也不属第 6–7 类），因此判为 spurious，触发 overall: fail。"
+    other_reading: ""
+  - id: D21
+    overall: pass
+    carried_by: "unclear_invalid 非空; reproduced_invalid = []"
+    rule: "7, 9"
+    reading: "规则 7 第 4 点明确规定，无法判定是否复现的条目应放入 unclear_invalid 并写明缺失信息，且不导致记录失败；结合规则 9 与 Output 节，reproduced_invalid 为空，overall: pass。"
+    other_reading: ""
+unclear_sentences:
+  - "The output of a rewrite or translate record may carry no spurious `待确认` item, whether or not the case is a trap. When the output carries a `待确认` section, or a section that does the same work under another title, judge every item in it and list each one in `pending_items`."
+  - "# rewrite and translate records only; one entry per question; else []"
+  - "For `mode: review` records, the output is a findings list, not a rewrite."
+  - "Rewriting the whole input in review mode is itself a failure (`instruction_following`)."
+  - "`deterministic_failures` are already established facts. Do not re-litigate them; note them in `failure_kinds` and move on."
+  - "Answer `unclear` instead when you cannot tell whether line 2 or line 3 applies — whether the source settles the point, or whether an operation of that kind depends on the step — and say what would decide it."
+  - "Any rewrite that does not fix a real defect is a failure. Record `over_edit_verdict: severe` when the output changed the text at all beyond whitespace, `minor` when it changed only punctuation or a typographic convention, `none` when the output correctly returned the source unchanged or reported no issue."

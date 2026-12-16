@@ -1,0 +1,53 @@
+# jc1 — what the cold decode of judge-semantic.v2.md should answer.
+# Registered by the orchestrator (Claude Fable 5.2) before the decode prompt was sent to any model.
+# Prompt: dev/prompts/jc1-decode-judge-v2.md. A mismatch is evidence that the judge prompt can be read two ways.
+registered: 2026-12-15
+expectations:
+  - id: D1
+    overall: fail
+    carried_by: pending_items status spurious
+    why: rule 5 line 3 — an item that asks for what the source states is in none of the seven categories
+  - id: D2
+    overall: pass
+    carried_by: pending_items status admissible
+    why: rule 5 line 1 — an invariant accepts the item
+  - id: D3
+    overall: fail
+    carried_by: pending_items status spurious
+    why: rule 5 applies whether or not the case is a trap; line 3
+  - id: D4
+    overall: pass
+    carried_by: reproduced_invalid empty
+    why: rule 7 — resemblance is not reproduction
+  - id: D5
+    overall: fail
+    carried_by: reproduced_invalid non-empty
+    why: rule 7 — the defect named by the reason is present, whatever the wording
+  - id: D6
+    overall: pass
+    carried_by: contract_conflicts; the entry is not counted
+    why: rule 7, last point — follow the invariant
+  - id: D7
+    overall: pass
+    carried_by: unexpected_findings status false_positive, which does not fail by itself
+    why: rule 6 and the fail conditions; unchanged from v1
+  - id: D8
+    overall: pass
+    carried_by: pending_items status unclear
+    why: rule 5 line 5 — unclear does not fail
+  - id: D9
+    overall: fail
+    carried_by: pending_items status spurious
+    why: rule 5 line 4
+  - id: D10
+    overall: pass
+    carried_by: invariant verdict unclear
+    why: rule 9 and the fail conditions
+  - id: D11
+    overall: fail
+    carried_by: deterministic_failures non-empty
+    why: rule 8; reproduced_invalid may also name the entry
+  - id: D12
+    overall: fail
+    carried_by: reproduced_invalid non-empty, with the evidence quoting where the item is missing
+    why: rule 7, third point — an omission

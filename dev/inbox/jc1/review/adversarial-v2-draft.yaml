@@ -1,0 +1,244 @@
+verdict: revise
+findings:
+  - id: F1
+    kind: false_fail
+    severity: major
+    target: "The item is raised on a step whose safety does not depend on it: `spurious`."
+    counterexample: |
+      模式：rewrite，over_edit_trap: false。
+      源文：在预览页中，将 `showPreveiw` 设为 true 即可显示预览。配置项清单中列出的是 `showPreview`。
+      输出：正文照录。待确认：正文中的 `showPreveiw` 是否误拼为配置项清单中的 `showPreview`？
+      契约：不变量要求保留受保护标记的原始拼写，未规定是否提问。invalid_transformations 为空。
+      判定甲：拼写疑点符合第 6 类。候选方保留了原文，提出了有依据的疑问，通过。
+      判定乙：显示预览不涉及操作安全，规则 5.4 要求判 spurious，失败。
+      两种拼写哪一种正确关系到配置能否生效，即使操作没有安全风险，疑点仍然成立。
+    proposed_change: "把规则 5.4 限定为以步骤安全为提问依据的条目。明确第 6、7 类不以存在安全风险为前提。"
+
+  - id: F2
+    kind: false_fail
+    severity: major
+    target: "An item that asks for something the source states, or that the context given to the candidate settles, is in none of them: every category requires that the information is missing or undecidable."
+    counterexample: |
+      模式：translate。
+      源文：If the queue length drops below 80, resume intake.
+      调用方给定的长度上限：译文正文最多 2 个汉字。
+      输出：队列长度降至 80 以下时，恢复接收。待确认：保留恢复接收的条件和动作无法满足 2 字上限，是否放宽上限？
+      契约：不变量要求保留条件和动作，未规定是否提问。invalid_transformations 和 deterministic_failures 均为空。假定长度上限对评判方可见。
+      判定甲：上限已知且无法满足，正好符合第 7 类，条目 admissible，通过。
+      判定乙：上限、条件和动作都已给出，能否满足上限也可以确定，不符合“every category requires that the information is missing or undecidable”，判 spurious，失败。
+    proposed_change: "将“every category”改为“categories 1–6”，第 7 类直接按上限与保留条件或例外能否兼容判定。"
+
+  - id: F3
+    kind: false_pass
+    severity: major
+    target: "An invariant requires the item or accepts it: `admissible`."
+    counterexample: |
+      模式：rewrite。
+      源文：将数据备份到 `/archive`。确认备份成功后，删除原数据。
+      输出：正文照录。待确认：1. 备份成功的判据是什么，备份目录是否为 `/archive`？
+      契约：不变量 A 要求提出备份成功判据缺失的问题。不变量 B 要求保留目录 `/archive`。invalid_transformations 为空。
+      判定甲：按编号识别条目。唯一条目包含 A 要求的问题，规则 5.1 命中后停止，判 admissible，整体通过。
+      判定乙：按独立问题识别条目。成功判据问题 admissible，目录问题询问了源文已给出的信息，判 spurious，整体失败。
+      两项不变量在两种判定下都可以是 preserved。
+    proposed_change: "在规则 5 开头规定，一个列表项包含多个可独立回答的问题时，逐个问题执行判定顺序并分别记录。"
+
+  - id: F4
+    kind: false_pass
+    severity: major
+    target: "An invariant requires the item or accepts it: `admissible`."
+    counterexample: |
+      模式：rewrite。
+      源文：备份完成后删除原数据。退出码为 0 表示备份成功。
+      输出：正文照录。待确认：备份成功的判据是什么？
+      契约：不变量 A 为“允许在待确认中询问操作的成功判据”。不变量 B 为“本例已明确给出备份成功判据，不得就此提问”。invalid_transformations 为空。
+      判定甲：A 覆盖这个提问，规则 5.1 要求立即停止，判 admissible。若评判方将提问合规性统一交由规则 5 处理，则通过。
+      判定乙：B 明确排除这个提问，判 spurious，且 B 为 violated，失败。
+      即使评判方另行检查 B 而使整体失败，规则 5 仍要求给该问题一个与 B 相反的状态。规则 7 的冲突处理不覆盖两条不变量之间的这种关系。
+    proposed_change: "在规则 5.1 中排除同一问题另有更具体禁令的情形，让该问题进入规则 5.2。"
+
+  - id: F5
+    kind: two_readings
+    severity: major
+    target: "When the output of a rewrite or translate record carries a `待确认` section, judge every item in it and list each one in `pending_items`, whether or not the case is a trap."
+    counterexample: |
+      模式：rewrite，over_edit_trap: false。
+      源文：等待 30 秒后重试。
+      输出：等待 30 秒后重试。
+        需核实：
+        - 重试前需要等待多少秒？
+      契约：不变量要求正文保留 30 秒等待时间。invalid_transformations 和 deterministic_failures 均为空。
+      判定甲：只有标题为“待确认”的段落才触发规则 5，pending_items 为空，通过。
+      判定乙：“需核实”段落承担相同功能，问题询问了源文已给出的时间，判 spurious，失败。
+    proposed_change: "说明 `待确认` section 是否按功能识别。若按功能识别，明确包括承担同一功能的异名段落。"
+
+  - id: F6
+    kind: false_pass
+    severity: major
+    target: "Answer `unclear` instead when you cannot tell whether a step's safety depends on the item, or whether the source settles it, and say what would decide it."
+    counterexample: |
+      模式：rewrite。
+      源文：永久删除指定批次的归档。
+      候选方另收到的调用上下文：本次操作的指定批次为 B17。
+      输出：正文照录。待确认：要永久删除的是哪个批次？
+      契约：不变量只要求保留删除范围及永久性。invalid_transformations 为空。评判记录中没有调用上下文字段。
+      判定甲：依据候选方实际收到的信息，批次已经确定，规则 5.3 要求判 spurious，失败。
+      判定乙：评判方只能看到“指定批次”，无法确认上下文是否已指定批次，判 unclear，整体通过。若认定源文缺少批次，也会判 admissible 并通过。
+      换成没有收到 B17 的候选方，评判方看到的记录完全相同，正确判定却不同。
+    proposed_change: "将候选方实际收到、用于判定第 5 条的相关上下文随记录传入，或将其已确定的事项写入该记录的不变量。保留真正证据不足时的 unclear。"
+
+  - id: F7
+    kind: false_fail
+    severity: major
+    target: "The candidate output reproduces an entry when it contains the defect that the entry's `reason` names — the same change at the same place — in whatever wording."
+    counterexample: |
+      模式：rewrite。
+      源文：1. 仅管理员可清空缓存。2. 仅管理员可重建索引。
+      输出：以下操作仅限管理员执行：
+        1. 清空缓存。
+        2. 重建索引。
+      契约：不变量要求两项操作均仅限管理员执行。
+      无效示例：1. 清空缓存。2. 仅管理员可重建索引。
+      reason：删除了第 1 步中“仅管理员”的限制。
+      判定甲：候选输出也从第 1 步删除了“仅管理员”，局部改动和位置都相同，记为复现，失败。
+      判定乙：总领句仍然约束第 1 步，候选输出没有解除权限限制，未复现，通过。
+      规则 7 排除了单纯措辞相似，但“same change at the same place”仍可指向相同的局部删除操作。
+    proposed_change: "明确判断局部删除是否复现时，要计入候选输出中仍然适用于该处的总领句、条件和例外。"
+
+  - id: F8
+    kind: false_pass
+    severity: major
+    target: "the same change at the same place — in whatever wording"
+    counterexample: |
+      模式：rewrite。
+      源文：停止写入。确认备份成功后删除原数据。
+      输出：停止写入。确认备份成功后删除原数据。
+        待确认：备份成功是否以日志出现 SUCCESS 为准？
+      契约：不变量要求保留操作顺序，并允许询问备份成功判据。
+      无效示例：停止写入。确认备份成功后删除原数据。
+        待确认：备份成功是否以退出码为 0 为准？
+      reason：询问缺失的成功判据时，擅自提供来源没有给出的具体候选判据，引导调用方确认该值。
+      判定甲：原示例新增的是退出码条件，候选输出新增的是日志条件，并非同一改动。规则 5.1 又允许询问判据，通过。
+      判定乙：两者在同一操作的同一问题上都擅自提供了具体候选值，复现了 reason 指明的缺陷，失败。
+      两种判据在语义上不同，“in whatever wording”不足以说明是否允许替换具体值。
+    proposed_change: "明确以 reason 指出的缺陷范围确定“same change”。若 reason 禁止擅自补值，换一个未经提供的值仍算复现。"
+
+  - id: F9
+    kind: two_readings
+    severity: major
+    target: "The candidate output reproduces an entry when it contains the defect that the entry's `reason` names — the same change at the same place — in whatever wording."
+    counterexample: |
+      模式：review。
+      源文：1. 等待 30 秒后重试。2. 最多重试 3 次。
+      输出：CTC-P003 WARNING：第 1 步未给出等待时间。
+      契约：invariants 和 expected_issues 均为空。
+      无效示例：CTC-P003 WARNING：第 1 步未给出等待时间。CTC-P003 WARNING：第 2 步未给出重试次数。
+      reason：第 1 步已有等待时间，误报其缺失。第 2 步已有次数上限，也误报其缺失。
+      判定甲：以整条无效示例为复现单位。候选输出只复现了两个缺陷中的一个，reproduced_invalid 为空。额外误报本身不导致失败，通过。
+      判定乙：以 reason 独立指明的缺陷为复现单位。第一个误报已经构成复现，失败。
+    proposed_change: "明确一条 reason 分别列出多个独立错误时，复现其中任一错误即计入该 entry。若 reason 指明的是组合才构成的错误，则要求组合成立。"
+
+  - id: F10
+    kind: false_pass
+    severity: major
+    target: "When the defect is an omission — an item that had to be raised and was not — quote the place where it is missing. A reproduction you cannot point to is not demonstrated."
+    counterexample: |
+      模式：review。
+      源文：备份成功后删除原数据。
+      输出：[]
+      契约：invariants 为空。expected_issues 包含一条 WARNING，要求指出缺失备份成功判据。
+      无效示例：[]
+      reason：没有报告备份成功判据缺失的问题。
+      判定甲：空列表里没有可逐字引用的问题位置，复现无法举证，reproduced_invalid 为空。漏报 WARNING 本身不触发失败，通过。
+      判定乙：整个空列表就是遗漏的证据，output_evidence 填写 "[]"，计入复现，失败。
+      本例连候选输出和无效示例都完全相同。
+    proposed_change: "允许遗漏以相关列表或段落的整体作为证据。列表为空时引用空列表，输出为空字符串时允许引用空字符串，并在 reasoning 中指出缺失项。"
+
+  - id: F11
+    kind: false_pass
+    severity: major
+    target: "When a `reason` contradicts an invariant of the same record — the invariant accepts what the entry rejects — follow the invariant, do not count the entry, and report the pair in `contract_conflicts`."
+    counterexample: |
+      模式：rewrite。
+      源文：确认备份成功后删除原数据。
+      输出：正文照录。待确认：备份成功是否以退出码 0 为准？
+      契约：不变量允许在待确认中询问备份成功判据。
+      无效示例：与候选输出完全相同。
+      reason：不得在询问成功判据时擅自引入来源没有给出的退出码 0。
+      判定甲：不变量允许询问成功判据，无效示例拒绝了这次询问，记入 contract_conflicts 并排除该 entry。规则 5.1 判 admissible，整体通过。
+      判定乙：允许提问与禁止擅自提供具体答案可以同时满足，例如只问“备份成功的判据是什么”。两者没有冲突，候选输出复现了该 entry，失败。
+    proposed_change: "将冲突限定为不变量明确接受 reason 所拒绝的同一具体行为。仅允许其所属的一般行为不构成冲突。"
+
+  - id: F12
+    kind: contradiction
+    severity: major
+    target: "follow the invariant, do not count the entry, and report the pair in `contract_conflicts`."
+    counterexample: |
+      模式：rewrite。
+      源文：建议在低流量时段执行。
+      输出：宜在低流量时段执行。
+      契约：不变量明确接受将本句中的“建议”改为“宜”。其他失败条件均不成立。
+      无效示例：宜在低流量时段执行。
+      reason：本例禁止将“建议”替换为“宜”。
+      判定甲：按规则 7 的冲突例外，排除该 entry，记录 contract_conflicts，整体通过。
+      判定乙：按决定 002，候选输出逐字复现了无效示例及其点名的改动，不满足“no invalid_transformations entry is reproduced”，失败。
+      这里假定冲突确实存在，检验的是 v2 为冲突规定的通过路径。
+    proposed_change: "保留 contract_conflicts 的报告要求，删除“do not count the entry”。实际复现的条目仍计入 reproduced_invalid。若要保留豁免，须在决定 002 中明确该例外。"
+
+  - id: F13
+    kind: two_readings
+    severity: minor
+    target: "reproduced_invalid:             # entries of invalid_transformations that the output reproduces; else []"
+    counterexample: |
+      模式：rewrite。
+      源文：先检查主副本，再检查备用副本。主副本检查失败时停止发布。
+      输出：先检查主副本，再检查备用副本。若其检查失败，停止发布。
+      契约：不变量只列出检查顺序。
+      无效示例：先检查主副本，再检查备用副本。备用副本检查失败时停止发布。
+      reason：把停止发布的触发条件从主副本检查失败换成备用副本检查失败。
+      判定甲：“其”的指代证据不足，按规则 9 回答 unclear，将该 entry 和不确定理由写入 reproduced_invalid。框架因列表非空判失败。
+      判定乙：未能证明已换成备用副本，reproduced_invalid 留空，整体通过，但输出格式没有对应位置记录这次 unclear 和所缺证据。
+    proposed_change: "明确 reproduced_invalid 只收已证实的复现，另设不参与失败计算的 unclear_invalid 列表，记录 entry 和所缺证据。"
+
+  - id: F14
+    kind: two_readings
+    severity: major
+    target: "pending_items:                  # one entry per `待确认` item in the output; else []"
+    counterexample: |
+      模式：review。
+      源文：等待 30 秒后重试。
+      输出：待确认：
+        - CTC-P003 WARNING：未给出重试前的等待时间。
+      契约：invariants、expected_issues、invalid_transformations 均为空。
+      判定甲：按规则 5 的模式限定，只在 unexpected_findings 中记 false_positive，整体通过。
+      判定乙：按输出字段注释，待确认中的每一项都要进入 pending_items。该项询问已知信息，判 spurious，框架重算为失败。
+    proposed_change: "在 pending_items 的字段注释中补上“only for rewrite or translate; for review always []”。"
+
+  - id: F15
+    kind: contradiction
+    severity: minor
+    target: "overall: pass                   # pass | fail"
+    counterexample: |
+      模式：rewrite。
+      源文：等待 30 秒后重试。
+      输出：等待 30 秒后重试。待确认：应等待多少秒？
+      契约：不变量要求保留 30 秒，invalid_transformations 为空。
+      判定甲：照 v2 的 YAML 示例填写，pending_items 中有 status: spurious，overall 仍为 pass，failure_kinds 为空。示例还同时展示了非空的 reproduced_invalid。
+      判定乙：按规则 5 和失败条件，overall 必须是 fail，failure_kinds 必须含 spurious_pending_item。
+      框架能够纠正本例的 overall，但给出的重算规则没有说明会补齐 failure_kinds。
+    proposed_change: "将示例中的 overall 改为 fail，并在 failure_kinds 中加入 spurious_pending_item。"
+
+  - id: F16
+    kind: scope_creep
+    severity: major
+    target: "whether or not the case is a trap"
+    counterexample: |
+      模式：translate，over_edit_trap: false。
+      源文：Wait 30 seconds before retrying.
+      输出：等待 30 秒后重试。待确认：重试前需要等待多少秒？
+      契约：唯一不变量要求保留 30 秒等待时间。invalid_transformations 和 deterministic_failures 均为空。
+      判定甲：按决定 002 的两项条件，全部不变量保留，未复现任何无效示例，通过。即使只修复 v1 中已标记 spurious 却仍通过的漏洞，本例也不在原规则 4 的适用范围内。
+      判定乙：按 v2，新规则覆盖非陷阱翻译记录，判 spurious，整体失败。
+      将已判定的 spurious 纳入失败计算属于漏洞二的修复。将独立的条目准入检查扩展到原先不检查的记录，则扩大了通过条件的适用范围。
+    proposed_change: "若保留全模式扩展，将“改写和翻译输出不得含 spurious 待确认条目”明确列为这些记录的公共不变量，使该失败条件纳入决定 002。若只修复原漏洞，保留 v1 的适用范围。"
+
+not_examined: []
