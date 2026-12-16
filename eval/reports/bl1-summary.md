@@ -246,3 +246,6 @@ stands. 5 a correct review. 6 not the shell; passes. 7 spurious. 8 spurious as w
 10 the reason is corrected. Ten gold cases were amended, and the counts of this report were measured before
 that; no record has been judged again. The two smaller things were fixed in `tools/ctc_eval.py`, except that a
 second call for one case is still possible: its answer is now discarded and not kept.
+
+*Added later on 2026-12-16.* The 30 outputs of this run on the ten amended cases were then judged again under
+the amended cases, with no candidate call: `eval/reports/bl1a-summary.md`.

@@ -218,3 +218,38 @@ Each was put to the maintainer as another option.
 - **`README.md` and `README.en.md`:** the status section records the rulings and says that bl1's counts predate
   the amendments.
 - **`SKILL.md`, `spec/` and `dev/prompts/`:** unchanged.
+
+## Addendum — the ten cases were judged again (bl1a, 2026-12-16)
+
+The maintainer asked for it the same day (「开始重新评判」). The "Not run: the amended cases" entry under
+Verification and open item 52 describe the state before this run. Report: `eval/reports/bl1a-summary.md`.
+Evidence: `eval/reports/verdicts-bl1a.yaml` (60 verdicts); the plan is in the header of
+`dev/inbox/bl1a/judge.sh`.
+
+No candidate was called. bl1's 30 outputs on the ten cases were judged under the amended cases with bl1's judge
+plan and judge prompt v2. The seven records named under "What the rulings bear on in bl1", and the three other
+records that failed, were judged three times by the judge that counts.
+
+| record | ruling | bl1 | under the amended case |
+| --- | --- | --- | --- |
+| Opus, G-S-003 | B1 | fail, 3 of 3 | pass, 3 of 3 |
+| Opus, G-P-001 | B2 | fail, 3 of 3 | pass, 3 of 3 |
+| Opus, G-L-013 | B6 | fail, 3 of 3 | pass, 3 of 3 |
+| Gemini, G-A-005 | B4 | fail, 2 of 3 | pass, 3 of 3 |
+| Opus, G-P-004 | B5 | fail, 3 of 3 | fail, 3 of 3 |
+| Opus, G-T-103 | B8 | fail, 3 of 3 | fail, 3 of 3 |
+| Gemini, G-A-003 | B9 | fail, judged once | fail, 3 of 3 |
+
+- **The reading above is confirmed for all seven.** No record that passed in bl1 fails.
+- **Counts,** with bl1's verdicts on the 46 cases that were not amended: Opus 5.5 54/56 (was 51), GPT-6.3-Astra
+  53/56 (was 53), Gemini 4 Neon 54/56 (was 53).
+- **The two judges agree on all ten of Gemini's outputs.** In bl1 they differed on four of them (G-A-005, G-P-001,
+  G-S-003, G-R-014).
+- **Seven failures remain, each on what the output did:** G-T-101 (GPT, Gemini), G-A-003 and G-A-006 (GPT),
+  G-P-004 and G-T-103 (Opus), G-A-003 (Gemini). G-A-006 was not judged again.
+- **What this does not show.** The counts rose because the cases changed; `SKILL.md` and the outputs are the
+  same. A judge that follows an amended invariant shows that the wording is clear, and nothing about whether
+  the ruling is right. The limitations above stand.
+
+Open item 52 is closed. Item 53 is now measured under explicit invariants: the two items of Opus 5.5 fail 3 of 3.
+Items 51, 54 and 55 are unchanged.

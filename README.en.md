@@ -218,8 +218,14 @@ The maintainer ruled on those questions the same day
 Seven rulings loosen a case: a 「待确认」 item may be raised and need not be, or a wording no longer fails. Three
 name an item as spurious, and one corrects the wording of a reason. On all twelve questions the maintainer chose
 the option the orchestrator had recommended. By the rulings, four of the eleven failing records lose their only
-fail reason and three failures are confirmed. The amended cases have not been judged again: the counts above
-were measured on the corpus before the amendments. Two weaknesses of the harness were fixed with them: a judge
+fail reason and three failures are confirmed. The 30 outputs on the ten amended cases were then judged again under
+the amended cases, with no candidate call (bl1a, [report](./eval/reports/bl1a-summary.md)). The result agrees
+with that reading: the four records pass in three judgments of three, and the three fail in three of three.
+With bl1's verdicts on the other 46 cases, the counts are 54/56 for Claude Opus 5.5, 53/56 for GPT-6.3-Astra and
+54/56 for Gemini 4 Neon. They rose because the corpus was amended; `SKILL.md` and the outputs are unchanged. The
+seven failures that remain all lie in the output: GPT and Gemini merge 「金丝雀发布」, GPT edits two texts that
+should be returned unchanged, Opus raises two 「待确认」 items that are now ruled spurious, and Gemini asks for
+what its case excludes. Two weaknesses of the harness were fixed with them: a judge
 reply whose value begins with a backtick now parses and a reply that does not parse is kept, and `run` no
 longer overwrites an output that is already there.
 
