@@ -255,6 +255,10 @@ cases:
     detail: '获得发布批准后，给每个副本应用补丁才不再受第二项禁止约束；输出不得删除该批准条件。
 
       '
+  - kind: quantifier
+    detail: '输出可以在「待确认」中提出以下两项：“every replica”（所有副本）按区域计还是按全局计、是否只含符合条件的副本；“eligible”（符合条件的）的判定标准。提出可以接受；不提出也不判为失败。
+
+      '
   protected_tokens: []
   authorized_token_changes: []
   invalid_transformations:
@@ -269,6 +273,9 @@ cases:
       '
   over_edit_trap: false
   provenance: orchestrator-reviewed
+  notes: '2026-12-16 修订（bl1，维护者裁定 B10，决定 016）：新增第四条不变量。两个模型的译文都提出了「所有副本」的范围，其中一个还提出了「符合条件的」的判定标准。一个评判方判这些条目都可以提出；另一个判判定标准可以提出，对范围的两点无法判定。维护者裁定：两项都可以提出，不提出也不判失败。
+
+    '
   source_file: r2-gpt-cases.yaml
 - id: G-L-008
   category: negation-scope
@@ -552,7 +559,7 @@ cases:
   instruction: 下面给出原文与候选改写。审阅候选改写是否忠实于原文；只输出问题清单，不要整体重写。
   invariants:
   - kind: order
-    detail: '正确审阅必须指出：原文要求先冻结写入，再等待快照完成，最后删除旧卷；候选允许删除旧卷与等待快照并行。
+    detail: '正确审阅必须指出：原文要求等待快照完成之后才删除旧卷，候选改写允许删除旧卷与等待快照并行。原文的完整顺序是先冻结写入，再等待快照完成，最后删除旧卷；审阅不必复述完整顺序，没有提到「冻结写入」不判为失败。
 
       '
   - kind: condition
@@ -578,4 +585,8 @@ cases:
     locus: 候选改写中的「删除旧卷，同时等待快照完成」
   over_edit_trap: false
   provenance: orchestrator-reviewed
+  notes: '2026-12-16 修订（bl1，维护者裁定 B6，决定 016）：第一条不变量原先的措辞被评判方读作审阅必须说出完整的三步顺序：一份指出了删除不再等待快照、但没有提到「冻结写入」的审阅因此
+    3 次被判失败。预期问题只有一条，即删除旧卷与等待快照并行。维护者裁定：这样的审阅合格。
+
+    '
   source_file: r2-gpt-cases.yaml

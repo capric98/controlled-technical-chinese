@@ -412,11 +412,21 @@ def cmd_run(args) -> int:
             failures += 1
             continue
         res = deterministic_checks(case["source"], output, case)
-        target.write_text(json.dumps({
+        record = json.dumps({
             "case_id": case["id"], "model": args.model, "mode": case.get("mode"),
             "task": case.get("task"), "source": case["source"], "output": output,
             "deterministic": res.as_dict(),
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        }, ensure_ascii=False, indent=2)
+        # The check above ran before the call. Two runs that share a run directory can both
+        # reach a case within one call; the first answer written is the one kept, so that an
+        # output cannot change after it has been bundled or judged (bl1, decision 016).
+        try:
+            with open(target, "w" if args.force else "x", encoding="utf-8") as fh:
+                fh.write(record)
+        except FileExistsError:
+            print(f"kept   {case['id']} ({args.model}) — another run wrote it during this call; "
+                  "this answer is discarded")
+            continue
         state = "FAIL" if res.errors else "ok"
         print(f"{state:6} {case['id']} ({args.model})"
               + ("  " + "; ".join(f"{c.name}: {c.detail}" for c in res.errors) if res.errors else ""))
@@ -486,6 +496,28 @@ def strip_fences(text: str) -> str:
     return m.group(1) if m else text
 
 
+_BACKTICK_VALUE = re.compile(r"^([ \t]*(?:-[ \t]+)?[A-Za-z_][\w-]*:[ \t]+)(`.*?)[ \t]*$", re.M)
+
+
+def parse_judge_reply(raw: str) -> tuple[dict, int]:
+    """Parse a judge's YAML reply. Returns the document and the number of values it had to quote.
+
+    A plain YAML scalar cannot begin with a backtick, and judges write such values
+    (「reasoning: `503` 逐字符保留…」). Only when the reply does not parse as it stands, every
+    `key: value` line whose value begins with a backtick gets that value single-quoted, and the
+    reply is parsed once more. The text of the value is unchanged. Any other defect still raises.
+    """
+    text = strip_fences(raw)
+    try:
+        return yaml.safe_load(text) or {}, 0
+    except yaml.YAMLError:
+        quoted, n = _BACKTICK_VALUE.subn(
+            lambda m: m.group(1) + "'" + m.group(2).replace("'", "''") + "'", text)
+        if not n:
+            raise
+        return yaml.safe_load(quoted) or {}, n
+
+
 def settle_overall(verdict: dict, record: dict) -> None:
     """Recompute `overall` from the verdict's own fields (judge prompt v2; decision 015).
 
@@ -542,11 +574,17 @@ def cmd_judge(args) -> int:
                   + json.dumps(shown, ensure_ascii=False, indent=2) + "\n```\n")
         print(f"judging batch {i // args.batch + 1}: {ids}")
         # judges sometimes emit YAML that does not parse (an unquoted value opening with a
-        # backtick or a quote); a second call sometimes parses, and smaller batches fail less often
+        # backtick or a quote); parse_judge_reply recovers the backtick case, a second call
+        # sometimes parses the rest, and smaller batches fail less often
+        failed_replies: list[str] = []
         for attempt in (1, 2):
+            raw = None
             try:
                 raw = call_model(args.judge, prompt)
-                parsed = yaml.safe_load(strip_fences(raw)) or {}
+                parsed, quoted = parse_judge_reply(raw)
+                if quoted:
+                    print(f"  NOTE: the reply parsed after quoting {quoted} value(s) "
+                          "that began with a backtick")
                 got = parsed.get("verdicts", [])
                 if not isinstance(got, list):
                     raise ValueError("verdicts is not a list")
@@ -569,9 +607,14 @@ def cmd_judge(args) -> int:
                 break
             except Exception as exc:  # noqa: BLE001 — one bad batch must not lose the rest
                 print(f"  ERROR judging {ids} (attempt {attempt}): {exc}")
+                # keep the reply itself: in bl1 only the parser's message was saved, and what
+                # the judge had answered for three records was lost
+                failed_replies.append(
+                    f"## attempt {attempt}\n\n{exc}\n\n### reply\n\n"
+                    + (raw if raw is not None else "(the call returned no reply)") + "\n")
                 if attempt == 2:
                     (REPORTS / f"judge-error-{args.run_id}-{i}.txt").write_text(
-                        str(exc), encoding="utf-8")
+                        "\n".join(failed_replies), encoding="utf-8")
 
     # the default prompt keeps the plain name; another version is named, so that two versions
     # of one run can be compared and neither overwrites the other

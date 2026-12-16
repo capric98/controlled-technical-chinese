@@ -5,6 +5,8 @@
 # usage: dev/inbox/bl1/run_desc.sh MODEL FAMILY [FAMILY ...]     (families side by side)
 # An output that exists is kept, so the two lanes meet in the middle. If both start the same case at
 # the same moment the model is called twice and the later answer is the one kept.
+# (Added 2026-12-16, decision 016: the sentence above describes bl1 as it ran. `run` now keeps the
+# first answer written and discards the later one.)
 # Same pins, same run directories and same sandbox note as run.sh.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"

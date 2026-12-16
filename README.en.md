@@ -213,6 +213,16 @@ wording of an invariant. For three of them the reading is not stable in this rou
 judge gives a different verdict on another model's output, or the two judges reach opposite verdicts. Section
 7 of the report puts the cases concerned as questions for the maintainer.
 
+The maintainer ruled on those questions the same day
+([decision 016](./docs/decisions/016-bl1-maintainer-rulings-ten-gold-cases.md)), and ten cases were amended.
+Seven rulings loosen a case: a 「待确认」 item may be raised and need not be, or a wording no longer fails. Three
+name an item as spurious, and one corrects the wording of a reason. On all twelve questions the maintainer chose
+the option the orchestrator had recommended. By the rulings, four of the eleven failing records lose their only
+fail reason and three failures are confirmed. The amended cases have not been judged again: the counts above
+were measured on the corpus before the amendments. Two weaknesses of the harness were fixed with them: a judge
+reply whose value begins with a backtick now parses and a reply that does not parse is kept, and `run` no
+longer overwrites an output that is already there.
+
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate
 measured against unreviewed expectations reports the expectations, not the artifact. That is the

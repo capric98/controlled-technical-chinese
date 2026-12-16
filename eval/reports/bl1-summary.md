@@ -236,3 +236,13 @@ through the corpus's own review. Listed by how many verdicts of this round depen
 
 Two smaller things outside the corpus, neither done here: a judge reply whose value begins with a backtick
 fails to parse (§5); and `run` can call a model twice for one case when lanes share a run directory (§5).
+
+*Added on 2026-12-16 after the maintainer's rulings; everything above stands as written and as measured.* The
+maintainer answered the ten questions the same day, G-P-001's two points separately
+(`docs/decisions/016-bl1-maintainer-rulings-ten-gold-cases.md`, B1–B11; the questions as put are in
+`dev/inbox/bl1/rulings.yaml`). In the order above: 1 may be raised, not required. 2 asking who decides is not
+required, and asking what to do on an anomaly may be raised. 3 may be raised, not required. 4 spurious; the case
+stands. 5 a correct review. 6 not the shell; passes. 7 spurious. 8 spurious as well. 9 both items may be raised.
+10 the reason is corrected. Ten gold cases were amended, and the counts of this report were measured before
+that; no record has been judged again. The two smaller things were fixed in `tools/ctc_eval.py`, except that a
+second call for one case is still possible: its answer is now discarded and not kept.
