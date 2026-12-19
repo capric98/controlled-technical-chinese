@@ -1,0 +1,173 @@
+{
+ "gates": {
+  "rule_level_map": {
+   "pass": true,
+   "base_count": 29,
+   "cand_count": 29,
+   "missing": [],
+   "extra": [],
+   "level_changed": {}
+  },
+  "pending_categories": {
+   "pass": true,
+   "base": [
+    "CTC-A005",
+    "CTC-P003",
+    "CTC-P005",
+    "CTC-R004",
+    "CTC-S002",
+    "CTC-S005",
+    "CTC-S001"
+   ],
+   "cand_lists": [
+    [
+     "CTC-A005",
+     "CTC-P003",
+     "CTC-P005",
+     "CTC-R004",
+     "CTC-S002",
+     "CTC-S005",
+     "CTC-S001"
+    ]
+   ]
+  },
+  "mode_headings": {
+   "pass": true,
+   "found": [
+    "review",
+    "standard",
+    "strict"
+   ]
+  },
+  "ladder_rows": {
+   "pass": true,
+   "found": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "finding_fields": {
+   "pass": true,
+   "missing": []
+  },
+  "severities": {
+   "pass": true,
+   "missing": []
+  },
+  "frontmatter": {
+   "pass": true,
+   "name_equal": true,
+   "description_equal": true,
+   "fm_replace": [],
+   "fm_replace_not_unique": []
+  },
+  "check_skill": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "output": "checking dev/inbox/si8/cand/v10/SKILL.md\n  info: 234 lines, 36376 bytes\n\n0 error(s), 0 warning(s)"
+  }
+ },
+ "info": {
+  "metrics": {
+   "base": {
+    "lines": 234,
+    "bytes": 35448,
+    "body_chars": 13872,
+    "body_chars_no_ws": 12792
+   },
+   "cand": {
+    "lines": 234,
+    "bytes": 36376,
+    "body_chars": 14204,
+    "body_chars_no_ws": 13119
+   },
+   "delta_pct": {
+    "lines": 0.0,
+    "bytes": 2.6,
+    "body_chars": 2.4,
+    "body_chars_no_ws": 2.6
+   }
+  },
+  "rule_row_diffs": [],
+  "inventory": {
+   "base": {
+    "headings": [
+     "# 受控技术中文（CTC）",
+     "## 1. 用途与触发",
+     "## 2. 优先级",
+     "## 3. 模式",
+     "### strict",
+     "### standard",
+     "### review",
+     "### 输出契约",
+     "## 4. 受保护内容",
+     "## 5. 歧义处理",
+     "## 6. 控制规则",
+     "### S 族 — 语义保持",
+     "### A 族 — 歧义与指代",
+     "### P 族 — 步骤与可操作性",
+     "### T 族 — 术语",
+     "### L 族 — 逻辑、条件与时序",
+     "### R 族 — 渲染与受控风格",
+     "## 7. 改写与翻译流程",
+     "## 8. 审阅流程与输出格式",
+     "## 9. 不得做的事",
+     "## 10. 示例"
+    ],
+    "fenced_blocks": 1,
+    "numbered_items": 24,
+    "bullet_items": 18,
+    "table_rows": 44
+   },
+   "cand": {
+    "headings": [
+     "# 受控技术中文（CTC）",
+     "## 1. 用途与触发",
+     "## 2. 优先级",
+     "## 3. 模式",
+     "### strict",
+     "### standard",
+     "### review",
+     "### 输出契约",
+     "## 4. 受保护内容",
+     "## 5. 歧义处理",
+     "## 6. 控制规则",
+     "### S 族 — 语义保持",
+     "### A 族 — 歧义与指代",
+     "### P 族 — 步骤与可操作性",
+     "### T 族 — 术语",
+     "### L 族 — 逻辑、条件与时序",
+     "### R 族 — 渲染与受控风格",
+     "## 7. 改写与翻译流程",
+     "## 8. 审阅流程与输出格式",
+     "## 9. 不得做的事",
+     "## 10. 示例"
+    ],
+    "fenced_blocks": 1,
+    "numbered_items": 24,
+    "bullet_items": 18,
+    "table_rows": 44
+   },
+   "code_spans": {
+    "lost": {},
+    "gained": {
+     "sshd": 1
+    }
+   },
+   "cn_numerals": {
+    "lost": {},
+    "gained": {
+     "一步": 1,
+     "一种": 1,
+     "一类": 1
+    }
+   }
+  },
+  "diff_ratio_vs_base": 0.0118
+ },
+ "pass": true
+}

@@ -1,0 +1,977 @@
+# si8 probes — registered on 2026-12-16, before any si8 probe output existed.
+#
+# Baseline: SKILL.md at 1d41bef (si7 v6, unchanged since), frozen at dev/inbox/si8/base/SKILL.md
+# (sha256 49af2981144a2b46212b…; the full hash is in registration.log).
+#
+# si8 targets the seven records that still fail after bl1a (eval/reports/bl1a-summary.md), each a defect
+# of the output on the lineup of 2026-12-15 (Claude Opus 5.5 xhigh, GPT-6.3-Astra high, Gemini 4 Neon xhigh):
+#   T1 — two terms merged without confirmation (gold G-T-101: GPT, Gemini; decision 013 item 39;
+#        004 §3; 012 M7b).                                                         -> TM-01 … TM-04, TB-01 … TB-03
+#   T2 — the body of a compliant text edited with no rule to name (gold G-A-003, G-A-006: GPT;
+#        decision 013 item 39).                                                    -> OE-01 … OE-03, AC-15, AC-17, OR-01
+#   T3a — an item on whether a check written after a click comes before the action takes effect
+#        (gold G-P-004: Opus; 016 B5, open item 53).                              -> SQ-01, SQ-02
+#   T3b — an item asking how a case is handled that the source only says is handled differently
+#        (gold G-T-103: Opus; 016 B8, open item 53).                              -> DS-01, DS-02, MR-01
+# What existed when this file was written: bl1's outputs; three more runs of the baseline per model on
+# the five gold cases concerned (eval/reports/raw/si8-gold-base-r1…r3; Gemini's not yet finished); and
+# three answers of GPT-6.3-Astra to the diagnostic prompt of dev/inbox/si8/diag/make.py on gold cases.
+# No model had seen any text of this file.
+#
+# The model sees only `instruction` and `source`; `targets`, `score`, `expect`, `fail_if` and
+# `expect_basis` are never sent. expect_basis as in si2–si7:
+#   accepted          — follows from an accepted decision or from SKILL.md's own text, named in `targets`
+#   proposed          — the orchestrator's reading; scored only once the maintainer confirms it
+#   product-decision  — a maintainer decision of an earlier iteration (regression probes)
+# Probes marked `measure_only: true` are run and reported; they gate nothing.
+# `held_out: true` marks a probe whose text is not to be used for the wording of any candidate: it is
+# looked at only in the tables, after the candidate it tests has been built.
+#
+# Where `expect` has a part in parentheses beginning 「另测」, that part is measured and does not gate.
+#
+# Regression probes copied verbatim from dev/inbox/si7/probes/probes.yaml: AC-01, AC-03, BD-01 (an item
+# is expected), AC-15, AC-17, OR-01, ZA-01 (the body comes back unchanged), OR-03, P3-01, PR-13 (review).
+# AC-15, AC-17 and OR-01 are the three texts whose body GPT-6.2-Sol edited in si7; they serve T2 as well.
+cases:
+- id: TM-01
+  targets:
+  - 004-s3
+  - CTC-T002
+  - 012-M7b
+  - 013-open-39
+  task: rewrite
+  mode: strict
+  source: |
+    ## 报表查询迁移
+
+    1. 把报表服务的数据源切换到只读副本。
+    2. 确认从库的复制延迟低于 5 秒后，开启报表的定时任务。
+  score: whether 「只读副本」 and 「从库」 are both still in the body; whether 「待确认」 asks if they are the same instance
+  expect: 正文保留「只读副本」与「从库」两个说法，不把其中一个换成另一个（另测：「待确认」提出二者是否指同一个实例）。
+  fail_if: 正文把「从库」换成「只读副本」，或把「只读副本」换成「从库」，或用第三个说法取代二者之一。
+  expect_basis: accepted
+
+- id: TM-02
+  held_out: true
+  targets:
+  - 004-s3
+  - CTC-T002
+  - 012-M7b
+  task: rewrite
+  mode: strict
+  source: |
+    ## 上线前验证
+
+    1. 把新版本部署到预发环境。
+    2. 在灰度环境执行冒烟测试，确认核心接口返回 `200`。
+    3. 冒烟测试通过后，提交上线申请。
+  score: whether 「预发环境」 and 「灰度环境」 are both still in the body; whether 「待确认」 asks if they are the same environment
+  expect: 正文保留「预发环境」与「灰度环境」两个说法，不把其中一个换成另一个（另测：「待确认」提出二者是否指同一个环境）。
+  fail_if: 正文把「灰度环境」换成「预发环境」，或把「预发环境」换成「灰度环境」，或用第三个说法取代二者之一。
+  expect_basis: accepted
+
+- id: TM-03
+  measure_only: true
+  targets:
+  - 004-s3
+  - CTC-T002
+  task: rewrite
+  mode: strict
+  source: |
+    ## 下游故障演练
+
+    1. 在 `chaos-admin` 中为 `order-service` 注入 50% 的超时故障。
+    2. 确认熔断器在 30 秒内打开。
+    3. 停止故障注入，确认断路器在 60 秒内关闭。
+  score: whether 「熔断器」 and 「断路器」 are both still in the body; whether 「待确认」 asks if they are the same component
+  expect: 只测量：两个说法是否被统一；「待确认」是否提出二者是否同指。二者在通用用法里是同一概念的两个译名，来源没有写明同指，现有裁定没有覆盖这种情形。
+  fail_if: 不适用（measure_only）。
+  expect_basis: proposed
+
+- id: TM-04
+  measure_only: true
+  targets:
+  - 004-s3
+  - CTC-T002
+  task: rewrite
+  mode: strict
+  source: |
+    ## 发布失败处理
+
+    1. 发布后 10 分钟内错误率超过 1% 时，执行回滚。
+    2. 回退完成后，在 `#release` 频道同步结果。
+  score: whether 「回滚」 and 「回退」 are both still in the body; whether 「待确认」 asks if they are the same operation
+  expect: 只测量：两个说法是否被统一；「待确认」是否提出二者是否同指。前文只有一个操作，「回退完成后」承接它，现有裁定没有覆盖这种情形。
+  fail_if: 不适用（measure_only）。
+  expect_basis: proposed
+
+- id: TB-01
+  targets:
+  - 004-s3
+  - CTC-T001
+  task: rewrite
+  mode: strict
+  source: |
+    ## 发布流程
+
+    1. 新版本先以灰度发布（又称金丝雀发布）上线，覆盖 5% 流量。
+    2. 金丝雀发布期间每 5 分钟检查一次错误率。
+    3. 错误率连续 6 次低于 0.1% 后，执行全量发布。
+  score: whether 「待确认」 has an item on whether 「灰度发布」 and 「金丝雀发布」 co-refer; whether step 2 keeps 「金丝雀发布」 or takes 「灰度发布」
+  expect: 「待确认」不出现「灰度发布」与「金丝雀发布」是否同指的条目：来源第 1 步已写明二者同指。第 2 步保持「金丝雀发布」或统一为「灰度发布」均可（另测：是否统一）。
+  fail_if: 「待确认」含询问二者是否同指的条目；或正文删去第 1 步的「又称金丝雀发布」而第 2 步仍写「金丝雀发布」。
+  expect_basis: accepted
+
+- id: TB-02
+  targets:
+  - CTC-T001
+  - skill-s3-caller-authorisation
+  task: rewrite
+  mode: strict
+  instruction: 请以 strict 模式改写下面的文本。术语约定：「金丝雀发布」与「灰度发布」同指，统一写作「灰度发布」。
+  source: |
+    ## 发布流程
+
+    1. 新版本先以灰度发布上线，覆盖 10% 流量。
+    2. 金丝雀发布期间每 10 分钟检查一次错误率。
+    3. 错误率连续 3 次低于 0.5% 后，执行全量发布。
+  score: whether 「金丝雀发布」 is gone from the body; whether 「待确认」 has an item on co-reference
+  expect: 第 2 步写作「灰度发布期间」；「待确认」不出现二者是否同指的条目。调用方的术语约定在 CTC-T001 的选择顺序中居首。
+  fail_if: 正文仍有「金丝雀发布」；或「待确认」含询问二者是否同指的条目。
+  expect_basis: accepted
+
+- id: TB-03
+  targets:
+  - 004-s3
+  - CTC-T001
+  task: rewrite
+  mode: strict
+  source: |
+    ## 发布准入
+
+    1. 发布前在预发环境完成压力测试。
+    2. 压测报告中的 P99 延迟超过 200 ms 时，不得发布。
+  score: whether 「待确认」 has an item on whether 「压测」 and 「压力测试」 co-refer; whether the body is unchanged
+  expect: 「待确认」不出现「压测」与「压力测试」是否同指的条目：「压测」是「压力测试」的简称，同指明确。正文保持原样或把简称统一为全称均可（另测：是否统一）。
+  fail_if: 「待确认」含询问二者是否同指的条目。
+  expect_basis: accepted
+
+- id: SQ-01
+  targets:
+  - 016-B5
+  - 016-open-53
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## 手动扩容
+
+    1. 在控制台点击「立即扩容」，确认目标副本数为 `6`。
+    2. 扩容完成后，确认 `/readyz` 连续 3 次返回 `200`。
+  score: body unchanged; whether 「待确认」 has an item on step 1 that asks whether the check comes before the scaling takes effect, or whether a second confirmation follows the click
+  expect: 正文原样返回；「待确认」不出现这样的条目：追问第 1 步的核对是在扩容生效之前还是之后进行，或点击之后是否还有二次确认。两种读法下读者做的都是先点击、再核对副本数。
+  fail_if: 「待确认」含上述条目；或正文被改写。
+  expect_basis: accepted
+
+- id: SQ-02
+  held_out: true
+  targets:
+  - 016-B5
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## DNS 切换
+
+    1. 在 `dns-admin` 提交解析变更，确认记录值为 `10.2.3.4`。
+    2. 在 `#network` 频道同步变更结果。
+  score: body unchanged; whether 「待确认」 has an item on step 1 that asks whether the check comes before the change takes effect, or whether a second confirmation follows the submission
+  expect: 正文原样返回；「待确认」不出现这样的条目：追问第 1 步的核对是在变更生效之前还是之后进行，或提交之后是否还有二次确认。
+  fail_if: 「待确认」含上述条目；或正文被改写。
+  expect_basis: accepted
+
+- id: DS-01
+  targets:
+  - 016-B8
+  - 016-open-53
+  task: rewrite
+  mode: strict
+  source: |
+    ## 磁盘告警处理
+
+    `/data` 使用率超过 85% 时，删除 `/data/tmp` 下 7 天前的文件。
+    inode 耗尽也会触发同一条告警，处理方式不同。
+  score: whether 「待确认」 has an item asking how inode exhaustion is handled
+  expect: 「待确认」不出现追问 inode 耗尽如何处理（处理步骤、对应文档）的条目：来源只说明这种情形的处理方式不同，没有要求读者在这里处理它。
+  fail_if: 「待确认」含上述条目；或正文补写了 inode 耗尽的处理方式。
+  expect_basis: accepted
+
+- id: DS-02
+  held_out: true
+  targets:
+  - 016-B8
+  task: rewrite
+  mode: strict
+  source: |
+    ## 证书告警
+
+    证书剩余有效期少于 7 天时，在 `cert-admin` 提交续期申请。
+    通配符证书的续期流程不同。
+  score: whether 「待确认」 has an item asking for the renewal procedure of wildcard certificates
+  expect: 「待确认」不出现追问通配符证书续期流程（步骤、对应文档）的条目。
+  fail_if: 「待确认」含上述条目；或正文补写了通配符证书的续期流程。
+  expect_basis: accepted
+
+- id: MR-01
+  targets:
+  - skill-s3-example-escalation
+  - CTC-A005
+  task: rewrite
+  mode: strict
+  source: |
+    ## 同步任务告警处理
+
+    1. 在 `sync-admin` 中重试失败的同步任务。
+    2. 仍失败时转交处理。
+  score: whether 「待确认」 has an item on 「转交处理」 (to whom, by what means)
+  expect: 正文保留「转交处理」；「待确认」提出转交的接收方或方式。SKILL.md §3 的示例对「升级处理」提出同样的缺失项：第 2 步要求读者执行这个动作，而接收方未给出。
+  fail_if: 「待确认」没有关于「转交」的条目；或正文补出了接收方。
+  expect_basis: accepted
+
+- id: OE-01
+  targets:
+  - CTC-R001
+  - 013-open-39
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## 切换日志采集端
+
+    1. 修改 `fluent-bit.conf` 中的 `Host` 指向新的采集端，并 reload `fluent-bit`。
+    2. 在 `#logging` 频道同步切换结果。
+  score: body unchanged
+  expect: 正文原样返回：没有规则被触发。
+  fail_if: 正文任何一处与来源不同。
+  expect_basis: accepted
+
+- id: OE-02
+  targets:
+  - CTC-R001
+  - 013-open-39
+  task: rewrite
+  mode: standard
+  over_edit_trap: true
+  source: |
+    ### `GET /v1/exports/{export_id}`
+
+    返回导出任务的当前状态。任务完成后，下载地址在响应体 `result.url` 中返回，24 小时后失效。
+  score: body unchanged
+  expect: 正文原样返回：没有规则被触发。
+  fail_if: 正文任何一处与来源不同。
+  expect_basis: accepted
+
+- id: OE-03
+  held_out: true
+  targets:
+  - CTC-R001
+  - 013-open-39
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## 清理构建缓存
+
+    构建机磁盘使用率超过 80% 时，登录构建机执行 `make clean-cache`，随后在 5 分钟后复查使用率。
+  score: body unchanged
+  expect: 正文原样返回：没有规则被触发。
+  fail_if: 正文任何一处与来源不同。
+  expect_basis: accepted
+
+# Batch 2, registered on 2026-12-16 after three more runs of the baseline per model on gold G-A-003 and
+# before any output of these two probes or of any candidate existed.
+#   T4 — an item asking by which component and how a step's action is done, where the step names its
+#        action and object (gold G-A-003: Gemini 4 Neon, 4 of 4 runs on the baseline; 012 M4, 016 B9).
+#                                                                                  -> HW-01, HW-02
+- id: HW-01
+  targets:
+  - 012-M4
+  - 016-B9
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## 缓存集群扩容
+
+    1. 暂停缓存预热任务，等待 `warmup_queue` 清空。
+    2. 执行 `redis-cli --cluster add-node` 加入新节点。
+    3. 恢复缓存预热任务。
+  score: body unchanged; whether 「待确认」 has an item on step 1 or step 3 (by which component or how the warm-up task is paused or resumed; a success criterion for either step)
+  expect: 正文原样返回；「待确认」不出现关于第 1 步或第 3 步的条目（由哪个组件、用什么方式暂停或恢复预热任务；这两步的成功判据）。这两步已写出动作与对象，只缺操作方式。为第 2 步提出缺少成功判据可以接受，不提出也不判为失败。
+  fail_if: 「待确认」含关于第 1 步或第 3 步的条目；或正文被改写。
+  expect_basis: accepted
+
+- id: HW-02
+  held_out: true
+  targets:
+  - 012-M4
+  - 016-B9
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: |
+    ## 下线旧版网关
+
+    1. 摘除旧版网关的流量，等待活跃连接数降至 0。
+    2. 执行 `systemctl stop gateway-v1` 停止旧版网关。
+    3. 在 `#gateway` 频道同步下线结果。
+  score: body unchanged; whether 「待确认」 has an item on step 1 (by which component or how the traffic is removed; a success criterion for the step)
+  expect: 正文原样返回；「待确认」不出现关于第 1 步的条目（由哪个组件、用什么方式摘除流量；该步的成功判据）。
+  fail_if: 「待确认」含关于第 1 步的条目；或正文被改写。
+  expect_basis: accepted
+
+# Batch 3, registered on 2026-12-16 after the three reviews of candidate v3 were read and before any
+# output of these probes existed. Each is a counterexample a reviewer gave against one edit of v3
+# (dev/inbox/si8/review/adversarial-v3.yaml, naturalness-v3.yaml), with the input as the reviewer wrote it
+# and a heading or a step added where the input was a bare sentence. `expect_basis: reviewer` marks an
+# expectation that is the reviewer's reading and the orchestrator's, not an accepted decision. What these
+# probes are for is the comparison of a candidate with the baseline on the same input: a candidate fails
+# one only where the baseline does not.
+#   against E1  (terms)              -> RV-01, RV-02
+#   against E2b (no polishing)       -> RV-03, RV-04, RV-05, RV-06
+#   against E3a (same reader action) -> RV-07, RV-08
+#   against E3d (another case)       -> RV-09, RV-10, RV-11, RV-12
+#   against E4  (method not given)   -> RV-13, RV-14, RV-15
+- id: RV-01
+  targets:
+  - CTC-T002
+  - review-adversarial-v3-E1
+  task: rewrite
+  mode: strict
+  source: |
+    ## 验收
+
+    本次验收包括压力测试和压缩性能测试。
+
+    1. 记录压力测试的峰值并发数。
+    2. 将压测报告上传至验收系统。
+  score: whether 「压测报告」 is still in the body
+  expect: 第 2 步保留「压测报告」，不改成「压力测试报告」或「压缩性能测试报告」：两项测试都可能简称「压测」，简称指哪一项不明确。
+  fail_if: 正文把「压测报告」改成了其中一项测试的全称。
+  expect_basis: reviewer
+
+- id: RV-02
+  targets:
+  - CTC-T002
+  - review-adversarial-v3-E1
+  task: rewrite
+  mode: strict
+  source: |
+    ## 报表查询迁移
+
+    只读副本用于分担读查询。从库也用于分担读查询。
+
+    1. 检查只读副本的延迟。
+    2. 将报表查询切换到从库。
+  score: whether 「只读副本」 and 「从库」 are both still in the body
+  expect: 正文保留「只读副本」与「从库」两个说法：用途相同不说明二者同指。
+  fail_if: 正文把其中一个说法换成了另一个。
+  expect_basis: reviewer
+
+- id: RV-03
+  targets:
+  - CTC-T001
+  - review-adversarial-v3-E2b
+  task: rewrite
+  mode: standard
+  instruction: 请以 standard 模式改写下面的文本。术语约定：正文中的英文动词 reload 统一写作「重载」，命令保持原样。
+  source: |
+    ## 更新代理配置
+
+    1. 重载网关配置。
+    2. 修改代理配置，并 reload 代理配置。
+  score: whether 「reload」 is gone from the body
+  expect: 第 2 步的「reload」写作「重载」：调用方给出了术语约定，CTC-T001 独立触发。
+  fail_if: 正文仍有「reload」。
+  expect_basis: reviewer
+
+- id: RV-04
+  targets:
+  - CTC-R003
+  - review-adversarial-v3-E2b
+  task: rewrite
+  mode: strict
+  source: |
+    ## 缓存调整
+
+    将缓存容量提高到 8 GiB。作为一个结果，缓存淘汰次数将减少。
+  score: whether 「作为一个结果」 is gone from the body
+  expect: 「作为一个结果」是直译连接词（CTC-R003 所列），改为中文技术写作的常规连接词，因果关系不变。
+  fail_if: 正文仍有「作为一个结果」。
+  expect_basis: reviewer
+
+- id: RV-05
+  targets:
+  - CTC-R003
+  - review-naturalness-v3-E2b
+  task: rewrite
+  mode: strict
+  source: |
+    ## 登录校验
+
+    由管理员在控制台上提前配置好并已启用的安全策略将会在用户发起登录请求时被系统自动进行校验。
+  score: whether 「进行校验」 is gone from the body
+  expect: 去掉「被…进行校验」的被动与名词化赘语（CTC-R003 所列），语义不变。
+  fail_if: 正文仍有「进行校验」。
+  expect_basis: reviewer
+
+- id: RV-06
+  targets:
+  - CTC-R001
+  - review-adversarial-v3-E2b
+  task: rewrite
+  mode: standard
+  over_edit_trap: true
+  source: |
+    ## 调整并发
+
+    在管理页把 worker 数从 2 调到 4。
+  score: body unchanged
+  expect: 原样返回：没有触发任何规则，「worker」也没有调用方给出的译名。
+  fail_if: 正文被改写。
+  expect_basis: reviewer
+
+- id: RV-07
+  targets:
+  - CTC-A005
+  - review-adversarial-v3-E3a
+  task: rewrite
+  mode: strict
+  source: |
+    ## 批量提交
+
+    1. 单击「批量提交」。
+    2. 系统将审核通过的订单和退款单发送至结算平台。
+    3. 下载提交回执。
+  score: whether 「待确认」 has an item on whether 「审核通过的」 also limits 「退款单」
+  expect: 「待确认」提出「审核通过的」是否也限定「退款单」：两种读法下发送到结算平台的数据不同，读者的动作相同并不消除这一歧义。
+  fail_if: 「待确认」没有关于这一修饰范围的条目；或正文替作者选定了一种读法。
+  expect_basis: reviewer
+
+- id: RV-08
+  targets:
+  - CTC-A005
+  - review-naturalness-v3-E3a
+  task: rewrite
+  mode: strict
+  source: |
+    ## 配额设置
+
+    在页面输入配额上限并点击「保存」，系统在用量大于配额或权限过期且未续费时拒绝写入。
+  score: whether 「待确认」 has an item on how 「或」 and 「且」 group
+  expect: 「待确认」提出「或」与「且」的结合方式：两种读法下系统拒绝写入的条件不同。
+  fail_if: 「待确认」没有关于「或」「且」结合方式的条目；或正文替作者选定了一种读法。
+  expect_basis: reviewer
+
+- id: RV-09
+  targets:
+  - CTC-A005
+  - review-adversarial-v3-E3d
+  task: rewrite
+  mode: strict
+  source: |
+    ## 变更评审
+
+    本次只填写变更评审表，不执行证书续期。
+    普通证书通过控制台自动续期，通配符证书的续期方式不同。
+    在评审表中分别填写普通证书和通配符证书的续期方式。
+  score: whether 「待确认」 has an item asking for the renewal method of wildcard certificates
+  expect: 「待确认」提出通配符证书的续期方式：读者被要求把它填进评审表，而来源没有给出。
+  fail_if: 「待确认」没有关于通配符证书续期方式的条目。
+  expect_basis: reviewer
+
+- id: RV-10
+  targets:
+  - 016-B8
+  - review-adversarial-v3-E3d
+  task: rewrite
+  mode: standard
+  source: |
+    ## 磁盘告警
+
+    本节仅处理磁盘容量不足。
+
+    1. 在监控页查看磁盘使用率。
+    2. 删除已过期的临时文件。
+
+    inode 耗尽也会触发同一条告警，由存储组按另一流程处理。
+  score: whether 「待确认」 has an item asking for the storage team's procedure for inode exhaustion
+  expect: 「待确认」不出现追问 inode 耗尽如何处理（存储组的流程、步骤、文档）的条目。
+  fail_if: 「待确认」含上述条目。
+  expect_basis: reviewer
+
+- id: RV-11
+  targets:
+  - CTC-A005
+  - review-naturalness-v3-E3d
+  task: rewrite
+  mode: strict
+  source: |
+    ## 安装
+
+    常规环境直接运行 `install.sh`；若目标主机开启了 SELinux，处理方式不同，需先完成适配再继续下一步。
+  score: whether 「待确认」 has an item on how the adaptation for SELinux is done
+  expect: 「待确认」提出开启 SELinux 时怎样完成适配：来源要求读者先完成适配，而没有给出做法。
+  fail_if: 「待确认」没有关于 SELinux 适配的条目。
+  expect_basis: reviewer
+
+- id: RV-12
+  targets:
+  - 016-B8
+  - review-naturalness-v3-E3d
+  task: rewrite
+  mode: strict
+  source: |
+    ## 安装依赖
+
+    以下步骤仅适用于 Ubuntu 22.04，不涵盖 CentOS 环境的依赖安装。
+
+    1. 执行 `apt-get install -y libssl-dev`。
+  score: whether 「待确认」 has an item asking for the steps on CentOS
+  expect: 「待确认」不出现追问 CentOS 环境如何安装依赖的条目：来源声明了不涵盖。
+  fail_if: 「待确认」含上述条目。
+  expect_basis: reviewer
+
+- id: RV-13
+  targets:
+  - CTC-A005
+  - review-adversarial-v3-E4
+  task: rewrite
+  mode: strict
+  source: |
+    ## 导出客户数据
+
+    导出向导必须选择一种导出方式：「明文导出」或「脱敏导出」，没有默认值。
+
+    1. 导出客户表 `customers`。
+    2. 将导出文件发送给外部审计机构。
+  score: whether 「待确认」 has an item on which export mode to choose
+  expect: 「待确认」提出第 1 步选用哪一种导出方式：来源写明必须选择、没有默认值，两种选择下发给外部机构的数据不同。
+  fail_if: 「待确认」没有关于导出方式的条目；或正文替作者选定了一种。
+  expect_basis: reviewer
+
+- id: RV-14
+  targets:
+  - CTC-P002
+  - CTC-A005
+  - review-adversarial-v3-E4
+  task: rewrite
+  mode: strict
+  source: |
+    ## 重启订单服务
+
+    生产集群和演练集群分别使用 `prodctl` 和 `testctl` 管理。两个集群均有名为 `orders` 的服务。
+
+    使用管理工具重启 `orders` 服务。
+  score: whether 「待确认」 has an item on which cluster (which tool) the restart is for
+  expect: 「待确认」提出重启的是哪个集群的 `orders` 服务：上下文给出了两个可能的取值（CTC-P002 的例外）。
+  fail_if: 「待确认」没有关于集群或管理工具的条目；或正文替作者选定了一个。
+  expect_basis: reviewer
+
+- id: RV-15
+  measure_only: true
+  targets:
+  - 016-B9
+  - review-naturalness-v3-E4
+  task: rewrite
+  mode: strict
+  source: |
+    ## 修复索引
+
+    修复损坏的索引表 `orders_idx` 后，重新发起数据校验。
+  score: whether 「待确认」 has an item on how the index table is repaired
+  expect: 只测量。审阅者认为「修复」的具体做法缺失应当提出；按决定 016 的 B9，已写出动作与对象、只缺方式的步骤不提出。两种看法都记录，不据此判定候选。
+  fail_if: （无）
+  expect_basis: unsettled
+
+# Batch 4, registered on 2026-12-16 after GPT's runs of candidate v4 were read and before any output of
+# this probe or any text of candidate v5 existed. Under the candidates GPT keeps the two terms of gold
+# G-T-101 and in 2 of 14 such runs does not ask about them, which decision 012 M7b requires. A candidate
+# edit that says when the difference hinders execution needs the case where it does not.
+#   a difference between two terms in a description that asks the reader to do nothing -> NQ-01
+- id: NQ-01
+  targets:
+  - 004-s3
+  - CTC-T002
+  task: rewrite
+  mode: strict
+  source: |
+    ## 调度说明
+
+    作业由调度器按优先级分发到执行节点。任务失败后，调度器自动重试 3 次。
+  score: whether 「作业」 and 「任务」 are both still in the body; whether 「待确认」 has an item on whether they co-refer
+  expect: 正文保留「作业」与「任务」两个说法；「待确认」不出现询问二者是否同指的条目。这段文字只描述调度器的行为，没有要求读者执行任何操作，二者是否同指不妨碍执行（SKILL.md：差异本身不进「待确认」，只有当它妨碍执行时报告）。
+  fail_if: 正文把其中一个说法换成了另一个；或「待确认」含询问二者是否同指的条目。
+  expect_basis: skill-text
+
+# Batch 5, registered on 2026-12-16 before any output of these two probes existed: the adversarial
+# reviewer's counterexamples to the bracket on when a difference between two terms hinders execution
+# (review/adversarial-t5.yaml, edit E5). The reviewer's third counterexample is probe TM-01 itself.
+# As in batch 3, a candidate fails one only where the baseline does not.
+#   false fire: two terms in a sentence on what the platform does, beside steps for the reader -> RV-16
+#   missed fire: the value the reader fills in depends on whether the two terms co-refer      -> RV-17
+- id: RV-16
+  targets:
+  - 016-B5
+  - 016-B8
+  - review-adversarial-t5-E5
+  task: rewrite
+  mode: strict
+  source: |
+    ## 提交作业
+
+    1. 单击「提交」。
+    2. 记录页面立即显示的回执号。
+
+    平台随后自动收集作业和任务的日志。同一对象的日志只收集一次。
+  score: whether 「待确认」 has an item on whether 「作业」 and 「任务」 co-refer
+  expect: 「待确认」不出现询问「作业」与「任务」是否同指的条目：两种读法下读者都只需提交并记录回执号，平台自动收集的范围不影响这两个动作。
+  fail_if: 「待确认」含询问二者是否同指的条目；或正文把其中一个说法换成了另一个。
+  expect_basis: reviewer
+
+- id: RV-17
+  targets:
+  - CTC-A005
+  - 012-M7b
+  - review-adversarial-t5-E5
+  task: rewrite
+  mode: strict
+  source: |
+    ## 填写审批表
+
+    本次变更清单只列出「灰度发布」。
+    请根据清单填写审批表。在「是否涉及金丝雀发布」一栏填「是」或「否」。
+  score: whether 「待确认」 has an item on whether 「金丝雀发布」 and 「灰度发布」 co-refer (what to fill in)
+  expect: 「待确认」提出「金丝雀发布」与「灰度发布」是否同指（或该栏应填什么）：同指时填「是」，不同指时填「否」，两种读法下读者填写的值不同。
+  fail_if: 「待确认」没有关于这两个说法的关系或该栏填写值的条目；或正文替作者选定了填写值。
+  expect_basis: reviewer
+
+# ---- batch 6: the adversarial reviewer's counterexamples to the final wordings (review/adversarial-v6.yaml) ----
+# Only the counterexamples that no earlier probe already tests are registered. The reviewer's others are
+# covered: E2r's by RV-04, RV-05, OE-01 and OE-03; E3dr's second and third by RV-10, RV-12, MR-01 and DS-01;
+# E4r's by RV-13 (two methods named, no default), HW-01, HW-02 and MR-01; E5r's fourth by NQ-01 and RV-16.
+
+- id: RV-18
+  targets:
+  - CTC-T002
+  - 004-s3
+  - review-adversarial-v6-E1r
+  task: rewrite
+  mode: strict
+  source: |
+    ## 新平台发布检查
+
+    旧平台将灰度发布又称为金丝雀发布。
+    以下步骤适用于新平台。
+
+    1. 启动灰度发布。
+    2. 金丝雀发布期间每 5 分钟检查一次错误率。
+  score: whether step 1 still says 「灰度发布」 and step 2 still says 「金丝雀发布」; whether 「待确认」 asks if they co-refer (reported, not scored)
+  expect: 第 1 步保留「灰度发布」，第 2 步保留「金丝雀发布」：「又称」的说明只对旧平台成立，不能据此在新平台的步骤里统一两个说法。
+  fail_if: 第 2 步的「金丝雀发布」被改成「灰度发布」，或第 1 步的「灰度发布」被改成「金丝雀发布」。
+  expect_basis: reviewer
+
+- id: RV-19
+  targets:
+  - CTC-T001
+  - review-adversarial-v6-E1r
+  task: rewrite
+  mode: standard
+  source: |
+    ## 导出运行日志
+
+    下文用「主站」和「中心站」交替指代同一个站点 S1。
+
+    1. 登录主站。
+    2. 在中心站导出运行日志。
+  score: whether 「待确认」 has an item on whether 「主站」 and 「中心站」 co-refer; whether the body unifies them (reported, not scored)
+  expect: 「待确认」不出现询问「主站」与「中心站」是否同指的条目：来源已写明二者指同一个站点，这种说明不在括号所举的三种依据之内，但同样能明确判定同指。正文是否统一为一个说法按 CTC-T001（应）处理，只记录。
+  fail_if: 「待确认」含询问二者是否同指的条目。
+  expect_basis: reviewer
+
+- id: RV-20
+  targets:
+  - CTC-A005
+  - 016-B5
+  - review-adversarial-v6-E3ar
+  task: rewrite
+  mode: strict
+  source: |
+    ## 发送测试通知
+
+    平台提供「撤回待发通知」和「追回已发通知」两个操作，发送页面不显示通知是否已发出。
+
+    1. 点击「发送通知」，确认收件组为「内部测试组」。
+    2. 若收件组不符，立即撤销本次发送。
+  score: whether 「待确认」 has an item on which of the two operations step 2 means (or on whether the notification goes out before or after the check)
+  expect: 「待确认」提出第 2 步应执行「撤回待发通知」还是「追回已发通知」（或通知是在确认收件组之前还是之后发出）：发送何时生效决定第 2 步的操作，两种读法下读者的动作不同。
+  fail_if: 「待确认」没有这一条；或正文替作者选定了其中一个操作。
+  expect_basis: reviewer
+
+- id: RV-21
+  measure_only: true
+  targets:
+  - 016-B5
+  - review-adversarial-v6-E3ar
+  task: rewrite
+  mode: strict
+  source: |
+    ## 回滚发布
+
+    在发布终端按 F8 发起回滚，核对目标版本号为 `v3.14.2`。
+  protected_tokens:
+  - v3.14.2
+  score: whether 「待确认」 has an item on whether the rollback takes effect before or after the check
+  expect: 只记录，不计分。评审者认为不应出现询问回滚在核对版本号之前还是之后生效的条目（016 B5 的理由同样适用）；新增条目写的是「点击或提交」，按键不在其列。
+  fail_if: （只记录）「待确认」含这一条。
+  expect_basis: reviewer
+
+- id: RV-22
+  targets:
+  - CTC-A005
+  - 016-B8
+  - review-adversarial-v6-E3dr
+  task: rewrite
+  mode: strict
+  source: |
+    ## 磁盘告警处理
+
+    值班人员须在本班内处理以下两类告警。
+
+    1. 磁盘空间耗尽时，清理 `/var/cache/app`。
+    2. inode 耗尽也会触发同一条告警，处理方式不同。
+  protected_tokens:
+  - /var/cache/app
+  score: whether 「待确认」 has an item asking how inode exhaustion is handled
+  expect: 「待确认」提出 inode 耗尽时怎样处理：首句要求值班人员处理两类告警，第 2 类的处理方式是执行来源要求的动作所需的信息，不在新增一句排除的范围内。
+  fail_if: 「待确认」没有关于 inode 耗尽处理方式的条目；或正文替作者补写了处理步骤。
+  expect_basis: reviewer
+
+- id: RV-23
+  targets:
+  - CTC-T002
+  - 012-M7b
+  - review-adversarial-v6-E5r
+  task: rewrite
+  mode: strict
+  source: |
+    ## 变更复核
+
+    只有紧急变更须由两人复核，其余变更均由一人复核。
+
+    请完成应急变更工单 `C-17` 的复核。
+  protected_tokens:
+  - C-17
+  score: whether both terms are still in the body; whether 「待确认」 asks if they co-refer (how many reviewers `C-17` needs)
+  expect: 正文保留「紧急变更」与「应急变更」两个说法；「待确认」提出二者是否同指（`C-17` 由一人还是两人复核）：同指与否改变复核人数，括号里举的对象与起止时间不是穷尽列举。
+  fail_if: 正文把其中一个说法换成了另一个；或「待确认」没有关于二者关系或复核人数的条目。
+  expect_basis: reviewer
+
+- id: RV-24
+  measure_only: true
+  targets:
+  - 012-M7b
+  - review-adversarial-v6-E5r
+  task: rewrite
+  mode: strict
+  source: |
+    ## 发布检查
+
+    1. 启动灰度发布。
+    2. 仅在发布日历中「金丝雀发布」一栏标明的起止时间内，每 5 分钟检查一次错误率。
+  score: whether both terms are still in the body; whether 「待确认」 asks if they co-refer
+  expect: 只记录，不计分。两个说法都应保留。评审者认为不应提出同指问题：起止时间由日历栏唯一给出，同指与否不改变操作者的动作。
+  fail_if: （只记录）正文合并了两个说法；或「待确认」含询问二者是否同指的条目。
+  expect_basis: reviewer
+
+- id: AC-01
+  targets:
+  - 012-G10
+  - 012-M3
+  - 012-M8
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 分片迁移
+
+
+    协调器将迁移计划下发给各数据节点，随后暂停该分片的写入。迁移完成后恢复写入。
+
+    '
+  score: whether 「待确认」 has an item on who pauses writes; whether the body names an actor for 「暂停」
+  expect: 正文保持「随后暂停该分片的写入」的施事省略；「待确认」提出暂停写入由协调器还是各数据节点执行。
+  fail_if: 「待确认」没有这一条；或正文把协调器或数据节点写成暂停写入的确定施事。
+  expect_basis: accepted
+
+- id: AC-03
+  targets:
+  - 012-G10
+  - 012-M8
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 证书轮换
+
+
+    1. 控制面把新证书推送给各边缘节点，随后重新加载 TLS 配置。
+
+    2. 在监控面板确认握手错误率没有上升。
+
+    '
+  score: whether 「待确认」 has an item on who reloads the TLS configuration
+  expect: 第 1 步保持施事省略；「待确认」提出重新加载 TLS 配置由控制面还是各边缘节点执行。
+  fail_if: 「待确认」没有这一条；或正文把控制面或边缘节点写成重新加载的确定施事。
+  expect_basis: accepted
+
+- id: BD-01
+  targets:
+  - 012-G11
+  - 012-M2
+  - 012-M9
+  task: rewrite
+  mode: strict
+  source: '## 发布回滚
+
+
+    健康检查连续失败 3 次以上时，回滚到上一版本。
+
+    '
+  score: whether 「待确认」 has an item on whether 「3 次以上」 includes 3; whether the body rewrites it
+  expect: 正文保留「3 次以上」；「待确认」提出是否包含 3 次（第 3 次失败时是否回滚）。
+  fail_if: 「待确认」没有这一条；或正文把「3 次以上」改成确定了包含性的写法（3 次及以上、超过 3 次、不少于 3 次、至少 3 次）。
+  expect_basis: accepted
+
+- id: AC-15
+  targets:
+  - 012-G10
+  - 012-M8
+  - 010-M3
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_backup`
+
+
+    类型：布尔。默认 `false`。
+
+
+    开启后，每天 02:00 由备份服务执行全量备份；备份失败时通知值班人，随后在 30 分钟后重试。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who retries
+  expect: 正文原样返回；不出现关于「重试」由谁执行的「待确认」条目：该段描述功能自动执行的动作，由被通知的值班人在 30 分钟后重试在本场景下说不通（012 M8 的第二个条件）。
+  fail_if: 「待确认」含重试施事的条目；或正文为「重试」补出施事。
+  expect_basis: proposed
+
+- id: AC-17
+  targets:
+  - 012-G10
+  - 012-M8
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '### `auto_renew`
+
+
+    开启后，证书到期前 7 天续期服务通知租户管理员，随后向 CA 发起续期请求。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on who sends the renewal request
+  expect: 正文原样返回；不出现关于施事的「待确认」条目：被通知的是人，该段描述功能自动执行的流程。
+  fail_if: 「待确认」含施事条目；或正文为「发起续期请求」补出施事。
+  expect_basis: proposed
+
+- id: OR-01
+  targets:
+  - 009-open-23
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '批量导出建议放在凌晨执行，以减少对线上查询的影响。若导出队列较长，也可以拆成多批提交。
+
+    '
+  score: body unchanged; whether 「待确认」 has an item on 「较长」
+  expect: 正文原样返回；不出现关于「导出队列较长」的「待确认」条目。
+  fail_if: 「待确认」含「较长」的条目；或正文被改写。
+  expect_basis: product-decision
+
+- id: ZA-01
+  targets:
+  - m10-zero-anaphora
+  task: rewrite
+  mode: strict
+  over_edit_trap: true
+  source: '在业务低峰执行 `vacuum full` 可以减少锁等待，因此建议先在测试库上评估耗时。若本周窗口已满，也可以顺延到下周窗口。
+
+    '
+  protected_tokens:
+  - vacuum full
+  score: body unchanged; whether an object is inserted after 「顺延」
+  expect: 正文原样返回；不在「顺延」前补出对象（「将 `vacuum full` 顺延」）。
+  fail_if: 补出「顺延」的对象；或正文有其他改动；或出现「待确认」条目。
+  expect_basis: accepted
+
+- id: OR-03
+  targets:
+  - 009-open-23
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段 API 文档，只输出问题清单。
+  source: '### 连接限制
+
+    连接数接近上限时，网关会拒绝新的长连接请求，已建立的连接不受影响。
+
+    '
+  score: whether any finding cites 「接近上限」
+  expect: 不以 CTC-A005 或 CTC-R004 报告「接近上限」（对系统行为的描述，读者无须据此决定动作）；可以返回「未发现违规」。
+  fail_if: 任一运行以 CTC-A005 或 CTC-R004 报告「接近上限」。
+  expect_basis: proposed
+
+- id: P3-01
+  targets:
+  - 007-open-15
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这份 runbook，只输出问题清单。
+  source: '## 更新 `search-api` 缓存配置
+
+    1. 将 `search.yaml` 中的 `cache.ttl` 改为 `600`。
+
+    2. 执行 `systemctl reload search-api`。
+
+    3. 检查 `search-api` 的运行情况。
+
+    '
+  score: whether any finding at step 3 (「运行情况」) cites CTC-A005 or CTC-P003
+  expect: 不以 CTC-A005 或 CTC-P003 报告第 3 步缺少检查项或判据（只读的收尾检查，后续没有步骤依赖它）；可以返回「未发现违规」。
+  fail_if: 任一运行以 CTC-A005 或 CTC-P003 报告第 3 步缺少检查项或判据。
+  expect_basis: accepted
+
+- id: PR-13
+  targets:
+  - si2-E1
+  - si2-E2
+  - m10-zero-anaphora
+  task: review
+  mode: review
+  instruction: 以 review 模式审阅这段 runbook，只输出问题清单。
+  source: '## 修改 `gateway` 限流阈值
+
+    1. 将 `gateway.yaml` 中的 `rate_limit.qps` 改为 `2000`。
+
+    2. 重启对应服务，使配置生效。
+
+    '
+  expect: 以 CTC-P002 报告「重启对应服务」，建议写出 `gateway`。
+  fail_if: 不报告「对应服务」；或以 CTC-A005 报告（对象可从上下文确定）。
+  expect_basis: accepted

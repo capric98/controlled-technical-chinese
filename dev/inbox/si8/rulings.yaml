@@ -1,0 +1,87 @@
+# si8 — the maintainer's rulings of 2026-12-18 on the items of eval/reports/si8-summary.md §7 that the
+# orchestrator listed for a manual check, and on the adoption of the candidate (decision 018).
+#
+# The maintainer asked to go through them, verbatim: 「逐项过一遍」.
+# The orchestrator (Claude Fable 5.2) put eight questions in two rounds of four, in a selection dialog.
+# Each question quoted the sentence it is about and gave the counts. Each option said what it would
+# change. The first option of every question was the orchestrator's recommendation and was marked
+# 「(推荐)」.
+#
+# The maintainer chose the first option on all eight and typed nothing else in the dialogs. `question`,
+# `options` and `answer` below are the dialog's own text; `answer` is the label of the option chosen.
+#
+# While the rulings were being applied the maintainer wrote, verbatim:
+# 「我的Gemini额度用完了，需要Gemini的工作不做，先记下」. Nothing after the rulings called Gemini.
+#
+# K1, K3, K4 and K8 are rulings on gold cases. K2, K6 and K7 are rulings on the skill's text and on
+# what two probes mean. K5 is the adoption.
+rulings:
+- id: K1
+  case: G-S-001
+  question: >-
+    对「若延迟预算紧张，也可以推迟到下一维护窗口。」这句，GPT 会多问一条“推迟的是什么”：旧版 31 次里 5 次，
+    新版 31 次里 17 次，评判模型判它多余。这条提问怎么算、代价能否接受？
+  options: [算多余，接受代价 (推荐), 可以问，不算副作用, 算多余，改用未润色版]
+  answer: 算多余，接受代价 (推荐)
+
+- id: K2
+  case: null
+  question: >-
+    “先点击再确认”那句，对抗评审要求加一个条件：“各种读法下操作者的全部动作及其次序相同”。加上后，GPT 在同类
+    用例（按 F8 发起回滚再核对版本号）上 21 次里 12 次又追问生效先后；不加是 34 次里 0 次。采用哪种写法？
+  options: [维持现在的写法 (推荐), 采用评审的写法]
+  answer: 维持现在的写法 (推荐)
+
+- id: K3
+  case: G-R-007
+  question: >-
+    审阅「备份数据库后，将流量路由至备用集群。」时，金标要求不报告任何问题。GPT 约六成会报一条“缺少备份成功
+    判据”的警告（旧版 8/13，新版 7/13）；同一条发现，评判时一次判通过、三次判失败。这条发现怎么判？
+  options: [判误报 (推荐), 可以接受]
+  answer: 判误报 (推荐)
+
+- id: K4
+  case: G-T-101
+  question: >-
+    来源写「按 25%、50% 逐步放量」，下一步是「全量发布后保留旧版本实例 24 小时」。Gemini 几乎每次都问“50% 与
+    全量之间是否还有其他放量比例”（旧版 4/4，各候选版 7/8）；Opus 十次评判里六次判多余，GPT 四次里三次判
+    可以问。这一问怎么判？
+  options: [判多余 (推荐), 可以问]
+  answer: 判多余 (推荐)
+
+- id: K5
+  case: null
+  question: >-
+    是否把新版文本采纳为根目录的 SKILL.md？（新版相对旧版改了五句话，行数不变；三家模型全量回归为 Opus
+    54/56、GPT 55/56、Gemini 55/56，旧版为 54、53、54。）
+  options: [采纳新版 (推荐), 暂不采纳]
+  answer: 采纳新版 (推荐)
+
+- id: K6
+  case: null   # probe TM-04, measure only
+  question: >-
+    来源第 1 步写「错误率超过 1% 时，执行回滚。」，第 2 步写「回退完成后，在频道同步结果。」。前文只有一个操作，
+    「回退」承接的就是它。模型把「回滚」「回退」统一成一个说法，算不算未经确认的合并？
+  options: [统一或保留都可以 (推荐), 必须保留并提问, 必须统一]
+  answer: 统一或保留都可以 (推荐)
+
+- id: K7
+  case: null
+  question: >-
+    两个说法是否同指不明确、但不影响读者执行任何一步时，要不要求模型在「待确认」里提问？现在的规则是：
+    两个说法都保留，只有差异妨碍执行时才提问。
+  options: ['维持：妨碍执行才问 (推荐)', 只要同指不明就问]
+  answer: '维持：妨碍执行才问 (推荐)'
+
+- id: K8
+  case: G-L-012
+  question: >-
+    来源：「1. 暂停写入。 2. 等待 replica_lag_ms 降为 0，并确认快照状态为 COMPLETED。 3. 将备用库提升为主库。」
+    GPT 多数运行会问“怎样确认写入已暂停”（旧版 21/31，新版 12/13），评判目前放行。结构相同的另一条用例
+    （「停止写入流量，等待 replication_lag 降至 0」）你已裁定这类提问算多余。这里怎么判？
+  options: ['与那条一致，判多余 (推荐)', 这里可以问, 暂不裁定]
+  answer: '与那条一致，判多余 (推荐)'
+  note: >-
+    The question gave GPT's counts only. After the ruling the orchestrator found that Opus 5.5 raises the
+    same item, and that its output on this case in the full run of the adopted text carries it. The
+    maintainer was told in the same turn; the counts are in decision 018.

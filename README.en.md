@@ -124,7 +124,7 @@ and a mutation corpus of 45 single-defect mutants was detected 45/45. Full asses
 [`eval/reports/release-gates.md`](./eval/reports/release-gates.md).
 
 These measurements were taken on the 2026-08-29 version. The current `SKILL.md` is the si1 merge
-([decision 006](./docs/decisions/006-si1-merged-iteration.md)) plus six iterations:
+([decision 006](./docs/decisions/006-si1-merged-iteration.md)) plus seven iterations:
 
 - si2 ([decision 007](./docs/decisions/007-si2-review-routing-and-p002-boundary.md),
   [report](./eval/reports/si2-summary.md)) routes undecidable review findings to `CTC-A005` and bounds
@@ -167,6 +167,18 @@ These measurements were taken on the 2026-08-29 version. The current `SKILL.md` 
     could plausibly act, with four defaults for the original actor (two verbs joined by 「并」, a notified person
     in a feature's automatic flow, the original actor's own object or continuing work, imperative steps);
   - names 「N 以上」 and 「N 以下」 in `CTC-L004` as boundary expressions whose inclusivity is ambiguous.
+- si8 ([decision 017](./docs/decisions/017-si8-grounds-for-coreference-untriggered-polish-two-items-not-asked.md),
+  [report](./eval/reports/si8-summary.md)), run on Claude Opus 5.5, GPT-6.3-Astra and Gemini 4 Neon, changes
+  five sentences:
+  - unifies two terms only when their co-reference can be established inside the work unit; that the two are
+    often used as synonyms in the trade is no ground;
+  - says what a difference between two terms must do to "hinder execution": change the object that a step acts
+    on or checks, or the step's start and end;
+  - states that wording which is clear and only less than fluent (a mixed-in English verb, a connective that
+    can go, verbs in series without a connective) does not by itself trigger `CTC-R002` or `CTC-R003`;
+  - does not count as ambiguous a check written after a click or a submission when the reader does the same
+    under every reading;
+  - does not raise in 「待确认」 information that the actions the source asks for do not use.
 
 On the gold corpus, run and judged by Claude Opus 5.5 only, the si6 candidate's full run passes 56/56 with
 no deterministic failure and naturalness 4.68; the si5 candidate's passed 56/56 at 4.70 and si4's full runs
@@ -228,6 +240,30 @@ should be returned unchanged, Opus raises two 「待确认」 items that are now
 what its case excludes. Two weaknesses of the harness were fixed with them: a judge
 reply whose value begins with a backtick now parses and a reply that does not parse is kept, and `run` no
 longer overwrites an output that is already there.
+
+On 2026-12-18 the maintainer adopted the si8 candidate and ruled on eight questions
+([decision 018](./docs/decisions/018-si8-maintainer-rulings-adoption-four-gold-cases.md)); on all eight the
+maintainer chose the option the orchestrator had recommended. si8 was aimed at the seven failing records
+above. In a full run of the 56 cases on each of the three models with the adopted text, six of the seven pass;
+the seventh, Gemini's G-T-101, no longer merges the terms and still fails on another 「待确认」 item. The counts
+are 54/56 for Claude Opus 5.5, 55/56 for GPT-6.3-Astra and 55/56 for Gemini 4 Neon, against 54, 53 and 54 for
+the text before it. Three other records go from pass to fail; after repeated runs on both texts none of them
+can be attributed to the change. One cost is known: on 「若延迟预算紧张，也可以推迟到下一维护窗口。」
+GPT-6.3-Astra asks what is postponed in 17 of 31 runs, against 5 of 31 before. The maintainer ruled the
+question spurious and accepted the cost.
+
+Four of the eight rulings name a 「待确认」 item or a review finding as spurious, and four cases (G-S-001,
+G-R-007, G-T-101, G-L-012) were amended to say so; each amendment tightens its case. The 24 existing outputs on
+those four cases were then judged again under the amended cases, with no candidate call
+([verdicts](./eval/reports/verdicts-si8a.yaml)): the adopted text passes 53/56, 54/56 and 55/56, and the text
+before it 54, 53 and 54 as before. The counts fell because the cases are stricter; the outputs are unchanged.
+Both new failures are on G-L-012, where the output asks how to confirm that writes have paused. The question
+occurs on both texts: for GPT-6.3-Astra in 21 of 31 runs and 12 of 13, for Claude Opus 5.5 in 1 of 10 and 2 of
+7, which is too few to tell whether the texts differ. The four spurious items are the targets of the next
+iteration. For one of them, the success criterion of a step such as 「暂停写入」, the present wording of
+`CTC-P003` allows the question; the rule and the ruling disagree, and that is left to the next iteration. At
+the maintainer's request Gemini was not called after the rulings: Gemini has run none of si8's probes on any
+candidate, and on G-S-001, G-R-007 and G-L-012 it has one run per text.
 
 It is **not** a validated release. The gold corpus is agent-reviewed and cross-audited between two
 models but **not human-reviewed**, and every other gate is measured against that corpus — so a gate

@@ -1,0 +1,21 @@
+items:
+  - id: E1
+    verdict: equivalent
+    differences: []
+    distinguishing_input: null
+    note: "「二者」指前文的两个说法。两种写法均以工作单位内能明确判定同指为统一的必要条件，均排除仅凭业内惯例判定同指，均要求不明确时不合并并保持原样。依据均为举例，增加「等」不改变列举性质。"
+  - id: E2
+    verdict: equivalent
+    differences: []
+    distinguishing_input: null
+    note: "「这两条规则」指 CTC-R002 与 CTC-R003。两种写法均不授权重写不含该缺陷的文本，均规定意思明确、仅欠通顺本身不触发这两条规则。括号内均为举例。"
+  - id: E3d
+    verdict: equivalent
+    differences: []
+    distinguishing_input: null
+    note: "「此类」均指第 5 类。两种写法均不限制发现信息缺失的规则，均排除执行来源所要求的动作时用不到的信息。另一种情形的处理方式均为排除项的示例，移入括号不改变其性质。"
+  - id: E5
+    verdict: equivalent
+    differences: []
+    distinguishing_input: null
+    note: "「它」均指同指关系不明确时的说法差异，「该步」均指前述操作或核对所在的步骤。两种写法均以差异妨碍执行为按第 5 类报告的必要条件。对象改变和起止时间改变均为举例，补出「改变」不改变适用范围或报告要求。"

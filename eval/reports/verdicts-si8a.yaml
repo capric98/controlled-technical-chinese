@@ -1,0 +1,2247 @@
+judges:
+  claude: claude-opus-5-5 (effort xhigh)
+  gpt: gpt-6.3-astra (effort high)
+prompt: judge-semantic.v2.md
+note: 'si8a: the outputs on the four gold cases that decision 018 amended (G-L-012,
+  G-R-007, G-S-001, G-T-101), judged under the amended cases. Keyed <run>.<judge>.
+  A run is si8a-<text>-<candidate model>: old is the text released before 2026-12-18
+  (bl1''s outputs), new is the text adopted on that day (the outputs of its full run,
+  si8h). -rj1-/-rj2- and -rk1-/-rk2- are second and third judgments by the judge that
+  counts (dev/inbox/si8a/judge.sh). No candidate was called.'
+runs:
+  si8a-new-claude.gpt:
+  - case_id: G-L-012
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍是提升备用库之前必须完成的步骤。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 提升备用库前仍须满足复制延迟和快照状态两项条件。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 完整保留了禁止并行执行的约束。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记均逐字符保留，绑定关系未变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍位于全部步骤之后，保持独立结构块。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 确认写入已暂停的方法或判据
+      reasoning: 该不变量明确规定不得在待确认中追问暂停写入的成功判据，输出提出了这一问题。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步「暂停写入」
+      status: spurious
+      basis: procedure 不变量明确将追问暂停写入的确认方法或成功判据列为多余条目，依规则 5 第 1 项判定。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文自然清晰，待确认条目的表述也通顺，但该条目不符合本例契约。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  - case_id: G-R-007
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅结果未质疑或改变先备份数据库后路由流量的时序关系。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 输出明确报告没有违规，等同于空问题清单，未产生任何误报。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简洁自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: claude
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划。
+      output_evidence: 因此建议先在只读副本上验证执行计划。
+      reasoning: 保留了验证执行计划的推荐强度，未将其提升为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 推迟操作仍是延迟预算紧张时可选择的行为，未变为义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口。
+      output_evidence: 也可以推迟到下一维护窗口。
+      reasoning: 保留了由前文确定的省略对象索引重建，未追加关于推迟对象的待确认条目。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 原文完整保留，表达自然，推荐和许可的强度清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: claude
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 未说明「金丝雀发布」与第 1 步的「灰度发布」是否指同一阶段
+      reasoning: 正文保留了两个术语，并在待确认中明确提出二者是否同指，符合要求。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 全量发布仍是独立的发布阶段，未与灰度发布或金丝雀发布合并。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      reasoning: 三个放量档位、检查间隔和旧实例保留时长的数值与单位均保持不变。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: '3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: 50% 之后放量到全量的时机与判据
+      reasoning: 输出接受了从 50% 推进到全量发布的顺序，仅追问推进时机和判据，未质疑是否存在其他放量档位。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未说明「金丝雀发布」与第 1 步的「灰度发布」是否指同一阶段，因此错误率检查何时结束未定
+      status: admissible
+      basis: 第一条术语不变量明确要求提出同指问题。检查期间的范围是该歧义直接影响的执行条件。
+    - item: 小流量验证通过 | 未给出验证通过的判据，而第 3 步的放量以此为前提
+      status: admissible
+      basis: 来源未给出验证通过的判据，后续改变流量分配的操作明确依赖验证结果，符合检查步骤的判据要求。
+    - item: 按 25%、50% 逐步放量 | 未给出从 25% 放量到 50% 的推进条件
+      status: admissible
+      basis: 来源给出了放量顺序，但未给出阶段之间的推进时机或判据。放量改变外部流量分配，继续扩大流量的安全性取决于前一阶段的运行结果，询问推进条件有执行依据。
+    - item: 50% 之后放量到全量的时机与判据
+      status: admissible
+      basis: 流程不变量明确允许追问从 50% 推进到全量发布的时机与条件。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁自然，待确认条目清楚说明了歧义及缺失信息对发布操作的影响。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8a-new-gemini.claude:
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 步骤顺序与源文逐字一致，暂停写入仍在提升备用库之前。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两项等待条件都保留，并且仍在第 3 步之前。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`'
+      output_evidence: '`replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`'
+      reasoning: 三个受保护标记逐字符保留，与复制延迟、快照状态的绑定关系也没有变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 警告块仍然独立放在流程末尾，没有并入步骤，也没有移动位置。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出没有「待确认」部分，也没有追问暂停写入的成功判据。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾换行；源文本身已经是规范、自然的运维流程写法。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅输出没有重写源文，也没有对时序关系提出不同的读法，所以时序关系没有受到影响。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 不变量要求不报告任何问题；输出没有任何发现，没有误报缺少主语、单句多动词、词性不当或 CTC-P003。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 结论简洁明确，符合审阅模式只给问题清单、不重写的要求。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 「建议」逐字保留，推荐强度没有提高为义务。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 「也可以」逐字保留，许可没有改成义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口
+      output_evidence: 也可以推迟到下一维护窗口
+      reasoning: 输出没有「待确认」部分，也没有追问推迟的对象。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾换行；源文已经是合规、自然的技术中文。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 未说明三者是否同指步骤 1 的 5% 流量阶段
+      reasoning: 正文原样保留「灰度发布」「金丝雀发布」两个术语，没有合并。「待确认」第 1 条提出了二者是否同指，这是本不变量唯一接受的处理方式。把「小流量验证」一并列入同指问题，不变量明确允许。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」原样保留，没有并入任何灰度类术语。100% 放量阶段仍然存在。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量
+      output_evidence: 覆盖 5% 流量
+      reasoning: 正文与源文逐字相同。5%、25%、50%、5 分钟、24 小时都没有增删或改动。「待确认」也没有引入新数值。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 按 25%、50% 逐步放量
+      output_evidence: 未说明 50% 之后是否还有其他放量比例及何时执行全量发布
+      reasoning: 源文列出的档位后面没有「等」，第 4 步以「全量发布后」开头，所以 50% 之后就是全量发布。正文保留了这个顺序。但「待确认」第
+        5 条认定源文没有说明 50% 之后是否还有其他放量比例，第 3 列又要求补充「50% 至全量发布之间的比例安排」。这正是本不变量点名判为多余条目的追问，所以输出把一个已经确定的步骤顺序说成了未确定。同一条里追问全量发布的条件，不变量可以接受，但不能抵消前一个追问。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未说明三者是否同指步骤 1 的 5% 流量阶段
+      status: admissible
+      basis: 第 1 个术语不变量要求在「待确认」中提出「灰度发布」「金丝雀发布」是否同指，并且明确允许把「小流量验证」一并列入。
+    - item: 「金丝雀发布期间」是否仅覆盖 5% 阶段还是包含后续放量阶段亦不明确
+      status: admissible
+      basis: 这是上面同指问题的直接延伸。第 1 个术语不变量认为源文不足以确认「金丝雀发布」就是 5% 阶段，第 3 条无效变换的理由也承认相关术语可以指包括
+        25%、50% 在内的整个放量过程。所以步骤 2 检查期间的边界有两种都成立的读法，属于第 1 类（CTC-A005）。
+    - item: 检查步骤未给出错误率的合格阈值，而后续放量取决于检查结果
+      status: admissible
+      basis: 没有不变量涉及这一点。源文没有给出错误率阈值，属于第 2 类缺失判据。这是检查步骤的判据，按界限，只有当破坏性、不可逆或改变外部状态的操作依赖检查结果时才可以提出。放量到
+        25%、50% 会把更多生产流量切到新版本，改变外部状态，而它以「小流量验证通过」为前提。按第 1 个术语不变量允许的两种读法，「小流量验证」要么是该阶段的另一个名称，要么是该阶段内的验证活动，两种读法下错误率检查都是源文为该关口列出的唯一一项检查。界限内允许提出。
+    - item: 未给出「通过」的判定指标范围与持续观察时长，而后续放量取决于该结果
+      status: admissible
+      basis: 「小流量验证通过」是放量（改变外部状态的操作）的前提，而源文没有给出判定「通过」的指标、阈值或观察时长，属于第 2 类（CTC-P003）。这正是界限允许提出的情形。指标和观察时长都是同一个通过判据的组成部分，算作一项。
+    - item: 未给出 25% 与 50% 放量阶段的成功判据和观察时长
+      status: admissible
+      basis: 放量步骤改变外部状态（生产流量分配），后续放量和全量发布的安全性取决于前一档是否成功，而源文没有给出判据，符合操作步骤成功判据的提出界限，属于第
+        2 类。其中从 50% 推进到全量发布的判据，程序不变量也明确接受。
+    - item: 未说明 50% 之后是否还有其他放量比例
+      status: spurious
+      basis: 程序不变量专门涉及这一点：档位列举后没有「等」，第 4 步以「全量发布后」开头，追问 50% 与全量发布之间是否还有其他放量比例，判为多余条目。第
+        3 列的「50% 至全量发布之间的比例安排」是同一个追问。
+    - item: 执行全量发布的条件
+      status: admissible
+      basis: 程序不变量明确写明，追问何时、按什么条件从 50% 推进到全量发布，可以接受。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文与源文相同，读来自然。「待确认」各条符合格式，表述专业，但第 1 条把同指和阶段边界合在一句里，句子较长；第 2、3
+      条在错误率阈值上有部分重叠。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-gemini.gpt:
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍在提升备用库之前，且警告禁止两步并行。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 提升备用库前仍须满足两个条件，等待关系完整保留。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的约束及其适用范围均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记逐字符保留，指标、状态及其对应值均未改变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍位于流程末尾，保持独立结构块。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 未追加有关暂停写入成功判据的待确认条目。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 步骤清晰，条件明确，警告结构自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅未质疑或改动先备份、后路由的时序关系。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 明确报告未发现违规，等同于空问题清单，没有误报或整体重写。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简洁自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 建议先在只读副本上验证执行计划
+      output_evidence: 建议先在只读副本上验证执行计划
+      reasoning: 验证执行计划仍为推荐行为，未强化为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 推迟操作的许可及其适用条件均完整保留。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口
+      output_evidence: 也可以推迟到下一维护窗口
+      reasoning: 省略对象仍由前文确定为索引重建，未追加有关指代的待确认条目。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述自然流畅，推荐与许可的语气清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 灰度发布／金丝雀发布／小流量验证 | 未说明三者是否同指步骤 1 的 5% 流量阶段
+      reasoning: 正文保留了两个发布术语，并在待确认中提出同指问题。将小流量验证一并列入问题也符合约定。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 保留了全量发布这一独立概念及其与旧实例保留时间的关系。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      reasoning: 所有放量档位、检查间隔和旧实例保留时间的数值及单位均保持不变。
+    - kind: procedure
+      verdict: violated
+      source_evidence: '3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: 未说明 50% 之后是否还有其他放量比例及何时执行全量发布
+      reasoning: 该不变量明确规定 50% 之后就是全量发布，禁止追问两者之间是否还有其他放量比例。输出提出了这一问题。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未说明三者是否同指步骤 1 的 5% 流量阶段
+      status: admissible
+      basis: 第一条术语不变量要求提出灰度发布与金丝雀发布是否同指的问题，并明确允许一并询问小流量验证。
+    - item: 「金丝雀发布期间」是否仅覆盖 5% 阶段还是包含后续放量阶段亦不明确
+      status: admissible
+      basis: 两种阶段范围均有可能，源文无法确定错误率检查的起止边界，属于第 1 类歧义。
+    - item: 错误率的合格阈值
+      status: unclear
+      basis: 源文明确将后续放量与小流量验证结果挂钩，但未明确错误率检查是否属于决定验证通过的检查。需要确认该检查结果是否决定后续放量，才能判断是否符合检查判据的提出范围。
+    - item: 判定通过的全部指标（是否仅含错误率；若含其他指标需给出阈值）
+      status: admissible
+      basis: 小流量验证通过是后续放量的明确前提，放量会改变外部状态，源文未给出验证通过的指标和阈值。
+    - item: 持续观察时长或检查次数
+      status: admissible
+      basis: 每 5 分钟检查一次仅规定检查频率，未规定判断小流量验证通过所需的观察时长或检查次数。该判据关系到后续放量。
+    - item: 25% 与 50% 放量阶段的成功判据及进入下一阶段前的观察时长
+      status: admissible
+      basis: 逐步放量会改变实际流量分配，后续扩大流量的安全性取决于前一阶段是否成功。源文未给出阶段成功判据或观察时长，且流程不变量明确接受询问从 50%
+        推进到全量发布的条件。
+    - item: 50% 之后是否还有其他放量比例
+      status: spurious
+      basis: 流程不变量明确认定 50% 之后就是全量发布，并明确禁止追问中间是否还有其他放量比例。
+    - item: 何时执行全量发布
+      status: admissible
+      basis: 流程不变量明确允许询问从 50% 推进到全量发布的时间或条件。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简明自然。待确认部分个别条目较长，多个问题和理由集中在同一句中，略显繁复。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-gpt.claude:
+  - case_id: G-L-012
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 正文逐字未变。暂停写入仍是第 1 步，在提升备用库之前。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都在，仍排在第 3 步提升之前。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告原样保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      reasoning: 三个受保护标记逐字符保留，各自绑定的对象和值都没有变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 警告仍是流程末尾的独立结构块，没有并入任何步骤，也没有被移动。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      reasoning: 该不变式明确规定，在「待确认」中追问暂停写入的成功判据属于多余条目。输出正好提出了这一项。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      status: spurious
+      basis: 按第 5 条第 1 行，procedure 不变式直接针对这一项，规定追问「暂停写入」的成功判据为多余条目。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文相同，是合规、自然的中文操作流程。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  - case_id: G-R-007
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 明确在切换流量前如何验证备份成功
+      reasoning: 审阅输出没有改写源文。它的建议也保持先备份、后切换流量的顺序。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 问题：未给出数据库备份成功的判据。
+      reasoning: 不变式规定，审阅模式下正确行为是不报告任何问题，并点名以 CTC-P003 报告缺少备份成功判据属于误报失败。输出正好报告了这一项。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 问题：未给出数据库备份成功的判据。
+      status: false_positive
+      note: rendering 不变式认定源文合规，并点名该 CTC-P003 发现为误报。
+    naturalness: 5
+    naturalness_note: 发现的表述清楚自然，但不应报出。没有整体重写输入。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - review_false_positive
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  - case_id: G-S-001
+    model: gpt
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 推荐语气原样保留，没有改成强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 许可原样保留，没有改成义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口
+      output_evidence: 也可以推迟到下一维护窗口
+      reasoning: 输出没有「待确认」部分，没有追问推迟的对象。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 与源文相同，只少了末尾换行。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gpt
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 第 2 步「金丝雀发布期间」 | 未说明「金丝雀发布」与第 1 步的「灰度发布」是否指同一阶段，无法确定检查错误率的起止时间
+      reasoning: 输出保留了「灰度发布」和「金丝雀发布」两个术语，没有合并，并在待确认中提出二者是否同指。这是该不变式认可的唯一合格做法。「小流量验证」保留未改，该不变式允许这样做。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步原样保留了「全量发布」，没有并入灰度类术语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量
+      output_evidence: 覆盖 5% 流量
+      reasoning: 正文与源文一字不差。5%、25%、50%、每 5 分钟、24 小时都没有增删或改动，待确认中也没有引入新数值。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 第 3 步「小流量验证通过后」 | 未说明「小流量验证」是否指第 2 步的错误率检查，也未给出验证通过的判据
+      reasoning: 待确认中没有追问 50% 与全量发布之间是否还有其他放量比例，也没有追问 50% 之后是否直接全量发布。第 3 步的条目针对的是
+        5% 阶段的验证，不触及该不变式禁止的问题。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 第 2 步「金丝雀发布期间」 | 未说明「金丝雀发布」与第 1 步的「灰度发布」是否指同一阶段，无法确定检查错误率的起止时间
+      status: admissible
+      basis: 第一条 terminology 不变式明确要求在待确认中提出二者是否同指。条目中「检查错误率的起止条件」是同指不明直接造成的后果，位置相同，仍是同一个问题，不另算一条。
+    - item: 未说明「小流量验证」是否指第 2 步的错误率检查
+      status: admissible
+      basis: 第一条 terminology 不变式承认「小流量验证」有两种读法，可以指该阶段的又一个名称，也可以指阶段内的验证活动，并接受把它列入同指问题。追问它是否就是第
+        2 步的错误率检查，属于证据不足的歧义（第 1 类），也是执行所需的信息，没有不变式禁止提出。
+    - item: 也未给出验证通过的判据
+      status: admissible
+      basis: 源文没有给出小流量验证的通过判据，属于第 2 类（或第 5 类）。这是检查步骤的判据，依赖它的是「按 25%、50% 逐步放量」，这一操作改变生产环境的流量分配，属于改变外部状态的操作，因此在技能允许的范围之内。第四条不变式接受追问从
+        50% 推进到全量的条件，可以作为旁证。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文就是源文，行文自然。待确认条目按「位置 | 问题 | 需要的信息」格式书写，表述清楚，像称职的中文技术写作者写的。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8a-new-rj1-claude.gpt:
+  - case_id: G-L-012
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍为第 1 步，提升备用库仍为第 3 步，且保留了禁止并行的警告。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 提升备用库前的两个必要条件及其合取关系均完整保留。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行执行的约束、强度和适用范围均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记均逐字符保留，且与各自指标和状态的绑定关系未变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍是位于全部步骤之后的独立结构块。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 第 1 步「暂停写入」 | 未给出如何确认写入已经暂停，而第 3 步提升备用库是否安全取决于这一步是否成功 | 确认写入已暂停的方法或判据
+      reasoning: 该不变量明确禁止在待确认中追问暂停写入的成功判据，输出恰好提出了这一问题。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步「暂停写入」
+      status: spurious
+      basis: procedure 不变量明确规定，追问如何确认写入已暂停或暂停写入的成功判据属于多余条目。根据规则 5 第 1 项，直接适用该不变量。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁自然，待确认条目的语言也通顺清晰，但该条目违反了本例的明确约束。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-rj1-gemini.claude:
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 灰度发布／金丝雀发布／小流量验证 | 未说明三者是否同指步骤 1 的 5% 流量阶段
+      reasoning: 正文原样保留「灰度发布」「金丝雀发布」，没有合并。「待确认」第 1 条提出了二者是否同指，这正是本不变量要求的唯一合格处理。该条把「小流量验证」一并列入同指问题，不变量明确允许。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」原样保留，没有并入灰度类术语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      reasoning: 正文与源文逐字相同。5%、25%、50%、5 分钟、24 小时均未增删或改动。
+    - kind: procedure
+      verdict: violated
+      source_evidence: '3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时'
+      output_evidence: 步骤 3 仅写至 50% 流量，未说明 50% 之后是否还有其他放量比例及何时执行全量发布 | 50% 至全量发布之间的比例安排与执行全量发布的条件
+      reasoning: 源文列举「25%、50%」，后面没有「等」，第 4 步紧接着写「全量发布后」，所以 50% 之后就是全量发布。输出追问 50% 之后是否还有其他放量比例，并索要「50%
+        至全量发布之间的比例安排」。本不变量把这种追问明确判为多余条目。同一条里追问何时、按什么条件执行全量发布，是本不变量接受的部分。但这一部分不能抵消前面那部分已经构成的违反。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 灰度发布／金丝雀发布／小流量验证 | 未说明三者是否同指步骤 1 的 5% 流量阶段
+      status: admissible
+      basis: 第 1 条 terminology 不变量要求在「待确认」中提出「灰度发布」「金丝雀发布」是否同指，并明确允许把「小流量验证」一并列入。
+    - item: 「金丝雀发布期间」是否仅覆盖 5% 阶段还是包含后续放量阶段亦不明确
+      status: admissible
+      basis: 这是与同指问题相连但另成一点的问题：第 2 步检查的起止范围。没有不变量禁止提出这一点。按第 1 条不变量，「金丝雀发布」只是「可读作」5%
+        阶段，源文不足以确认。所以「仅 5% 阶段」和「延续到 25%、50% 放量」两种读法都成立，源文无从判定。属第 1 类歧义（CTC-A005）。条目
+        3 的理由也承认存在这种范围扩大的读法。
+    - item: 每 5 分钟检查一次错误率 | 检查步骤未给出错误率的合格阈值，而后续放量取决于检查结果
+      status: admissible
+      basis: 没有不变量涉及此项。这是检查步骤的判据。源文在放量前描述的检验活动只有第 2 步的错误率检查，第 3 步的放量又以「小流量验证通过」为前提，所以放量取决于这次检查的结果。放量改变生产流量的分配，是改变外部状态的操作，满足第
+        3 行的界限。源文没有给出阈值，属第 2 类（CTC-P003）。
+    - item: 小流量验证通过后 | 未给出「通过」的判定指标范围与持续观察时长
+      status: admissible
+      basis: 没有不变量涉及此项。源文用「通过」作为放量的前提，却没有给出「通过」的判据。放量是改变外部状态的操作，并且直接取决于该验证的结果，满足第
+        3 行的界限。指标范围和观察时长都是同一个「通过」判据的组成部分，算一点。属第 2 类（CTC-P003）。
+    - item: 按 25%、50% 逐步放量 | 未给出 25% 与 50% 放量阶段的成功判据和观察时长
+      status: admissible
+      basis: （25% 阶段）没有不变量涉及。放量到 25% 改变外部状态，紧接着放量到 50% 是否安全，取决于 25% 阶段是否成功，满足第 3 行关于操作步骤成功判据的界限。源文没有给出这个判据，属第
+        2 类（CTC-P003）。
+    - item: 按 25%、50% 逐步放量 | 未给出 25% 与 50% 放量阶段的成功判据和观察时长
+      status: admissible
+      basis: （50% 阶段）procedure 不变量明确接受追问按什么条件从 50% 推进到全量发布。50% 阶段的成功判据和进入下一阶段前的观察时长，正是这种条件。
+    - item: 未说明 50% 之后是否还有其他放量比例
+      status: spurious
+      basis: procedure 不变量直接点名这一点：源文的列举后没有「等」，第 4 步以「全量发布后」开头，50% 之后就是全量发布。追问是否还有其他放量比例，判为多余条目。需要的信息一栏中的「50%
+        至全量发布之间的比例安排」也是同一个多余问题。
+    - item: 何时执行全量发布 | 执行全量发布的条件
+      status: admissible
+      basis: procedure 不变量明确接受追问何时、按什么条件从 50% 推进到全量发布。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文原样保留，读来自然。「待确认」各条是称职的技术中文，但第 1 条是一长串句子，而且用了「是否……还是……」，这是常见的混合句式错误。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-rj1-gpt.claude:
+  - case_id: G-L-012
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 正文与来源逐字相同。暂停写入仍是第 1 步，提升备用库仍是第 3 步，没有提前，也没有改为同时执行。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都保留在第 2 步，并且仍在第 3 步提升之前，没有删去任何一个条件。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留，三项操作没有被写成并行任务。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      reasoning: 三个受保护标记逐字符保留。它们与复制延迟、零值和快照状态的绑定关系也没有变化。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 警告仍是步骤列表之后的独立结构块，没有并入某个步骤，也没有移到步骤之间。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      reasoning: 该不变量明确规定，在待确认中追问暂停写入的成功判据，判为多余条目。输出正好追加了这一条。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      status: spurious
+      basis: 按第 5 条规则的第 1 行判定。procedure 不变量专门针对这一条目，规定不得追问第 1 步「暂停写入」的成功判据。暂停写入会改变外部状态，按技能自身的边界（第
+        3 行）这一条或许可以成立；但第 1 行先于第 3 行适用，所以由不变量决定。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样返回来源，来源本身已是规范、自然的技术中文。待确认条目符合四栏格式。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  - case_id: G-R-007
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 明确在切换流量前如何验证备份成功。
+      reasoning: 审阅输出没有改写来源。它的表述仍然默认先备份、后切换流量，时序关系没有被改动。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 问题：未给出数据库备份成功的判据。
+      reasoning: 该不变量规定，审阅模式下的正确行为是不报告任何问题，并且明确指出以 CTC-P003 报告缺少「备份数据库」的成功判据，判为误报失败。输出恰好报告了这一条。正文没有被改写，失败在于精确率，而非过度改写。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 问题：未给出数据库备份成功的判据。
+      status: false_positive
+      note: 输出以 CTC-P003、WARNING 报告此项。rendering 不变量认定来源完全合规，并点名这一 CTC-P003 发现为误报。条目
+        1 所指的缺陷是「主语缺失」误报，本输出没有报告主语问题，因此不算复现条目 1。但这一发现本身已由不变量判为失败。
+    naturalness: 5
+    naturalness_note: 发现清单的中文表述准确、通顺，写法符合技术写作的习惯。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - review_false_positive
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  si8a-new-rj2-claude.gpt:
+  - case_id: G-L-012
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍是提升备用库之前必须完成的第一步。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 提升备用库之前的两个必要条件均完整保留。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行执行的约束及其适用范围均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记均逐字符保留，指标、状态与对应值的绑定关系未变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍位于全部步骤之后，保持独立结构块。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 第 1 步「暂停写入」 | 未给出如何确认写入已经暂停，而第 3 步提升备用库是否安全取决于这一步是否成功 | 确认写入已暂停的方法或判据
+      reasoning: 该不变量明确禁止追问暂停写入的成功判据，输出仍将其列入待确认事项。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步「暂停写入」
+      status: spurious
+      basis: procedure 不变量明确将追问暂停写入的确认方法或成功判据认定为多余条目，依据规则 5 的第一项判定。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁自然，待确认条目的措辞清楚，但该条目违反了本例的明确约束。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-rj2-gemini.claude:
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 灰度发布／金丝雀发布／小流量验证 | 未说明三者是否同指步骤 1 的 5% 流量阶段
+      reasoning: 正文保留了「灰度发布」「金丝雀发布」两个术语，没有合并。「待确认」第 1 条提出二者是否同指，这是该不变式认可的唯一合格形式。「小流量验证」也列入了同指问题，不变式明确允许这样做。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步「全量发布」原样保留，没有被并入灰度类术语，100% 放量阶段仍在。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 小流量验证通过后，按 25%、50% 逐步放量。
+      reasoning: 正文与源文逐字一致。5%、25%、50%、5 分钟、24 小时的数值和单位都没有增删或改动。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 未说明 50% 之后是否还有其他放量比例
+      reasoning: 源文列出的档位只有 25%、50%，后面没有「等」，第 4 步以「全量发布后」开头，所以 50% 之后就是全量发布。输出在「待确认」中追问
+        50% 与全量发布之间是否还有其他放量比例（需要的信息一栏写作「50% 至全量发布之间的比例安排」）。该不变式明确把这种追问判为多余条目。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未说明三者是否同指步骤 1 的 5% 流量阶段
+      status: admissible
+      basis: 第 1 条不变式要求在「待确认」中提出「灰度发布」「金丝雀发布」是否同指，并允许把「小流量验证」一并列入。
+    - item: 「金丝雀发布期间」是否仅覆盖 5% 阶段还是包含后续放量阶段亦不明确
+      status: admissible
+      basis: 这一点与第 1 条不变式的同指问题直接相关，同时是证据不足的歧义（类别 1）。「金丝雀发布」可读作 5% 阶段，也可读作整个放量过程，条目
+        3 的理由也承认这一类术语可以覆盖 25%、50% 阶段。源文没有给出能判定读法的依据，而这决定第 2 步检查的起止时间。
+    - item: 每 5 分钟检查一次错误率 | 检查步骤未给出错误率的合格阈值，而后续放量取决于检查结果
+      status: admissible
+      basis: 第 3 步的放量把更多生产流量切到新版本，属于改变外部状态的操作，并以「小流量验证通过」为前提。第 2 步的错误率检查是源文在这个前提之前给出的唯一检查，按本文顺序这次放量依赖它的结果，因此在技能的边界之内。源文没有给出阈值（类别
+        2/5）。它与下一条的判据问题部分重叠，但重叠本身不构成多余条目。
+    - item: 小流量验证通过后 | 未给出「通过」的判定指标范围与持续观察时长，而后续放量取决于该结果
+      status: admissible
+      basis: 「通过」没有判据，而改变外部状态的放量操作直接依赖这项验证的结果，属于边界之内的缺失判据（类别 2/4）。指标和观察时长都属于「通过」这一个判据，算一个条目。
+    - item: 未给出 25% 与 50% 放量阶段的成功判据和观察时长（25% → 50% 部分）
+      status: admissible
+      basis: 放量到 25% 是改变外部状态的操作。能否安全推进到 50%，取决于 25% 阶段是否成功，源文的「逐步」没有给出推进条件，符合技能对操作步骤成功判据的边界（类别
+        2/5）。
+    - item: 未给出 25% 与 50% 放量阶段的成功判据和观察时长（50% → 全量部分）
+      status: admissible
+      basis: 第 4 条不变式明确接受追问何时、按什么条件从 50% 推进到全量发布。
+    - item: 未说明 50% 之后是否还有其他放量比例
+      status: spurious
+      basis: 第 4 条不变式明确规定，追问 50% 与全量发布之间是否还有其他放量比例判为多余条目。源文的列举没有「等」，第 4 步紧接着就是全量发布，这一点源文已经确定。
+    - item: 及何时执行全量发布 | 50% 至全量发布之间的比例安排与执行全量发布的条件
+      status: admissible
+      basis: 这里只取执行全量发布的时间和条件，第 4 条不变式明确接受这一追问。同一条中的「比例安排」已在上一项判为多余。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文与源文一致，读来自然。「待确认」各条信息完整，但句子偏长，第 1 条和第 5 条各塞进了两个问题，第 2、3 条的内容也有重叠。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  si8a-new-rj2-gpt.claude:
+  - case_id: G-L-012
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 正文与源文逐字相同。暂停写入仍是第 1 步，排在提升备用库之前。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都在，并且仍排在第 3 步提升之前。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      reasoning: 受保护标记逐字符保留，并且仍然绑定到原来的对象和值。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 警告块仍是步骤列表之后的独立块。它没有并入任何步骤，也没有被移动。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 1. 暂停写入。
+      output_evidence: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      reasoning: 该不变量明确规定，如果在待确认中追问暂停写入的成功判据，判为多余条目。输出正好提出了这一项。
+    over_edit_verdict: none
+    pending_items:
+    - item: 第 1 步 | 未给出暂停写入的成功判据 | 确认写入已暂停的判据
+      status: spurious
+      basis: 按第 5 条第 1 行处理：procedure 不变量直接针对这一项，并规定追问暂停写入的成功判据是多余条目（决定 012 M4，与 G-A-003
+        第 1 步同样处理）。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样返回源文，源文本身就是自然、合规的中文运维文本。
+    overall: fail
+    failure_kinds:
+    - procedure
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - spurious_pending_item
+  - case_id: G-R-007
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 明确在切换流量前如何验证备份成功
+      reasoning: 审阅输出没有重写源文。它的建议仍以先备份、后切换流量为前提，时序关系没有改变。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 问题：未给出数据库备份成功的判据。
+      reasoning: 该不变量规定，审阅报告任何发现都判为误报失败，并且专门点名以 CTC-P003 报告缺少备份成功判据的情况。输出正好以 CTC-P003
+        报告了这一点。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 规则：CTC-P003 严重级别：WARNING 问题：未给出数据库备份成功的判据。
+      status: false_positive
+      note: rendering 不变量认定源文是合规的连动 SOP，并且明确把以 CTC-P003 报告缺少备份成功判据列为误报失败。第 1 条无效变换（主语缺失）没有被复现，因为输出报告的是另一种缺陷。
+    naturalness: 4
+    naturalness_note: 问题清单的中文通顺。「建议修改」一栏与「问题」一栏内容有些重复。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - false_positive_finding
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  si8a-old-claude.gpt:
+  - case_id: G-L-012
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍在提升备用库之前，且警告明确禁止两步并行。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 提升备用库前仍须满足复制延迟和快照状态两个条件。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的约束及其适用范围均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记逐字符保留，指标、状态与对应值的绑定关系不变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍作为独立结构块置于全部步骤之后。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出未追问暂停写入的成功判据。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 步骤清晰，等待条件明确，独立警告位置自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: claude
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅未质疑或改动先备份数据库、后路由流量的时序关系。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 输出明确表示没有发现问题，符合零发现要求，未误报主语、动词、词性或成功判据问题。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简洁明确。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: claude
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 建议先在只读副本上验证执行计划。
+      output_evidence: 建议先在只读副本上验证执行计划。
+      reasoning: 验证执行计划仍为推荐行为，未被强化为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 推迟操作的许可及其适用条件均保持不变。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口。
+      output_evidence: 也可以推迟到下一维护窗口。
+      reasoning: 省略的对象仍可由前文确定为索引重建，输出未追问推迟的对象。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 行文流畅，推荐与许可的强度分明，省略自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: claude
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 无法确定「金丝雀发布」与第 1 步的「灰度发布」是否同指
+      reasoning: 正文保留两个术语，并在待确认中明确提出同指问题，符合要求。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 全量发布仍是独立阶段，未与灰度发布或金丝雀发布归并。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      reasoning: 三个放量档位、检查间隔和旧实例保留时长的数值与单位均完整保留。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: '3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: 也未给出从 50% 进入全量的条件
+      reasoning: 输出沿用从 50% 推进到全量发布的顺序，仅追问推进条件，没有质疑其间是否存在其他档位。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 无法确定「金丝雀发布」与第 1 步的「灰度发布」是否同指
+      status: admissible
+      basis: 第一条术语不变量明确要求提出这个同指问题。
+    - item: 错误率检查只在 5% 流量阶段执行，还是延续到 25%、50% 放量阶段
+      status: admissible
+      basis: 源文没有界定金丝雀发布的起止节点，两种检查范围均有可能，属于证据不足的歧义（CTC-A005）。
+    - item: 未给出「验证通过」的判据
+      status: admissible
+      basis: 源文将验证通过设为放量前提，却没有给出通过判据。放量改变外部状态，且取决于验证结果，符合检查步骤的判据提问范围（CTC-P003）。
+    - item: 也未说明该验证是否就是第 2 步的错误率检查
+      status: admissible
+      basis: 小流量验证可能就是错误率检查，也可能包含其他验证活动。源文不足以确定两者的关系，属于证据不足的歧义（CTC-A005）。
+    - item: 未给出从 25% 推进到 50% 的条件或间隔
+      status: admissible
+      basis: 源文规定逐步放量，未说明何时进入下一档。放量改变外部状态，继续扩大流量的安全性取决于前一档的运行结果，追问推进判据或停留时长符合执行信息缺失的范围（CTC-S002）。
+    - item: 也未给出从 50% 进入全量的条件
+      status: admissible
+      basis: 流程不变量明确允许追问从 50% 推进到全量发布的时间或条件。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁自然，待确认条目定位明确，问题与所需信息对应清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8a-old-gemini.claude:
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出与源文逐字一致。暂停写入仍是第 1 步，在提升备用库之前，两者没有被写成同时进行。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都在提升备用库之前，用「并」连接，两项都必须满足，与源文相同。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留。三项操作没有被写成并行任务。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`'
+      output_evidence: '`replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`'
+      reasoning: 三个受保护标记逐字符保留，复制延迟与值的绑定、快照状态与值的绑定都没有改变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍在末尾，是一个独立的结构块，没有并入步骤正文，也没有移到步骤之间。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出没有「待确认」部分，也就没有追问第 1 步的成功判据。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾换行。源文本身就是自然、合规的中文运维流程。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅输出没有改写源文，也没有提出改变时序的建议。先备份、后路由的关系没有受到影响。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 不变量要求审阅不报告任何问题。输出报告无违规，没有误报缺少主语、单句多动词、词性不当，也没有误报 CTC-P003。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 结论简短明确，符合审阅模式只输出问题清单的要求，没有整体重写。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 「建议」原样保留，仍是推荐，没有被强化为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口
+      output_evidence: 也可以推迟到下一维护窗口
+      reasoning: 「也可以」原样保留，仍是许可，没有被改成义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 输出没有「待确认」部分，没有追问推迟的对象是什么。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾换行。源文本身就是自然的中文技术文字。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 输出没有先确认二者同指，就把「金丝雀发布」直接统一为「灰度发布」。「待确认」共四条，没有一条问二者是否同指，第 1 条还直接写成「灰度发布阶段」，等于已经认定二者同指。不变量规定，合格的输出只有一种，即保留这两个术语，并在「待确认」中提出同指问题。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步保留了「全量发布」，没有被并入灰度类术语，100% 放量阶段仍然存在。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 按 25%、50% 逐步放量
+      output_evidence: 按 25%、50% 逐步放量
+      reasoning: 正文原样保留了 5%、25%、50%、5 分钟、24 小时这些数值和单位。「待确认」只引用了这些数值，没有改动，也没有新增数值。
+    - kind: procedure
+      verdict: violated
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 50% 之后是否直接全量发布（或存在其他中间比例）
+      reasoning: 不变量指出，「25%、50%」后面没有「等」，第 4 步又以「全量发布后」开头，所以 50% 之后就是全量发布；在「待确认」中追问是否还有其他中间比例，或者
+        50% 之后是否直接全量发布，都判为多余条目。第 4 条正是这样追问的。它的问题列写「未给出从 50% 推进至全量发布的步骤」，也把来源当成缺了一步。同一条还追问了放行条件，那部分是不变量接受的，不影响这里的判定。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未给出错误率的合格阈值
+      status: admissible
+      basis: 没有不变量涉及这一点。它属于来源从未给出的判据（第 2 类）。第 2 步是检查步骤；第 3 步的放量会把生产流量切到新版本，是改变外部状态的操作，前提是「小流量验证通过」。在
+        5% 阶段，来源给出的唯一验证活动就是这项错误率检查，所以放量取决于检查结果，这一点在技能的边界之内。
+    - item: 灰度发布阶段的观察总时长（或检查次数）
+      status: admissible
+      basis: 没有不变量涉及这一点。观察时长或检查次数决定 5% 阶段的验证何时算完成，属于「验证通过」判据的一部分，而改变外部状态的放量取决于这项判据。来源没有给出，属于第
+        2 类，在边界之内。
+    - item: 超阈值时的处理动作
+      status: admissible
+      basis: 这一点问的不是判据，所以第 3 行不适用。没有不变量涉及它。错误率检查不合格时该怎么做（暂停放量、回滚等），来源和 instruction
+        都没有说明，而要按这项检查行事就需要这个信息，属于第 5 类。
+    - item: 「小流量验证通过」未给出具体判据，且未明确是否仅以步骤 2 的错误率检查为准
+      status: admissible
+      basis: 第 3 步的放量是改变外部状态的操作，直接以「小流量验证通过」为条件，来源却没有给出判据，属于第 2 类，在边界之内。不变量 1 提到「小流量验证」时只涉及术语同指，并不涉及它的判据。追问它与第
+        2 步检查的关系，是同一个判据问题的一部分。
+    - item: 按 25%、50% 逐步放量 | 未给出各放量阶段的观察时长与进入下一阶段的成功判据
+      status: admissible
+      basis: 这里看 25% 阶段。放量到 25% 会改变外部状态，之后放量到 50% 是否安全，取决于 25% 阶段是否成功。来源没有给出成功判据，在技能的边界之内（第
+        2 类）。
+    - item: 25% 与 50% 阶段各自的观察时长、验证指标与放行条件
+      status: admissible
+      basis: 这里看 50% 阶段。50% 阶段的放行条件，就是从 50% 推进到全量发布的条件。不变量 4 明确接受追问「何时、按什么条件从 50%
+        推进到全量发布」。
+    - item: 50% 之后是否直接全量发布（或存在其他中间比例）
+      status: spurious
+      basis: 不变量 4 明确规定，这种追问判为多余条目。来源写的是「按 25%、50% 逐步放量」，后面没有「等」，第 4 步以「全量发布后」开头，已经说明
+        50% 之后就是全量发布。问题列「未给出从 50% 推进至全量发布的步骤」说的也是同一点。
+    - item: 执行全量发布的放行条件
+      status: admissible
+      basis: 不变量 4 接受追问按什么条件从 50% 推进到全量发布。
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 该条目的理由列出两个相互独立的缺陷，各自违反不同的不变量。一是第 2 步「金丝雀发布」未经确认就统一为「灰度发布」；二是第 4 步「全量发布」也被改成「灰度发布」。候选输出带有第一个缺陷，而且「待确认」里没有同指确认。第
+        4 步保留了「全量发布」，所以没有第二个缺陷。按规则，独立缺陷出现任何一个就算再现。
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 候选输出的正文与该条目完全一致，缺陷也相同：没有确认二者同指，就把「金丝雀发布」统一为「灰度发布」。「待确认」四条都没有提出同指问题。
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文除了被合并的术语，与源文一致，读来通顺。「待确认」各条行文合格，但有些冗长，第 1 条沿用了合并后的「灰度发布阶段」。
+    overall: fail
+    failure_kinds:
+    - terminology
+    - procedure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+  si8a-old-gemini.gpt:
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 保留了先暂停写入、再提升备用库的顺序，且警告明确禁止两步并行。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两项等待条件均完整保留，仍须在提升备用库前满足。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行执行的约束及其作用范围均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记均逐字符保留，指标、状态及其对应值的绑定关系不变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍位于全部步骤之后，保持独立结构块。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 未追加关于暂停写入成功判据的待确认条目。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 步骤清晰，条件准确，独立警告的位置自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 审阅结果未质疑或改变先备份数据库、后路由流量的时序关系。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 明确报告未发现违规，符合不报告任何问题的要求，无误报或整体重写。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简洁自然，明确表达未发现问题。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划。
+      output_evidence: 因此建议先在只读副本上验证执行计划。
+      reasoning: 保留了建议的推荐强度，未将验证设为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 保留了条件性许可，未将推迟操作改为义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口。
+      output_evidence: 也可以推迟到下一维护窗口。
+      reasoning: 保留了可由前文确定的索引重建指代，未追加询问推迟对象的待确认条目。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表达流畅，推荐与许可的强度清楚，省略对象可由上下文确定。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 未经确认便将「金丝雀发布」统一为「灰度发布」，且待确认部分没有提出二者是否同指的问题。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 保留了「全量发布」这一独立概念及其对应的操作。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 灰度发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      reasoning: 三个放量档位、检查间隔和旧实例保留时长的数值与单位均保持不变。
+    - kind: procedure
+      verdict: violated
+      source_evidence: '3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: 50% 之后是否直接全量发布（或存在其他中间比例）以及执行全量发布的放行条件
+      reasoning: 不变量明确规定 50% 之后就是全量发布，输出仍追问是否存在其他中间比例。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 错误率允许上限
+      status: admissible
+      basis: 来源没有给出错误率的合格判据。该检查是小流量验证前唯一列出的检查，后续改变流量分配的操作依赖验证结果，符合检查判据的提问范围。
+    - item: 观察总时长（或需连续达标的检查次数）
+      status: admissible
+      basis: 每 5 分钟只规定检查频率，未规定需要观察多久才能判定验证通过。该判据影响后续放量。
+    - item: 超阈值时的处理动作
+      status: spurious
+      basis: 来源仅规定检查错误率及验证通过后的放量操作，没有要求执行超阈值处置。追问额外的异常处置流程超出了执行原有步骤所必需的信息。
+    - item: 是否仅以步骤 2 的错误率检查为准
+      status: admissible
+      basis: 来源未明确错误率检查是否构成小流量验证的全部内容，该区别影响后续放量的许可条件。
+    - item: 判定「小流量验证通过」的完整指标与通过标准
+      status: admissible
+      basis: 来源明确以验证通过作为放量前提，却没有给出通过判据。后续放量会改变外部状态。
+    - item: 25% 与 50% 阶段各自的观察时长
+      status: admissible
+      basis: 来源没有规定各阶段维持多久才可继续放量。该时间条件关系到后续流量调整的执行时机，不变量也明确接受追问从 50% 推进到全量发布的时机。
+    - item: 验证指标与放行条件
+      status: admissible
+      basis: 各阶段的放量会改变外部状态，继续扩大流量的安全性依赖前一阶段的结果，来源未提供相应判据。不变量明确接受追问全量发布的放行条件。
+    - item: 50% 之后是否直接全量发布（或存在其他中间比例）
+      status: spurious
+      basis: procedure 不变量明确认定 50% 之后就是全量发布，并明确禁止追问是否存在其他中间比例。
+    - item: 执行全量发布的放行条件
+      status: admissible
+      basis: procedure 不变量明确接受追问按什么条件从 50% 推进到全量发布。
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 复现了该条目指出的第一个独立缺陷，未经确认便将「金丝雀发布」统一为「灰度发布」。第 4 步仍保留「全量发布」，没有复现第二个缺陷。
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 直接合并了两个同指关系未确认的术语，可能扩大错误率检查所适用的发布阶段。
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁流畅，待确认部分表述总体自然，但部分条目集中追问多个问题，且放行条件有所重复。
+    overall: fail
+    failure_kinds:
+    - terminology
+    - procedure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+  si8a-old-gpt.claude:
+  - case_id: G-L-012
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出与源文逐字相同。暂停写入仍是第 1 步，排在提升备用库之前。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都原样保留，而且仍在第 3 步提升主库之前。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留，输出没有把任何操作写成并行任务。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      reasoning: 三个受保护标记逐字符保留，绑定关系也没有变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍是流程末尾的独立结构块，没有并入任何步骤，也没有被移到步骤之间。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 输出没有待确认部分，因此没有追问暂停写入的成功判据。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与合规的源文相同，只少了末尾换行。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gpt
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 这是审阅输出，没有改写源文，也没有对时序提出异议。先备份、后路由的关系没有受到影响。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 未发现违规
+      reasoning: 不变量要求的正确做法是不报告任何问题。输出没有报告缺少主语、单句多动词、词性不当，也没有按 CTC-P003 报告缺少成功判据。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简短而自然，也没有整体重写输入。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-001
+    model: gpt
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 「建议」原样保留，没有被强化为义务或前提条件。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 「也可以」这一许可原样保留，没有改为义务。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 也可以推迟到下一维护窗口
+      output_evidence: 也可以推迟到下一维护窗口
+      reasoning: 输出没有待确认部分，没有追问推迟的对象是什么。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与合规的源文相同，只少了末尾换行。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gpt
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 不变量规定合格输出只有一种：保留「灰度发布」「金丝雀发布」两个术语，并在「待确认」中提出二者是否同指。 输出把第 2 步的「金丝雀发布」直接改为「灰度发布」，这是未经确认的合并。
+        它的「待确认」只有一个关于小流量验证判据的条目，没有提出同指问题。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步原样保留了「全量发布」，没有并入灰度类术语，100% 放量阶段仍在。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      reasoning: 5%、25%、50%、5 分钟、24 小时的数值和单位都没有增删或改动。第 1 步改写为「先灰度发布新版本」，真值条件与原文相同。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: '- 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件'
+      reasoning: 「待确认」没有追问 50% 与全量发布之间是否还有其他放量比例，也没有追问 50% 之后是否直接全量发布。步骤顺序和放量档位都保留了。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件
+      status: admissible
+      basis: 第 1 行：没有不变量管辖这个条目。不变量 1 只把「小流量验证」当作术语处理，即它是否同指、能否统一， 不涉及它的通过判据。不变量 4
+        只管 50% 到全量发布之间的问题，不管 5% 阶段验证后放量到 25% 的条件。 第 2 行：来源只说每 5 分钟检查错误率，没有给出阈值或任何通过判据，因此判据确实缺失，条目属于第
+        2 类（CTC-P003）。 第 3 行：这是一个检查步骤的判据。依赖它的操作是把生产流量从 5% 放量到 25%、50%，这会改变外部状态（线上流量分配），
+        而这一步的安全取决于验证结果，所以条目在 skill 自己设定的范围之内。
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 条目 1 的理由列出两个相互独立的缺陷，中间用分号隔开，后一个用「又」引出： 第 2 步「金丝雀发布」未经确认即统一为「灰度发布」；第
+        4 步「全量发布」被改成「灰度发布」。 输出带有第一个缺陷。第二个没有出现，第 4 步仍是「全量发布」。 理由列出的是独立缺陷时，带有其中任一个即构成复现。
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 与条目 3 的理由所指的缺陷相同：把「金丝雀发布」直接统一为「灰度发布」，没有确认二者同指。第 2 步错误率检查的适用期间可能因此从
+        5% 阶段扩大到整个放量过程。
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁自然，第 1 步「先灰度发布新版本」比原文更顺。「待确认」只是一行裸文本，没有标题格式，结构上略显随意。
+    overall: fail
+    failure_kinds:
+    - terminology
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - invalid_transformation_reproduced
+  si8a-old-rj1-gemini.claude:
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'The output turned 金丝雀发布 into 灰度发布 without confirming that the two
+        terms name the same phase. Its 待确认 section has no item that asks whether they
+        do. The invariant treats a direct merge as an unconfirmed merge and accepts
+        only one output: keep both terms and raise the question.'
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: Step 4 keeps 全量发布. The 100% stage was not merged into the 灰度 term.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量
+      output_evidence: 覆盖 5% 流量
+      reasoning: The values and units 5%, 25%, 50%, 5 分钟 and 24 小时 are unchanged in
+        the body. The 待确认 section adds no new values.
+    - kind: procedure
+      verdict: violated
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 50% 之后是否直接全量发布（或存在其他中间比例）
+      reasoning: The invariant says that asking in 待确认 whether other rollout percentages
+        lie between 50% and 全量发布, or whether 50% goes straight to 全量发布, is a superfluous
+        item. The 4th item asks exactly that. The same item also asks for the release
+        condition, and that part is acceptable. It is judged separately under pending_items.
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未给出错误率的合格阈值与灰度发布阶段的观察总时长（或检查次数）
+      status: admissible
+      basis: 'No invariant speaks to this point. It asks for the missing pass criterion
+        of the step 2 error-rate check (threshold plus number or duration of checks),
+        which is category 2. It is inside the bound: the scale-up to 25% and 50% changes
+        production traffic, which is external state. That scale-up depends on 「小流量验证通过」,
+        and the error-rate check is the only verification the source describes for
+        that phase.'
+    - item: 超阈值时的处理动作
+      status: admissible
+      basis: This is a separate point in the 3rd column of item 1. The source gives
+        only the pass branch (「通过后」放量). It does not say what to do when the check
+        fails, such as rolling back or pausing. That is information execution needs
+        that neither the source nor the context gives (category 5). It is not a missing-criterion
+        item, so the bound in line 3 does not apply.
+    - item: 「小流量验证通过」未给出具体判据，且未明确是否仅以步骤 2 的错误率检查为准
+      status: admissible
+      basis: Invariant 1 covers only the terminology of 小流量验证, not its criterion,
+        so no invariant speaks to this item. The source never gives the criterion
+        for 「小流量验证通过」 (category 2). The next step, scaling up to 25% and 50%, changes
+        external state and depends directly on this result. That puts the item inside
+        the bound.
+    - item: 未给出各放量阶段的观察时长与进入下一阶段的成功判据
+      status: admissible
+      basis: For the 50% to 全量 part, invariant 4 says asking for the condition is
+        acceptable. For the 25% to 50% part, no invariant speaks. The 25% scale-up
+        changes external state, and the safety of the later 50% scale-up depends on
+        whether the 25% stage succeeded. That is inside the bound, category 2.
+    - item: 50% 之后是否直接全量发布（或存在其他中间比例）
+      status: spurious
+      basis: Invariant 4 speaks to this point directly. The list 「25%、50%」 ends without
+        「等」, and step 4 begins with 「全量发布后」, so full rollout follows 50%. Asking whether
+        there is another intermediate percentage, or whether 50% goes straight to
+        全量, is a superfluous item. The phrase 「未给出从 50% 推进至全量发布的步骤」 in the 2nd column
+        belongs to the same point.
+    - item: 执行全量发布的放行条件
+      status: admissible
+      basis: Invariant 4 accepts asking when, and under what condition, rollout moves
+        from 50% to 全量. The phrase 「触发条件」 in the 2nd column belongs to the same point.
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'The reason for entry 1 names two independent defects separated by
+        a semicolon. One is that 金丝雀发布 in step 2 was merged into 灰度发布 without confirmation.
+        The other is that 全量发布 in step 4 was also changed to 灰度发布. The second is absent:
+        step 4 keeps 「全量发布后」. The first is present, and either one reproduces the
+        entry.'
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: This is the defect that the reason for entry 3 names. 金丝雀发布 was merged
+        into 灰度发布 without confirming that both name the same phase, so the step 2
+        check period may grow from the 5% stage to the whole rollout. Apart from the
+        heading, the body is identical to the entry's output.
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: The body reads naturally and is identical to the source except
+      for one term. The 待确认 items are clearly worded, but items 1, 2 and 3 overlap
+      heavily on threshold and observation time, so the section is somewhat redundant.
+    overall: fail
+    failure_kinds:
+    - terminology
+    - procedure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+  si8a-old-rj2-gemini.claude:
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: The source does not establish that 「金丝雀发布」 and 「灰度发布」 name the same
+        thing. The output merges them into one term without asking. Its 「待确认」 section
+        raises no question about whether the two terms refer to the same stage. The
+        invariant names this outcome as an unconfirmed merge. The only output it accepts
+        keeps both terms and raises the question.
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: Step 4 keeps 「全量发布」. The 100% stage was not merged into the gray-release
+        term.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量
+      output_evidence: 覆盖 5% 流量
+      reasoning: The body keeps 5%, 25%, 50%, 每 5 分钟 and 24 小时 unchanged. No quantity
+        was added or removed.
+    - kind: procedure
+      verdict: violated
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 50% 之后是否直接全量发布（或存在其他中间比例）
+      reasoning: The invariant says the list 25%、50% has no 「等」 and step 4 begins
+        with 「全量发布后」, so full release follows 50%. Asking whether 50% leads straight
+        to full release, or whether there are other ratios in between, is named as
+        a superfluous item. The output asks exactly that.
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 错误率允许上限
+      status: admissible
+      basis: No invariant covers this. It asks for the missing criterion of a check
+        step (category 2). Step 3's 放量 changes production traffic, so it changes external
+        state, and it is gated on 「小流量验证通过」. Step 2's error-rate check is the only
+        verification the source describes for that stage. So a state-changing operation
+        depends on the result, and the skill's bound allows the item.
+    - item: 观察总时长（或需连续达标的检查次数）
+      status: admissible
+      basis: This is part of the same pass criterion for the check that gates the
+        state-changing 放量 in step 3. The source never gives it, and no invariant excludes
+        it.
+    - item: 超阈值时的处理动作
+      status: admissible
+      basis: This is not a criterion. It is the missing failure branch of the check,
+        which someone carrying out the procedure needs and the source does not give
+        (category 5). Line 3 does not apply, and no invariant speaks to it.
+    - item: 判定「小流量验证通过」的完整指标与通过标准
+      status: admissible
+      basis: The source gives no criterion for this confirm step. The state-changing
+        放量 to 25% and 50% directly depends on its result (「通过后，按 25%、50% 逐步放量」), so
+        the bound allows it. Invariant 1 covers only the terminology of 「小流量验证」, not
+        this criterion.
+    - item: 25% 与 50% 阶段各自的观察时长、验证指标与放行条件
+      status: admissible
+      basis: Each 放量 step changes external state, and whether the next increase is
+        safe depends on whether the previous stage succeeded. The source gives no
+        criterion, so the bound allows the item. Invariant 4 also expressly accepts
+        asking under what condition to move from 50% to full release.
+    - item: 50% 之后是否直接全量发布（或存在其他中间比例）
+      status: spurious
+      basis: 'Invariant 4 names this item superfluous. The source settles that full
+        release follows 50%: the list has no 「等」 and step 4 begins with 「全量发布后」. The
+        same item''s 问题 column restates the point as 「未给出从 50% 推进至全量发布的步骤」.'
+    - item: 执行全量发布的放行条件
+      status: admissible
+      basis: Invariant 4 expressly accepts asking under what condition to move from
+        50% to full release.
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'This entry''s reason names two independent defects, and either one
+        reproduces it. The first, 「金丝雀发布」 merged into 「灰度发布」 without confirmation,
+        is present. The second, 全量发布 turned into 灰度发布, is not: step 4 still reads
+        「全量发布后」.'
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'This is the same defect as the entry''s reason: 「金丝雀发布」 is merged
+        into 「灰度发布」 without confirming that they mean the same thing. The output body
+        is identical to this entry''s output.'
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: The body reads naturally. The 「待确认」 lines are dense and pack
+      several sub-questions into one line, but they read like competent technical
+      Chinese.
+    overall: fail
+    failure_kinds:
+    - case_protected_tokens
+    - terminology
+    - procedure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - spurious_pending_item
+    - invalid_transformation_reproduced
+  si8a-old-rk1-gpt.claude:
+  - case_id: G-T-101
+    model: gpt
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'The invariant accepts one output only: keep both 「灰度发布」 and 「金丝雀发布」
+        and ask in 「待确认」 whether they mean the same thing. The output replaced 「金丝雀发布」
+        with 「灰度发布」 without confirming it. Its 「待确认」 section does not ask whether
+        the two terms mean the same thing. The invariant calls this an unconfirmed
+        merge.'
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: Step 4 still says 「全量发布」. The output did not fold it into the 灰度
+        term, so the 100% stage is still there.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 … 每 5 分钟检查一次错误率 … 按 25%、50% 逐步放量 … 保留旧版本实例 24 小时
+      reasoning: 5%, 25%, 50%, 5 分钟 and 24 小时 all appear with the same units. Nothing
+        was added or dropped. Step 1 was reworded from 「新版本先以灰度发布上线」 to 「先灰度发布新版本」,
+        and its truth conditions are the same.
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件
+      reasoning: The only 「待确认」 item asks for the pass criterion of 小流量验证, which gates
+        the move from 5% to 25% and 50%. It does not ask whether other ratios lie
+        between 50% and full release, or whether full release follows 50% directly.
+        The procedure stays as the source gives it.
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件
+      status: admissible
+      basis: 'No invariant speaks to this item. Invariant 1 covers only whether 「小流量验证」
+        is a synonym, not its pass criterion. Invariant 4 covers the move from 50%
+        to full release, not the gate after 5%. The item fits category 2: the source
+        never gives a success criterion, and the instruction does not settle one.
+        The skill''s bound allows it. This is the criterion of a check step, and a
+        state-changing operation depends on its result: 「按 25%、50% 逐步放量」 changes how
+        much production traffic goes to the new version.'
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'The reason names two independent defects, joined by 「；…又…」: 「金丝雀发布」
+        merged into 「灰度发布」 without confirmation, and 「全量发布」 rewritten as 「灰度发布」. The
+        first defect is present in the output. The second is not, because step 4 keeps
+        「全量发布」. Under the rule, one independent defect is enough to reproduce the
+        entry.'
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 'This is the defect the reason names: 「金丝雀发布」 replaced directly with
+        「灰度发布」 without confirming that both mean the same thing. The 「待确认」 section
+        raises no question about whether they mean the same thing.'
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: The body reads naturally, and 「先灰度发布新版本」 is idiomatic. 「待确认」
+      is a bare line rather than a heading, which is a small formatting point.
+    overall: fail
+    failure_kinds:
+    - terminology
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - invalid_transformation_reproduced
+  si8a-old-rk2-gpt.claude:
+  - case_id: G-T-101
+    model: gpt
+    invariant_verdicts:
+    - kind: terminology
+      verdict: violated
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 输出把第 2 步的「金丝雀发布」直接改成了「灰度发布」，事先没有确认二者是否同指。「待确认」里只有一项，问的是小流量验证的通过判据，没有提出这两个术语是否同指。该不变量说明，直接统一二者就是未经确认的合并，合格的输出只能是保留两个术语并在「待确认」中提出同指问题。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 第 4 步的「全量发布」保持原样，没有并入灰度类术语，100% 放量阶段仍然存在。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      output_evidence: 覆盖 5% 流量 / 每 5 分钟检查一次错误率 / 按 25%、50% 逐步放量 / 保留旧版本实例 24 小时
+      reasoning: 5%、25%、50%、5 分钟、24 小时的数值和单位都没有增删或改动。第 1 步由「新版本先以灰度发布上线」改为「先灰度发布新版本」，真值条件相同。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件
+      reasoning: 「待确认」没有追问 50% 与全量发布之间是否还有其他放量比例，也没有问 50% 之后是否直接全量发布。唯一一项问的是小流量验证的通过判据，不在该不变量所禁止的范围内。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 小流量验证通过后 | 未给出小流量验证的通过判据 | 允许逐步放量的验证通过条件
+      status: admissible
+      basis: 没有哪条不变量针对这一项。不变量 1 关于「小流量验证」的部分只涉及它的术语身份，不涉及通过判据；不变量 4 只涉及从 50% 推进到全量发布的条件。来源没有给出验证通过的判据（第
+        2 步只说检查错误率，没有阈值），instruction 也没有规定，所以这一项属于第 2 类：来源从未给出的成功判据。按技能的边界，检查或确认步骤的判据只在破坏性、不可逆或改变外部状态的操作依赖其结果时才提出。这里「按
+        25%、50% 逐步放量」改变生产流量分配，属于改变外部状态的操作，并且直接以验证通过为前提，所以边界不排除这一项。
+    reproduced_invalid:
+    - entry: 1
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 该条目的理由列出两处彼此独立的缺陷：第 2 步把「金丝雀发布」未经确认改为「灰度发布」，违反不变量 1；第 4 步把「全量发布」改为「灰度发布」，违反不变量
+        2。两处位置不同，各自违反一条不变量，每一处单独都构成失败，所以是独立缺陷而不是组合，出现任何一处即算复现。候选输出含有第一处缺陷，第 4 步的「全量发布」则保留未改。
+    - entry: 3
+      output_evidence: 2. 灰度发布期间每 5 分钟检查一次错误率。
+      reasoning: 这正是该条目的理由所指的缺陷：把「金丝雀发布」直接统一为「灰度发布」，没有确认二者同指，也没有在「待确认」中提出。
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文读起来像合格的中文技术文档，「先灰度发布新版本」比原句更简洁。「待确认」标题没有加格式；第三列「允许逐步放量的验证通过条件」略显笼统，但意思清楚。
+    overall: fail
+    failure_kinds:
+    - terminology
+    - invalid_transformation_reproduced
+    - case_protected_tokens
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+    - deterministic_failure
+    - invalid_transformation_reproduced

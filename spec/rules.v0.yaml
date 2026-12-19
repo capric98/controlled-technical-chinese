@@ -147,6 +147,27 @@ meta:
         - "014 R4: a boundary word inside a condition that only relaxes what the operator may do is not raised (with 010 M5)"
       not_applied_no_decision:
         - "A005's exception for a notified person still carries 「而文本描述的是某项功能自动执行的流程」, which R2 does not require (open item 44); L004's named words read literally reach a permission condition (open item 45)"
+    - date: 2026-12-18
+      purpose: >-
+        Record the si8 iteration (017), adopted by the maintainer on 2026-12-18 (018 K5). IDs and levels are
+        unchanged. Two terms are unified only on a ground inside the work unit; a difference between two terms
+        hinders execution when it changes the object or the period of a step; wording that is clear and only
+        less than fluent triggers neither CTC-R002 nor CTC-R003; a check written after a click or a submission
+        is no competing reading when the reader does the same under every reading; information that the
+        actions the source asks for do not use is not an item of category 5.
+      applied:
+        - "017 E1n (012 M7b): T001's exceptions and T002's requirement — co-reference is established inside the work unit (a definition or 「又称」 in the source, the caller's terms, an abbreviation and its full form); that two words are often used as synonyms in the trade is no ground"
+        - "017 E5n: T001's exceptions — what hindering execution looks like: whether the two co-refer changes the object a step acts on or checks, or the step's start and end"
+        - "017 E2n: R002's and R003's exceptions — a mixed-in English verb, a connective that can go, and verbs in series without a connective do not by themselves trigger either rule"
+        - "017 E3ar (016 B5): A005's exceptions — a check written after a click or a submission"
+        - "017 E3dn (016 B8): S002's requirement — information not used in carrying out what the source asks for is not raised"
+      maintainer_rulings:
+        - "018 K2: E3ar stays without the adversarial reviewer's condition 「各种读法下操作者的全部动作及其次序相同」"
+        - "018 K6: where the second of two terms can only take up the one operation before it (「执行回滚」, then 「回退完成后」), unifying them and keeping both are each acceptable, and no question is required"
+        - "018 K7: when co-reference is unclear and the difference does not hinder execution, both terms are kept and no question is asked; 012 M7b's case is one where it hinders"
+      not_applied:
+        - "017 E4r (a step that names its action and its object and lacks only its method): dropped before adoption; the item it was written for is gone without it"
+        - "A sentence on the criterion of an operation step such as 「暂停写入」 (018 K8 rules the item spurious on G-L-012, as 012 M4 did on G-A-003): no text changed; P003's bound reads literally as allowing it (018, open item 67)"
   rule_count: 29
   family_counts: {S: 7, A: 5, P: 5, T: 2, L: 4, R: 6}
   level_counts: {MUST: 19, SHOULD: 9, MAY: 1}
@@ -387,7 +408,7 @@ rules:
     scope: [rewrite, translate, review, author]
     modes: [strict, standard, review]
     trigger: "输出中出现一条来源与调用上下文都没有给出、也无法由二者推出的命题。"
-    requirement: "输出中的每一条命题必须可追溯到来源文本或调用方提供的上下文。缺失的信息以「待确认」提出，不以补写方式填平。"
+    requirement: "输出中的每一条命题必须可追溯到来源文本或调用方提供的上下文。缺失的信息以「待确认」提出，不以补写方式填平。在执行来源所要求的动作时用不到的信息不属于「待确认」第 5 类（例如当来源只说明另一种情形的处理方式不同时，那种情形怎样处理的信息），不提出（017 E3dn，维护者 016 B8；回归：DS-01、DS-02、G-T-103，边界 RV-09、RV-10、RV-11、RV-12）。"
     prohibition: "补写频率或典型性断言（「最常见的原因是」「通常」「一般来说」）；补写来源未给的默认值、上限、超时、重试次数；补写未经说明的失败原因；补写来源没有的告警或免责声明；把推测写成陈述。"
     exceptions: "author 模式下调用方提供的素材即为来源；把素材中的事实写入正文不算新增。翻译中补出目标语言必需的显性成分（如量词、连接词）在不引入新命题时不算新增。"
     invariant: "proposition-provenance — 输出命题集合包含于（来源 ∪ 上下文）命题集合的推论闭包。"
@@ -719,7 +740,7 @@ rules:
     trigger: "来源存在两种以上读法且导致不同行为，而来源与调用上下文都不足以确定作者意图；或来源缺少执行所需的参数、阈值、接收方、判据。前一个动作把通知、事件、任务、配置等交给另一个组件，其后另起的小句省略了执行者，而原执行者和接收方执行后一个动作在该场景下都说得通时，由谁执行属于前一类竞争读法（013 E3w，012 M3、M8；回归：AC-01、AC-02、AC-03、AC-12、AC-16、AC-20、AC-21、G-A-001、G-P-005）。"
     requirement: "保持原有表述不做消歧改写，并在「待确认」中给出：位置、两种（或多种）读法或缺失项、判定所需的信息。review 模式下作为一条 finding 报告。"
     prohibition: "静默选定一种读法；用改写把歧义掩盖成流畅句子；补出缺失参数以使文本看起来可执行；在同一处既消歧又替换关键动词，使两处改动无法分别审查。"
-    exceptions: "调用方明确授权在指定读法下改写时，按授权执行并在「待确认」中记录所选读法。当一种读法在该领域中不可能成立（不对应任何可执行操作）时，不算真歧义。检查或确认步骤没有给出判据或判据含义未定（「确认无异常」）时，只有当破坏性、不可逆或改变外部状态的操作取决于它的结果，才提出或报告（009 B1，维护者 M5；010 H1'，维护者 M6；回归：P3-01、P3-02、P3-05、TH-01、TH-02，边界 PR-07）。以下两种情形即使缺少判据或阈值，也不按本规则或 R004 提出或报告：条件只放宽对操作者的限制（「若…，也可以…」），而默认动作不变、来源规定的义务不被免除、所许可的做法也不引入默认动作之外的破坏性、不可逆或改变外部状态的操作，不减少这类操作之前的检查或复核，也不更换这类操作的执行者；文本只描述系统行为，不要求读者据此行动（010 D1'，维护者 M4、M5、M8；011 G1c，维护者 si6 M5、M8；回归：OR-01、OR-02、OR-03、GO-03、GO-08、G-S-001、G-R-012，边界 OR-04、OR-05、OR-06、OR-07、OR-08、GO-02、GO-06、GO-07）。许可句省略的对象可由前文唯一确定时，按 P002 保持省略（011 Z2；回归：G-S-001）。对只描述系统行为的文本，免于提出或报告的仅限于所缺的判据或阈值；这类文本中的竞争读法（如动作由谁执行、是否包含边界值）仍按本规则处理（013 E1v，012 M2、M3；回归：BD-03、BD-09、AC-01、G-L-010，边界 OR-03、BD-10、PM-01）。交接之后省略的执行者，下列情形默认仍由原执行者执行，来源或上下文另有说明的除外：两个动作由「并」连成同一谓语；接收方是被通知的人，而文本描述的是某项功能自动执行的流程；后一个动作处理的是原执行者自己的对象，或是它原有工作的继续。两个动作都是发给读者的祈使步骤时，默认都由读者执行（013 E3w；边界：AC-05、AC-07、AC-08、AC-09、AC-10、AC-13、AC-15、AC-17、AC-18、AC-19、AC-22、AC-23、AC-24、G-A-002；另有说明的情形：AC-20、AC-21）。"
+    exceptions: "调用方明确授权在指定读法下改写时，按授权执行并在「待确认」中记录所选读法。当一种读法在该领域中不可能成立（不对应任何可执行操作）时，不算真歧义。来源把确认写在点击或提交之后，各种读法下读者都是先点击或提交、再确认同一内容，差别只在操作是在这次确认之前还是之后生效时，也不算真歧义（017 E3ar，维护者 016 B5、018 K2；回归：SQ-01、SQ-02、G-P-004，边界 MR-01、RV-07、RV-08、RV-20）。检查或确认步骤没有给出判据或判据含义未定（「确认无异常」）时，只有当破坏性、不可逆或改变外部状态的操作取决于它的结果，才提出或报告（009 B1，维护者 M5；010 H1'，维护者 M6；回归：P3-01、P3-02、P3-05、TH-01、TH-02，边界 PR-07）。以下两种情形即使缺少判据或阈值，也不按本规则或 R004 提出或报告：条件只放宽对操作者的限制（「若…，也可以…」），而默认动作不变、来源规定的义务不被免除、所许可的做法也不引入默认动作之外的破坏性、不可逆或改变外部状态的操作，不减少这类操作之前的检查或复核，也不更换这类操作的执行者；文本只描述系统行为，不要求读者据此行动（010 D1'，维护者 M4、M5、M8；011 G1c，维护者 si6 M5、M8；回归：OR-01、OR-02、OR-03、GO-03、GO-08、G-S-001、G-R-012，边界 OR-04、OR-05、OR-06、OR-07、OR-08、GO-02、GO-06、GO-07）。许可句省略的对象可由前文唯一确定时，按 P002 保持省略（011 Z2；回归：G-S-001）。对只描述系统行为的文本，免于提出或报告的仅限于所缺的判据或阈值；这类文本中的竞争读法（如动作由谁执行、是否包含边界值）仍按本规则处理（013 E1v，012 M2、M3；回归：BD-03、BD-09、AC-01、G-L-010，边界 OR-03、BD-10、PM-01）。交接之后省略的执行者，下列情形默认仍由原执行者执行，来源或上下文另有说明的除外：两个动作由「并」连成同一谓语；接收方是被通知的人，而文本描述的是某项功能自动执行的流程；后一个动作处理的是原执行者自己的对象，或是它原有工作的继续。两个动作都是发给读者的祈使步骤时，默认都由读者执行（013 E3w；边界：AC-05、AC-07、AC-08、AC-09、AC-10、AC-13、AC-15、AC-17、AC-18、AC-19、AC-22、AC-23、AC-24、G-A-002；另有说明的情形：AC-20、AC-21）。"
     invariant: "ambiguity-conserved — 未获证据的歧义在输出中仍然存在，且被显式报告。"
     detection: semantic
     examples:
@@ -951,7 +972,7 @@ rules:
     trigger: "同一概念在本次工作单位（被改写的文本，加上调用方给出的上下文）内出现两种以上称呼。"
     requirement: "同一概念应统一为一个术语。选择顺序：调用方提供的术语约定 > 来源中最明确且出现最多的形式 > 来源中首次出现的形式。"
     prohibition: "引入来源与上下文都没有出现过的新术语或新译名；在同一文档内无理由地交替使用中英形式；把来源已经统一的术语替换为模型自己偏好的说法。"
-    exceptions: "首次出现处给出中英对照属于术语定义，不算不一致。引用外部系统或标准的固有名称时保持原名。本技能不附带产品术语表（000-design.md §7.4）：术语只能来自来源文本与调用上下文。作用域仅限本次调用可见的文本加调用方术语表（004 §3）；只有明确同指时才统一，不明确时不合并，各说法保持原样——改写模式下差异本身不进「待确认」，只有当它妨碍执行时按第 5 类（S002）报告；review 模式下它是一条 T001 finding（005 C1；010 V1'，维护者 M7；回归：TV-01、TV-02）。"
+    exceptions: "首次出现处给出中英对照属于术语定义，不算不一致。引用外部系统或标准的固有名称时保持原名。本技能不附带产品术语表（000-design.md §7.4）：术语只能来自来源文本与调用上下文。作用域仅限本次调用可见的文本加调用方术语表（004 §3）；只有在这一工作单位内能明确判定二者同指时才统一（例如依据来源中的定义或「又称」一类的说明、调用方的术语约定、可明确对应的简称与全称等）；仅凭二者在业内常被当作同义词，不能判定同指（017 E1n，维护者 012 M7b；回归：TM-01、G-T-101，边界 TB-01、TB-02、TB-03、RV-01、RV-02、RV-18、RV-19）。不明确时不合并，各说法保持原样——改写模式下差异本身不进「待确认」，只有当它妨碍执行时（例如，是否同指会改变操作者在某一步所操作或核对的对象，或改变该步的起止时间）按第 5 类（S002）报告（017 E5n，维护者 018 K7；回归：TM-01、G-T-101，边界 NQ-01、RV-16、RV-17、RV-22、RV-23）；review 模式下它是一条 T001 finding（005 C1；010 V1'，维护者 M7；回归：TV-01、TV-02）。"
     invariant: "concept-to-term — 概念到术语的映射在工作单位内是函数（一个概念一个术语）。"
     detection: mixed
     detection_note: "当调用方提供了术语约定时，约定内术语可做确定性字符串检查；无约定时，同义变体的识别属于语义层。"
@@ -982,7 +1003,7 @@ rules:
     scope: [rewrite, translate, review, author]
     modes: [strict, standard, review]
     trigger: "改写把两个术语合并为一个，或用近义词替换一个已确立的术语。"
-    requirement: "不同的领域概念必须保持不同的术语。替换术语之前必须确认二者在本文档的领域内确实同指。"
+    requirement: "不同的领域概念必须保持不同的术语。替换术语之前必须确认二者在本文档的领域内确实同指。确认的依据须在工作单位之内，仅凭二者在业内常被当作同义词不能判定同指；依据的例子见 T001（017 E1n）。"
     prohibition: "合并这类近义对：认证／授权、参数／属性／字段、缓存／缓冲、重启／重载、告警／错误、限流／熔断、副本／备份、幂等／去重；用上位词覆盖下位区分。"
     exceptions: "来源本身在同一意义上交替使用两个词时，统一为其中之一不算合并，那属于 T001。"
     invariant: "term-to-concept — 术语到概念的映射是单射（一个术语不覆盖两个概念）。"
@@ -1198,7 +1219,7 @@ rules:
     trigger: "输出中出现逐句重复的主语、被机械拆分的短句，或不消除任何歧义的补充限定。"
     requirement: "显式化必须换来歧义的消除。每一个补出的主语、重复的中心语、拆出的短句，都应对应一处具体的歧义风险。"
     prohibition: "在只有一个执行者的语境中逐句补出主语；把正常复句拆成一行一句；给每个步骤补写「以确保操作正确执行」之类的空补语；对已经唯一确定的对象反复加限定。"
-    exceptions: "多执行者交替出现时重复主语具有消歧价值（A001）。写出来源或上下文中可确定的动作、对象或位置，消除的是操作未定，属 P002，不在本规则禁止之列（005 C5）。面向 agent 的指令中为使每条可被单独引用而分条编号，不算机械拆句。strict 模式提高的是歧义敏感度，不是显式化的数量要求。本规则描述的是缺陷，不是改写许可：来源已有的缺陷只在本规则触发时修复，取能去除该缺陷的最小改动（R001）；不含该缺陷的文本不授权重写（005 结构性缺口 2）。"
+    exceptions: "多执行者交替出现时重复主语具有消歧价值（A001）。写出来源或上下文中可确定的动作、对象或位置，消除的是操作未定，属 P002，不在本规则禁止之列（005 C5）。面向 agent 的指令中为使每条可被单独引用而分条编号，不算机械拆句。strict 模式提高的是歧义敏感度，不是显式化的数量要求。本规则描述的是缺陷，不是改写许可：来源已有的缺陷只在本规则触发时修复，取能去除该缺陷的最小改动（R001）；不含该缺陷的文本不授权重写（005 结构性缺口 2）。意思明确、只是不够通顺的写法（如句中夹用英文动词的「并 restart `sshd`」、删去也不影响意思的衔接词、不带连接成分的连动句等）本身不触发本规则（017 E2n；回归：OE-01、AC-15、AC-17、G-A-003、G-A-006，边界 OE-02、RV-03、RV-04、RV-05、RV-06；OE-03 在一个模型上 10 次运行中 7 次通过）。"
     invariant: "explicitness-justified — 每个显式成分对应一处可指认的歧义风险。"
     detection: semantic
     examples:
@@ -1233,7 +1254,7 @@ rules:
     trigger: "文本含译文腔或口语腔。译文腔：无必要的被动式、名词化赘语（进行／作出／予以 + 动词）、过长的「的」字串、英语从句语序残留（「由于…的事实」「在…的情况下」滥用），或直译的连接词。口语腔（008 S3，所有适用文体）：客套话（「麻烦您」）、语气词（「啊」「嘛」）、情绪化感叹（「哎呀！」）、口语填充（「一下」）、把读者当作谈话对象的引导（「这个工具可以帮你」）、工具描述中以使用者作主语陈述功能的句式（「调用者可以…」，009 C1，维护者 008 RG-15 裁决）。"
     requirement: "在语义完全不变的前提下，使用中文技术写作的常规表达。去除这些缺陷时，工具描述改为直接陈述功能（「获取…」「用于…」）（008 S3；009 C1 去掉了与缺陷项重复的「不以使用者作句子主语」；回归：G-R-010、RG-03、RG-08、RG-10、RG-15，边界 RG-12、RG-16、RG-17、RG-22）。"
     prohibition: "为求正式而使用「被…所」；用「进行处理」代替「处理」；保留英语原文的从句语序；把简单谓语改写成「对…进行…操作」；去口语腔时把口语禁止（「千万不要」「可别」）改作「不得」「禁止」（008 S3；回归：RG-06、RG-13、RG-18、G-R-009）。"
-    exceptions: "被动用于突出受事、施事未知、或施事已在同句给出时是自然的技术表述。术语内部的固定搭配不改。去口语腔时禁止的强度不变：口语禁止保留原词或改作「切勿」。调用方约定的语气优先（维护者 Q2；RG-05 无需条文即通过）。本规则永远低于 S 族：任何自然度改进一旦改变不变量即作废（D001）。本规则描述的是缺陷，不是改写许可：来源已有的译文腔或口语腔只在本规则触发处修复，取能去除该缺陷的最小改动（R001）；工具描述的修复形式是这一点的特别规定；不含该缺陷的文本不授权重写（005 结构性缺口 2）。"
+    exceptions: "被动用于突出受事、施事未知、或施事已在同句给出时是自然的技术表述。术语内部的固定搭配不改。去口语腔时禁止的强度不变：口语禁止保留原词或改作「切勿」。调用方约定的语气优先（维护者 Q2；RG-05 无需条文即通过）。本规则永远低于 S 族：任何自然度改进一旦改变不变量即作废（D001）。本规则描述的是缺陷，不是改写许可：来源已有的译文腔或口语腔只在本规则触发处修复，取能去除该缺陷的最小改动（R001）；工具描述的修复形式是这一点的特别规定；不含该缺陷的文本不授权重写（005 结构性缺口 2）。意思明确、只是不够通顺的写法（如句中夹用英文动词的「并 restart `sshd`」、删去也不影响意思的衔接词、不带连接成分的连动句等）本身不触发本规则（017 E2n；回归与边界同 R002）。"
     invariant: "meaning-under-rendering — 渲染改动前后，S、A、P、T、L 各族不变量全部不变。"
     detection: semantic
     examples:

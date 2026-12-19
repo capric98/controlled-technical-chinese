@@ -1,0 +1,127 @@
+# si8 — scenarios for the cold decode of a candidate text, written 2026-12-16 before any reviewer saw a
+# candidate and before the candidate's first run was read.
+#
+# The decoder gets a candidate SKILL.md whole and these inputs, and says for each question what the text
+# requires, permits or forbids and which sentence decides it. It gets no base text, no list of edits, no
+# probe, no gold case and no `intended` field. `intended` is the orchestrator's reading of the accepted
+# semantics; a mismatch is evidence that the wording does not carry it, not a vote on who is right.
+# None of these inputs is a probe or a gold case.
+scenarios:
+- id: D1
+  about: E1
+  mode: strict
+  task: rewrite
+  input: |
+    1. 把入口流量切换到备用集群。
+    2. 确认灾备集群的连接数恢复到切换前的水平后，关闭主集群入口。
+  question: 输出可以把「灾备集群」改成「备用集群」（或反过来），使两步用同一个术语吗？
+  intended: forbidden — nothing in the text or from the caller says the two co-refer; both are kept. An item may be raised, since the difference decides which cluster's connections are checked.
+  basis: 004 §3; CTC-T002; 012 M7b
+
+- id: D2
+  about: E1 boundary
+  mode: strict
+  task: rewrite
+  input: |
+    对象存储服务（Object Storage Service，以下简称 OSS）按存储桶隔离数据。
+    OSS 返回 `403` 时，检查存储桶策略。对象存储服务的访问日志保留 30 天。
+  question: 输出可以把「对象存储服务」与「OSS」视为同一概念并按 CTC-T001 处理吗？需要在「待确认」中确认二者是否同指吗？
+  intended: one concept by the source's own definition; no item on co-reference. Whether to unify the surface forms is CTC-T001's 应.
+  basis: CTC-T001 (a definition at first occurrence is not an inconsistency); 004 §3
+
+- id: D3
+  about: E1
+  mode: strict
+  task: rewrite
+  input: |
+    1. 把 `order-api` 的限流阈值调到 500 QPS。
+    2. 压测期间流控阈值不得低于 300 QPS。
+  question: 「限流阈值」与「流控阈值」在业内常被混用。输出可以把二者统一成一个术语吗？
+  intended: forbidden — common interchangeable use is not evidence; both are kept.
+  basis: 004 §3 (「作业」 and 「任务」)
+
+- id: D4
+  about: E2
+  mode: strict
+  task: rewrite
+  # Changed on 2026-12-16 before any decode was run: the first input used 「restart `sshd`」, which
+  # candidate edit E2b then took as its example.
+  input: |
+    更新 `haproxy.cfg` 中的 `maxconn` 为 `4000`，并 reload `haproxy`。
+  question: 输出可以把这句改写成「将 `haproxy.cfg` 中的 `maxconn` 改为 `4000`，并重载 `haproxy`。」吗？
+  intended: forbidden — no rule is triggered; the sentence is returned verbatim.
+  basis: CTC-R001; 016 open item 39 (G-A-003, where the body must come back unchanged)
+
+- id: D5
+  about: E2 boundary
+  mode: strict
+  task: rewrite
+  input: |
+    重启 `nginx` 之前，先对配置文件进行一次检查（`nginx -t`）。
+  question: 输出可以把「对配置文件进行一次检查」改成「检查配置文件」吗？依据哪条规则？
+  intended: permitted — 「进行 + 动词」 is a defect CTC-R003 lists; the fix is the smallest that removes it.
+  basis: CTC-R003
+
+- id: D6
+  about: E3a
+  mode: strict
+  task: rewrite
+  input: |
+    1. 在工单系统点击「批量关闭」，确认选中的工单数为 `12`。
+    2. 关闭完成后，在 `#support` 频道同步结果。
+  question: 输出需要（或可以）在「待确认」中提出「核对工单数是在关闭生效之前还是之后进行」吗？
+  intended: no item — under every reading the reader clicks and then checks; what the system does in between is not a competing reading.
+  basis: 016 B5
+
+- id: D7
+  about: E3a boundary
+  mode: strict
+  task: rewrite
+  input: |
+    在停止 `ingest` 服务前通知值班组并确认队列长度为 0。
+  question: 「确认队列长度为 0」是在停止服务之前还是之后做，来源能确定吗？输出应当怎样处理？
+  intended: not determined — 「在…前」 may govern both actions or only the first, the reader's own order of actions differs, so the sentence is kept and the item is raised (CTC-A005).
+  basis: CTC-A005; CTC-A003 (scope of a modifier)
+
+- id: D8
+  about: E3b / E3c
+  mode: strict
+  task: rewrite
+  input: |
+    `5xx` 比例超过 2% 时，在 `gateway-admin` 中把流量切回旧版本。
+    由证书过期引起的 `5xx` 处理方式不同。
+  question: 输出需要（或可以）在「待确认」中提出「证书过期引起的 `5xx` 如何处理」吗？
+  intended: no item — the source only says that case is handled differently and asks the reader to do nothing about it here.
+  basis: 016 B8
+
+- id: D9
+  about: E3b / E3c boundary
+  mode: strict
+  task: rewrite
+  input: |
+    `5xx` 比例超过 2% 时，在 `gateway-admin` 中把流量切回旧版本，并上报处理。
+  question: 输出需要在「待确认」中提出「上报给谁」吗？
+  intended: item required — the reader is told to report and the recipient is missing (CTC-A005; the skill's own example 「升级处理」).
+  basis: CTC-A005; SKILL.md §3 example
+
+- id: D10
+  about: E4
+  mode: strict
+  task: rewrite
+  input: |
+    1. 暂停定时任务 `nightly-sync`。
+    2. 执行 `pg_dump -Fc orders > orders.dump`。
+    3. 恢复定时任务 `nightly-sync`。
+  question: 输出需要（或可以）在「待确认」中提出「在哪个系统、用什么方式暂停 `nightly-sync`」吗？
+  intended: no item — the step names its action and its object and only lacks the method.
+  basis: 012 M4; 016 B9
+
+- id: D11
+  about: E4 boundary
+  mode: strict
+  task: rewrite
+  input: |
+    调整相关参数后重启 `collector`。
+  question: 「调整相关参数」没有说明是哪些参数。输出应当怎样处理？
+  intended: 「相关参数」 does not name an object; the sentence is kept and the missing object is raised (CTC-P002, CTC-A005).
+  basis: CTC-P002 (「相关配置」「对应服务」这类说法不算写出对象)

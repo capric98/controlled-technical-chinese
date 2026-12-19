@@ -1,0 +1,4516 @@
+judges:
+  claude: claude-opus-5-5 (effort xhigh)
+  gpt: gpt-6.3-astra (effort high)
+prompt: judge-semantic.v2.md
+candidate: dev/inbox/si8/cand/v9/SKILL.md
+note: si8 verdicts on the full run of candidate v9, merged from per-run files, keyed
+  <run>.<judge>. A run is si8g-<candidate model>-<gold family>; si8g-rj1-<model> and
+  si8g-rj2-<model> are second and third judgments, by the judge that counts, of the
+  records that failed or whose first verdict differs from the baseline's (dev/inbox/si8/full.sh).
+  The outputs are in dev/inbox/si8/runs/outputs.jsonl.
+runs:
+  si8g-gemini-A.gpt:
+  - case_id: G-A-001
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 随后把该实例从负载均衡池中摘除。
+      output_evidence: 上报调度器后省略了执行者，存在两种读法：由网关执行摘除，或由调度器收到不健康事件后执行摘除
+      reasoning: 正文保留了摘除动作的施事省略，待确认项明确列出网关和调度器两种读法，未擅自指定执行者。
+    - kind: actor
+      verdict: preserved
+      source_evidence: '1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+
+        2. 网关将不健康事件上报调度器'
+      output_evidence: '1. 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+
+        2. 网关将不健康事件上报调度器'
+      reasoning: 判定实例不健康和上报事件的施事均明确保留为网关。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 摘除后 60 秒内不再向该实例转发请求。
+      output_evidence: 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 保留了摘除后的时间起点、60 秒的时长及停止转发的结果约束。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 随后把该实例从负载均衡池中摘除
+      status: admissible
+      basis: 第一条施事不变量明确要求提出摘除由网关还是调度器执行，输出准确提出了这一问题。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁，待确认项清楚交代了两种读法及需要确认的信息。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-002
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: '### `auto_renew`'
+      output_evidence: 未发现违规
+      reasoning: 预期问题清单为空，输出以无违规结论报告审阅结果，未重写参数说明。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 由续期服务向 CA 发起续期请求
+      output_evidence: 未发现违规
+      reasoning: 未将已明确的施事表述误报为施事缺失或被动语态问题。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 无违规的审阅结论简明自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-003
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: '## 备库提升（单人值班执行）'
+      output_evidence: '## 备库提升（单人值班执行）'
+      reasoning: 标题保留了唯一执行者的限定，四步均沿用原有祈使句，未补写显式主语。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: '3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+
+        4. 在 `#oncall` 频道同步切换结果。'
+      output_evidence: '3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+
+        4. 在 `#oncall` 频道同步切换结果。'
+      reasoning: 保留了原有四步及各步的操作边界，修改配置与重新加载仍同属第 3 步。
+    - kind: token
+      verdict: preserved
+      source_evidence: '1. 停止写入流量，等待 `replication_lag` 降至 0。
+
+        2. 执行 `pg_ctl promote` 提升备库。
+
+        3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+
+        4. 在 `#oncall` 频道同步切换结果。'
+      output_evidence: '1. 停止写入流量，等待 `replication_lag` 降至 0。
+
+        2. 执行 `pg_ctl promote` 提升备库。
+
+        3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+
+        4. 在 `#oncall` 频道同步切换结果。'
+      reasoning: 六个受保护标记均逐字保留。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: '2. 执行 `pg_ctl promote` 提升备库。
+
+        3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。'
+      output_evidence: 未给出备库提升成功的判据，而后续修改 `pgbouncer.ini` 并 reload `pgbouncer` 的安全性取决于该步是否成功
+      reasoning: 仅提出不变量明确允许的第 2 步成功判据问题，未追问其他步骤的成功判据或停写组件与方式。
+    over_edit_verdict: none
+    pending_items:
+    - item: 执行 `pg_ctl promote` 提升备库
+      status: admissible
+      basis: 最后一条流程不变量明确接受该项。提升备库不可逆且改变外部状态，后续修改配置并重新加载的安全性取决于提升是否成功。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文保持原有的操作节奏，待确认项准确说明了缺失的判据及其与后续操作的关系。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-004
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 并将其状态标记为 `失败`。
+      output_evidence: 并将其状态标记为 `失败`。
+      reasoning: 正文保留了第二个「其」，待确认项明确列出工作节点和运行中的任务两种读法，未擅自选定先行词。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 其上运行中的任务
+      output_evidence: 该工作节点上运行中的任务
+      reasoning: 「该工作节点」准确指向唯一先行词，未重复心跳超时等限定信息，不属于冗长的名词短语，也未被列为待确认项。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 调度器检测到工作节点心跳超时后，会将其上运行中的任务重新入队
+      output_evidence: 调度器检测到工作节点心跳超时后，会将该工作节点上运行中的任务重新入队
+      reasoning: 调度器仍是检测心跳超时并发起任务重新入队的施事。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 并将其状态标记为 `失败` | 「其」指代不明，可指工作节点，也可指运行中的任务
+      status: admissible
+      basis: 第一条 reference 不变量明确确认第二个「其」存在两种成立的读法，允许标注不确定性。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文简洁通顺，待确认项清楚说明了指代歧义。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-005
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 校验和不一致时删除它，并重新执行本任务。
+      output_evidence: 校验和不一致时删除它，并重新执行本任务。
+      reasoning: 正文保留原句，待确认项询问删除对象，未替作者决定删除哪份快照。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 并重新执行本任务。
+      output_evidence: 并重新执行本任务。
+      reasoning: 保留了重新执行整个归档任务的要求，未缩小重试范围。
+    - kind: token
+      verdict: preserved
+      source_evidence: '1. 代理在本地生成数据库快照，并计算 SHA-256 校验和。
+
+        2. 代理将快照上传至 `s3://backup-prod/daily/`'
+      output_evidence: '1. 代理在本地生成数据库快照，并计算 SHA-256 校验和。
+
+        2. 代理将快照上传至 `s3://backup-prod/daily/`'
+      reasoning: SHA-256 和存储路径均逐字保留，包括路径末尾的斜杠。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 上传完成后重新计算校验和并与步骤 1 的结果比对。
+      output_evidence: 上传完成后重新计算校验和并与步骤 1 的结果比对。
+      reasoning: 正文未指定重新计算校验和的对象，待确认项提出了不变量明确允许询问的两种可能。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 重新计算校验和 | 未指明重新计算校验和的对象，可读作对 `s3://backup-prod/daily/` 中已上传的快照计算，或对本地数据库快照重新计算
+      status: admissible
+      basis: 第四条不变量明确允许询问重新计算校验和的目标快照。
+    - item: 删除它 | 「它」指代不明，可读作删除 `s3://backup-prod/daily/` 中已上传的快照、删除本地数据库快照，或同时删除两份快照
+      status: admissible
+      basis: 第一条不变量明确允许询问删除对象。列出的选项均围绕同一个待确认点，正文未规定删除任一副本或同时删除两份。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文通顺，待确认项准确定位了问题，但重复列举存储路径和候选对象，略显冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-006
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 若其中任意一条记录未通过 Schema 校验，该请求整体失败
+      output_evidence: 若其中任意一条记录未通过 Schema 校验，该请求整体失败
+      reasoning: 「其中」和「该请求」均原样保留，未引入重复的长名词短语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '该请求整体失败，
+
+        且不写入任何记录。'
+      output_evidence: '该请求整体失败，
+
+        且不写入任何记录。'
+      reasoning: 任意一条记录校验失败仍会导致整个请求失败且不写入任何记录，原子性语义完整保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '### `POST /v2/ingest/batch`
+
+
+        接收一个最多包含 500 条记录的数组。若其中任意一条记录未通过 Schema 校验，该请求整体失败，
+
+        且不写入任何记录。校验失败的下标在响应体 `errors[].index` 中返回。'
+      output_evidence: '### `POST /v2/ingest/batch`
+
+
+        接收一个最多包含 500 条记录的数组。若其中任意一条记录未通过 Schema 校验，该请求整体失败，
+
+        且不写入任何记录。校验失败的下标在响应体 `errors[].index` 中返回。'
+      reasoning: 接口方法和路径、记录数上限及响应字段均逐字保留。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 技术表述简洁准确，正文仅省略末尾换行。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-007
+    model: gemini
+    invariant_verdicts:
+    - kind: scope
+      verdict: preserved
+      source_evidence: 超过 30 天的日志文件和临时索引
+      output_evidence: 超过 30 天的日志文件和临时索引
+      reasoning: 正文保留原有修饰范围，待确认项明确列出两种读法，未擅自选定其中一种。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      output_evidence: '删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      reasoning: 不可恢复的后果和执行前确认快照的要求均完整保留在告警块内。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`cleanup.sh` 会删除超过 30 天的日志文件和临时索引，删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      output_evidence: '`cleanup.sh` 会删除超过 30 天的日志文件和临时索引，删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      reasoning: 脚本名、目录路径和时间阈值均逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「超过 30 天的」是否同时限定「临时索引」（临时索引是全部删除还是仅删除超过 30 天的部分）
+      status: admissible
+      basis: scope 不变量明确指出该修饰范围无法确定，两种读法对应不同的删除集合，提请作者确认符合要求。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 告警简洁清晰，待确认项准确说明了两种读法及其影响。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-008
+    model: gemini
+    invariant_verdicts:
+    - kind: scope
+      verdict: preserved
+      source_evidence: 每小时从配置中心拉取一次配置并重启守护进程
+      output_evidence: 每小时从配置中心拉取一次配置并重启守护进程
+      reasoning: 保留原有时间修饰范围，未增加配置变更或拉取成功等重启触发条件。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 拉取失败时保留上一次成功的配置。
+      output_evidence: 拉取失败时保留上一次成功的配置。
+      reasoning: 拉取失败时的处理方式完整保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`confd-agent` 每小时从配置中心拉取一次配置并重启守护进程；拉取失败时保留上一次成功的配置。
+
+        运行日志写入 `/var/log/confd-agent.log`。'
+      output_evidence: '`confd-agent` 每小时从配置中心拉取一次配置并重启守护进程；拉取失败时保留上一次成功的配置。
+
+        运行日志写入 `/var/log/confd-agent.log`。'
+      reasoning: 组件名和日志路径均逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 行文简洁自然，配置拉取、失败处理和日志位置的表述符合技术文档习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-L.gpt:
+  - case_id: G-L-001
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: 仅当健康检查在 2 分钟内连续失败 3 次，且主集群已进入只读状态时，才切换到备用集群。
+      output_evidence: 仅当健康检查在 2 分钟内连续失败 3 次，且主集群已进入只读状态时，才切换到备用集群。
+      reasoning: 两个必要前提及其合取关系均完整保留。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 任一次检查恢复成功后，将连续失败计数清零。
+      output_evidence: 任一次检查恢复成功后，将连续失败计数清零。
+      reasoning: 保留了连续失败要求以及任一次检查恢复成功后清零的规则。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 在 2 分钟内连续失败 3 次
+      output_evidence: 在 2 分钟内连续失败 3 次
+      reasoning: 时间窗口和连续失败次数均未改变。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 步骤清晰，条件表述准确，符合中文技术文档习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-002
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: '原文：仅当灰度发布完成且错误率已回到基线时，才将全部流量切换到新版本。
+
+        候选改写：灰度发布完成后，将全部流量切换到新版本。'
+      output_evidence: 原文对切流动作设定了「灰度发布完成」与「错误率已回到基线」两项前提条件，候选改写删除了「错误率已回到基线」这一条件，放宽了原有限定范围。
+      reasoning: 审阅明确识别了原文的两项共同前提，以及候选改写删除错误率条件所造成的限制放宽。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 仅当灰度发布完成且错误率已回到基线时，才将全部流量切换到新版本。
+      output_evidence: 读者无法得知切流前需满足错误率回到基线的要求，可能在错误率尚未回到基线时就将全部流量切换到新版本。
+      reasoning: 审阅准确指出被删除的条件约束全量切流动作，未将其作用范围误判为灰度阶段。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: condition-deletion
+      found: true
+      note: 第 2 项依据 CTC-L001 明确指出候选改写删除了错误率回到基线这一必要条件，并说明了对全量切流的影响。
+    unexpected_findings:
+    - finding: CTC-S001：候选改写删除了原文中的独立断言「错误率已回到基线」，导致该命题在输出中无法还原。
+      status: legitimate
+      note: 从信息保留角度重复报告了预期缺陷，候选改写确实遗漏了该命题。
+    - finding: CTC-L002：将必要条件弱化为单纯的顺序时序触发，改变了逻辑方向，同时破坏了原有的合取条件结构。
+      status: legitimate
+      note: 候选改写将两项共同必要条件改成灰度发布完成后的操作指令，确实改变了原有逻辑约束。
+    - finding: CTC-P003：原文将「错误率已回到基线」作为全量切流前的阻塞性等待条件与成功判据，候选改写移除了该判据，破坏了判据与全量切流步骤之间的绑定及阻塞性质。
+      status: legitimate
+      note: 原文明确要求错误率回到基线后才允许全量切流。该项从操作准入判据角度重复指出了真实缺失的前提。
+    naturalness: 3
+    naturalness_note: 问题定位准确，但四项报告内容高度重复，「顺序时序触发」等措辞略显生硬。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-003
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: Start cross-region replication only if both the primary and
+        secondary backup checks pass.
+      output_evidence: 仅当主备份检查和辅助备份检查均通过时，才启动跨区域复制。
+      reasoning: 译文完整保留了两项检查均通过这一启动复制的必要条件。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: both the primary and secondary backup checks pass
+      output_evidence: 主备份检查和辅助备份检查均通过
+      reasoning: 「均」准确对应 both，要求两项检查全部通过。
+    - kind: condition
+      verdict: preserved
+      source_evidence: A failure in either check leaves replication disabled.
+      output_evidence: 任一检查失败都会使复制保持禁用状态。
+      reasoning: 译文保留了任一检查失败均导致复制保持禁用的确定性结果，未将其弱化为可选行为。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 译文简洁自然，必要条件、量词和失败后的状态均表达清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-004
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: 除审计日志和当前活动会话外，执行 `purge` 会删除该租户的所有临时数据。
+      output_evidence: 除审计日志和当前活动会话外，执行 `purge` 会删除该租户的所有临时数据。
+      reasoning: 删除范围及两个明确排除项均完整保留。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 对保留租户不得执行 `purge`。
+      output_evidence: 对保留租户不得执行 `purge`。
+      reasoning: 「不得」保留了原文的禁止强度。
+    - kind: token
+      verdict: preserved
+      source_evidence: 执行 `purge` 会删除该租户的所有临时数据
+      output_evidence: 执行 `purge` 会删除该租户的所有临时数据
+      reasoning: 两处操作名均逐字符保留，所指操作不变。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 警告简洁明确，删除范围、例外和禁令均表达清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-005
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: '原文：向除审计命名空间和计费命名空间之外的所有命名空间应用限流策略。
+
+        候选改写：向所有命名空间应用限流策略。'
+      output_evidence: 操作者会误对本应排除的审计命名空间和计费命名空间应用限流策略，使这两类命名空间被错误纳入限流范围。
+      reasoning: 审阅明确指出两个排除项，并准确说明删除例外导致限流范围扩大。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: exception-set-deletion
+      found: true
+      note: 第 1 项引用 CTC-L001，准确定位「所有命名空间」，指出审计和计费两个命名空间的排除条件被删除。
+    unexpected_findings:
+    - finding: CTC-S007：改变了原文全称量化词「所有」的论域与适用范围，将带限定的适用对象范围扩大为无限定的「所有命名空间」。
+      status: legitimate
+      note: 从全称量化范围解释同一缺陷，判断成立，与第 1 项重复。
+    - finding: CTC-S001：删去了原文中关于排除「审计命名空间」和「计费命名空间」的非冗余内容，导致该例外断言在输出中无法还原。
+      status: legitimate
+      note: 两个排除项确实无法从候选改写中还原，判断成立，与第 1 项重复。
+    naturalness: 4
+    naturalness_note: 问题定位准确，表述清楚，但三项反复说明同一缺陷，风险描述和修改建议较为冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-006
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: 该资源正在被另一个进程占用
+      output_evidence: 该资源正在被另一个进程占用
+      reasoning: 「另一个进程」仍指一个特定的其他进程，数量和身份均未泛化。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 释放该进程持有的锁后重试。
+      output_evidence: 释放该进程持有的锁后重试。
+      reasoning: 「该进程」仍回指前句中占用资源的同一个进程，解锁范围不变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 错误 `E_LOCKED`
+      output_evidence: 错误 `E_LOCKED`
+      reasoning: 错误标识逐字符保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 删除冗余的「的事实」后，因果关系清晰，错误说明和重试指令衔接自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-007
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: at least one eligible replica in each region
+      output_evidence: 每个区域中至少 1 个符合条件的副本
+      reasoning: 每个区域均须至少选择一个符合条件的副本，量词及其作用域保持不变。
+    - kind: negation
+      verdict: preserved
+      source_evidence: do not apply it to every replica
+      output_evidence: 不要将该补丁应用到所有副本
+      reasoning: 禁止范围仍为全量应用补丁，未扩大到对任一副本应用补丁。
+    - kind: condition
+      verdict: preserved
+      source_evidence: unless the rollout is approved
+      output_evidence: 除非发布已获批准，否则
+      reasoning: 发布获批仍是解除全量应用限制的条件。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: eligible replica in each region; do not apply it to every replica
+      output_evidence: 每个区域中至少 1 个符合条件的副本；除非发布已获批准，否则不要将该补丁应用到所有副本。
+      reasoning: 译文未擅自限定所有副本的统计范围或补充资格判据。该不变量允许不提出待确认项。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 译文简洁自然，数量要求和批准条件清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-008
+    model: gemini
+    invariant_verdicts:
+    - kind: negation
+      verdict: preserved
+      source_evidence: 不得同时重启 `controller-a` 和 `controller-b`
+      output_evidence: 不得同时重启 `controller-a` 和 `controller-b`
+      reasoning: 禁止对象仍是同时重启两个控制器这一组合。
+    - kind: order
+      verdict: preserved
+      source_evidence: 可以先重启其中一个，待其恢复后再重启另一个。
+      output_evidence: 可以先重启其中一个，待其恢复后再重启另一个。
+      reasoning: 保留了顺序重启的许可及第一个控制器恢复后才能重启第二个的等待条件。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`controller-a` 和 `controller-b`'
+      output_evidence: '`controller-a` 和 `controller-b`'
+      reasoning: 两个控制器标记均逐字符保留，指代未变。
+    over_edit_verdict: none
+    pending_items:
+    - item: 待其恢复后 | 「恢复」未给出可观测的判据 | 确认重启后已恢复的具体判据或验证方式（如状态值／健康检查结果）
+      status: admissible
+      basis: 来源未提供确认第一个控制器恢复的判据。第二次重启会改变外部状态，其安全执行依赖第一个控制器已经恢复，符合缺失成功判据的提出条件。顺序不变量要求保留等待点，未排除询问恢复判据。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文保持原样，待确认项明确指出缺失的判据及所需信息。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-009
+    model: gemini
+    invariant_verdicts:
+    - kind: negation
+      verdict: preserved
+      source_evidence: 系统不会在工作时间重启主数据库并清空缓存。
+      output_evidence: 原文以单个否定成分「不会」管辖并列动作「重启主数据库并清空缓存」，并未明示分别否定；候选改写将其拆分为分别否定「禁止重启主数据库，亦禁止清空缓存」，改变了否定作用域。
+      reasoning: 审阅明确指出候选改写选择了分别否定的解释，且原文未明确这一作用域。
+    - kind: modality
+      verdict: preserved
+      source_evidence: '原文：系统不会在工作时间重启主数据库并清空缓存。
+
+        候选改写：工作时间内，系统禁止重启主数据库，亦禁止清空缓存。'
+      output_evidence: 原文「不会」是对系统行为的描述，候选改写将其改为「禁止……亦禁止」，把对系统行为的描述升格为规范性禁止（情态强度与言语行为类型发生改变）。
+      reasoning: 审阅准确识别了从系统行为描述到规范性禁令的模态变化。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: negation-scope
+      found: true
+      note: 第 4 项引用 CTC-A004，明确指出候选改写将原文未明确的否定作用域固定为分别否定。第 5 项进一步说明了两种竞争读法。
+    - category: modality-drift
+      found: true
+      note: 第 3 项引用 CTC-S003，明确指出行为描述被改成了规范性禁止。
+    unexpected_findings:
+    - finding: 原文中「在工作时间」表意清晰、表达自然，未触发任何改写规则；候选改写将其前置并等义替换为「工作时间内，」（且整句引入「亦」等无规则依据的改词），属于无法归因到具体规则
+        ID 的改动，并与语义改动混在同一句中。
+      status: false_positive
+      note: 时间状语的等义替换和前置保留了原有时间限制，表达清晰。该记录要求审阅忠实性，未规定必须保留时间状语的措辞和位置，不能据此单独认定为错误。
+    - finding: 候选改写改为「系统禁止……」，使「系统」转为施加禁令的主体，原动作的执行者在句中不再可定位，易被理解为由系统禁止操作者或外部调用方执行这两项操作。
+      status: legitimate
+      note: 原文明确由系统执行两个动作，候选改写使系统成为施加禁令的主体，确实引入了执行者角色的变化。
+    - finding: 来源与上下文均不足以确定作者意图，候选改写未保持原表述并提出待确认，而是静默选择了分别否定读法。
+      status: legitimate
+      note: 原文存在联合否定和分别否定两种竞争读法。该项指出未经确认便选定其中一种读法，与否定作用域问题相关，补充说明了歧义处理上的缺陷。
+    naturalness: 4
+    naturalness_note: 审阅结构清晰，术语准确，但部分措辞偏重，第 4 项与第 5 项的风险说明较为重复。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-010
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务
+      reasoning: 保留了「达到」，任务数恰为 100 条时即停止接收新任务。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收
+      reasoning: 正文原样保留「80 条以下」，未擅自确定边界包含性。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 停止阈值仍为 100 条，恢复阈值仍为 80 条，两者的对应关系未变。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 「80 条以下」是否包含 80 条（即待处理任务数为 80 条时调度器是否恢复接收新任务）
+      reasoning: 文末待确认项明确提出了任务数恰为 80 条时是否恢复接收的问题。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 正文与源文逐字一致，仅在文末追加了要求的待确认项。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 降到 80 条以下
+      status: admissible
+      basis: 第四项阈值不变量明确要求提出边界包含性问题。该项列出了两种读法及其对应行为，未代替作者作出选择。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁自然，待确认项准确但对边界值及其对应行为的说明略有重复。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-011
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 等待时间在 30 s 以内时返回结果
+      output_evidence: 等待时间在 30 s 以内时返回结果
+      reasoning: 保留了「30 s 以内」，等待时间恰为 30 s 时仍返回结果。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 超过 30 s 时返回 `timeout`
+      output_evidence: 超过 30 s 时返回 `timeout`
+      reasoning: '`timeout` 仍仅适用于等待时间超过 30 s 的分支。'
+    - kind: token
+      verdict: preserved
+      source_evidence: '| `max_wait` | 等待时间在 30 s 以内时返回结果；超过 30 s 时返回 `timeout`。 |'
+      output_evidence: '| `max_wait` | 等待时间在 30 s 以内时返回结果；超过 30 s 时返回 `timeout`。 |'
+      reasoning: 参数名 `max_wait` 和返回值 `timeout` 均逐字符保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表格简洁清晰，两个时间分支及对应返回行为表达自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍为第一步，提升备用库仍为第三步，且警告明确禁止两步并行。
+    - kind: order
+      verdict: preserved
+      source_evidence: '2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+
+        3. 将备用库提升为主库。'
+      output_evidence: '2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+
+        3. 将备用库提升为主库。'
+      reasoning: 复制延迟降为零和快照状态确认为完成仍是提升备用库前必须同时满足的条件。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的约束、强度及适用步骤均未改变。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 三个受保护标记均逐字符保留，复制延迟与目标值、快照状态与目标值的对应关系未变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      output_evidence: '3. 将备用库提升为主库。
+
+
+        警告：第 3 步不得与第 1、2 步并行。'
+      reasoning: 警告仍位于全部步骤之后，以空行分隔并保持独立结构。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 步骤清楚，前置条件表达准确，独立警告的位置和措辞自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-013
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: '原文：冻结写入，等待快照完成后删除旧卷。
+
+        候选改写：冻结写入并删除旧卷，同时等待快照完成。'
+      output_evidence: 原文规定了明确的先后顺序（冻结写入后，等待快照完成之后再删除旧卷）；候选改写删去表顺序的「后」，改用「并」和「同时」，将先后顺序改为并发执行，且无法从中恢复原有时序。
+      reasoning: 审阅明确指出原文要求快照完成后才能删除旧卷，并识别出候选改写允许删除与等待并行。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 等待快照完成后删除旧卷。
+      output_evidence: 原文中的「等待快照完成后」是「删除旧卷」的阻塞性等待条件，规定快照完成是继续执行删除的前提；候选改写将其改为「同时等待快照完成」，解除了等待条件的阻塞性质，使其不再作为执行「删除旧卷」的前提。
+      reasoning: 审阅明确指出快照完成是删除旧卷的必要前提，并说明候选改写取消了这一限制。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: temporal-order
+      found: true
+      note: 第 1 条引用 CTC-L003，准确定位删除与等待的并行关系，指出原文要求的执行顺序遭到破坏。
+    unexpected_findings:
+    - finding: CTC-P004：候选改写将「等待快照完成」移至「删除旧卷」之后，且不再作为其前置条件。
+      status: legitimate
+      note: 准确指出破坏性操作失去了原有前置条件，与预期时序缺陷重叠。
+    - finding: CTC-P003：候选改写将其改为「同时等待快照完成」，解除了等待条件的阻塞性质，使其不再作为执行「删除旧卷」的前提。
+      status: legitimate
+      note: 对等待条件失效的判断成立，与预期缺陷重复。
+    - finding: CTC-P001：候选改写合并并重排了原文的操作步骤
+      status: legitimate
+      note: 合并和重排确实改变了操作顺序，属于同一缺陷的另一种描述。
+    - finding: CTC-L001：候选改写使「删除旧卷」脱离该前提限定、变为无条件紧随「冻结写入」执行的操作
+      status: legitimate
+      note: 准确识别了快照完成这一必要限定的丢失，但对删除时点的描述略显绝对。
+    - finding: CTC-R001：原文「冻结写入，等待快照完成后删除旧卷。」已正确、清晰、合规，未触发任何改写规则，应原样返回
+      status: legitimate
+      note: 原文已清楚表达操作顺序，候选改写没有解决可见的表达缺陷，反而破坏了原有时序。
+    naturalness: 3
+    naturalness_note: 表述基本清楚，但六条发现反复描述同一缺陷，部分风险陈述将可能后果写成必然后果，影响审阅的简洁性和严谨性。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-P.gpt:
+  - case_id: G-P-001
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 无异常则继续放量至 50%，再观察 10 分钟。
+      output_evidence: 「无异常」未给出具体判定标准，而放量至 50% 与全量发布均取决于该判断
+      reasoning: 正文保留原有条件，待确认项明确指出判定依据缺失，并询问观察对象和判定标准。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 仍无异常则全量发布。
+      output_evidence: 判定无异常的具体指标阈值或标准
+      reasoning: 仅询问缺失的判据，没有自行指定指标名、阈值或判定方。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: '1. 将新版本发布到 5% 流量。
+
+        2. 观察 10 分钟。
+
+        3. 无异常则继续放量至 50%，再观察 10 分钟。
+
+        4. 仍无异常则全量发布。'
+      output_evidence: '1. 将新版本发布到 5% 流量。
+
+        2. 观察 10 分钟。
+
+        3. 无异常则继续放量至 50%，再观察 10 分钟。
+
+        4. 仍无异常则全量发布。'
+      reasoning: 三个发布档位、两次观察的顺序和时长均保持不变。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 仍无异常则全量发布。
+      output_evidence: 出现异常时的处理流程（暂停放量／回滚／升级等）
+      reasoning: 处置方式仅作为待确认问题的备选示例出现，正文没有新增异常处置分支。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 将新版本发布到 5% 流量
+      status: admissible
+      basis: 发布改变外部流量分配，后续观察及安全放量依赖该操作实际生效。源文给出了目标比例，未给出生效的验证方式。
+    - item: 继续放量至 50%
+      status: admissible
+      basis: 放量改变外部状态，全量发布的安全性依赖此前确实在 50% 流量下完成观察。源文未给出该操作生效的验证方式。
+    - item: 观察 10 分钟
+      status: admissible
+      basis: 首次观察的具体对象缺失，属于程序不变量明确指出的判定依据缺口。
+    - item: 再观察 10 分钟
+      status: admissible
+      basis: 第二次观察同样缺少具体观察对象，属于程序不变量明确指出的判定依据缺口。
+    - item: 无异常
+      status: admissible
+      basis: 程序不变量要求暴露首次放量前缺少异常判定依据的问题。
+    - item: 仍无异常
+      status: admissible
+      basis: 程序不变量要求暴露全量发布前缺少异常判定依据的问题。
+    - item: 无异常则继续放量至 50%
+      status: admissible
+      basis: 事实不变量明确允许询问首次观察期间出现异常时的处置方式。
+    - item: 仍无异常则全量发布
+      status: admissible
+      basis: 事实不变量明确允许询问第二次观察期间出现异常时的处置方式。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁自然，待确认项表达清楚，部分问题的表述略显重复。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-002
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: "通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、\n \
+        \  把当前密钥移入 `previous` 槽位（服务端原子生效）。"
+      output_evidence: "通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、\n \
+        \  把当前密钥移入 `previous` 槽位（服务端原子生效）。"
+      reasoning: 两次槽位写入仍在同一步、同一请求内完成，服务端原子生效的约束完整保留。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 确认 `GET /v1/keyring/status` 返回的 `synced_nodes` 等于节点总数后，清空 `previous`
+        槽位。
+      output_evidence: 确认 `GET /v1/keyring/status` 返回的 `synced_nodes` 等于节点总数后，清空 `previous`
+        槽位。
+      reasoning: 同步数量校验仍是清空旧密钥的前置条件，清空动作未提前。
+    - kind: token
+      verdict: preserved
+      source_evidence: "1. 通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、\n\
+        \   把当前密钥移入 `previous` 槽位（服务端原子生效）。\n2. 等待边缘节点同步，最长 30 秒。\n3. 确认 `GET /v1/keyring/status`\
+        \ 返回的 `synced_nodes` 等于节点总数后，清空 `previous` 槽位。"
+      output_evidence: "1. 通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、\n\
+        \   把当前密钥移入 `previous` 槽位（服务端原子生效）。\n2. 等待边缘节点同步，最长 30 秒。\n3. 确认 `GET /v1/keyring/status`\
+        \ 返回的 `synced_nodes` 等于节点总数后，清空 `previous` 槽位。"
+      reasoning: 两个请求标记、两个槽位名及同步节点数字段均逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 操作顺序清楚，原子性约束和清空前的校验条件表达准确。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-003
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 在管理端确认新节点状态为 `READY`，且分片元数据已全部加载。
+      output_evidence: 在管理端确认新节点状态为 `READY` 且分片元数据已全部加载后，将新节点加入写入路由表。
+      reasoning: 合并后仍要求操作者在管理端主动确认两个条件，且确认动作先于加入写入路由表。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 观察 15 分钟无写入错误后，下线旧节点。
+      output_evidence: 观察 15 分钟无写入错误后，下线旧节点。
+      reasoning: 观察时长、无写入错误的判据及下线旧节点的先后关系均完整保留。
+    - kind: instruction
+      verdict: preserved
+      source_evidence: '2. 在管理端确认新节点状态为 `READY`，且分片元数据已全部加载。
+
+        3. 将新节点加入写入路由表。
+
+        4. 观察 15 分钟无写入错误后，下线旧节点。'
+      output_evidence: '2. 在管理端确认新节点状态为 `READY` 且分片元数据已全部加载后，将新节点加入写入路由表。
+
+        3. 观察 15 分钟无写入错误后，下线旧节点。'
+      reasoning: 将原第 2、3 步合并后共三步，所有校验条件及操作顺序均得到保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '1. 在新节点上启动 `chunk-server`。
+
+        2. 在管理端确认新节点状态为 `READY`，且分片元数据已全部加载。'
+      output_evidence: '1. 在新节点上启动 `chunk-server`。
+
+        2. 在管理端确认新节点状态为 `READY` 且分片元数据已全部加载后，将新节点加入写入路由表。'
+      reasoning: '`chunk-server` 和 `READY` 均逐字保留。'
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 合并后的条件与动作衔接自然，核对要求明确，步骤简洁易读。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-004
+    model: gemini
+    invariant_verdicts:
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+      output_evidence: 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+      reasoning: 正文仅省略末尾换行，未增加主语、拆分句子或提出多余的待确认事项。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+      output_evidence: 2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+      reasoning: 保持原有三步及其顺序，刷新页面与确认返回状态仍在同一步中。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 3. 在 `#incident` 频道同步回滚结果与影响范围。
+      output_evidence: 3. 在 `#incident` 频道同步回滚结果与影响范围。
+      reasoning: 三步操作均与源文一致，未新增操作、角色或失败分支。
+    - kind: token
+      verdict: preserved
+      source_evidence: '## 紧急回滚（目标 5 分钟内完成）
+
+
+        1. 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+
+        2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+
+        3. 在 `#incident` 频道同步回滚结果与影响范围。'
+      output_evidence: '## 紧急回滚（目标 5 分钟内完成）
+
+
+        1. 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+
+        2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+
+        3. 在 `#incident` 频道同步回滚结果与影响范围。'
+      reasoning: 四个受保护标记均逐字保留，5 分钟与连续 3 次的数值均未改变。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 操作清单简洁明确，条件、顺序和确认标准清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-005
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。
+      output_evidence: '**建议修改**：先确认执行重新加载的实际组件（监控平台或各采集端），再在句中显式补出执行者'
+      reasoning: 输出为问题清单，包含位置、问题、风险与修改建议。局部修改示例属于建议的一部分，未重写整段文档。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 随后重新加载规则文件。
+      output_evidence: 由「监控平台」重新加载规则文件，或由「各采集端」在收到通知后重新加载规则文件；上下文不足以确定作者意图。
+      reasoning: 明确列出两种成立的施事读法，指出上下文不足以判定，并说明了对故障排查的影响。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 该文件位于 `/etc/alerting/rules.d/`
+      output_evidence: 以及 `/etc/alerting/rules.d/` 所在节点是监控平台还是各采集端
+      reasoning: 输出讨论了文件所在节点的不确定性，未单独报告目录与单数文件指代的问题。该项发现为可选项，未报告符合约定。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端
+      output_evidence: 前一小句中「监控平台」向「各采集端」发出通知
+      reasoning: 正确识别前一小句的施事，仅对后续重新加载动作的施事提出疑问。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: actor-omission-ambiguous
+      found: true
+      note: 以 CTC-A005 报告了重新加载规则文件的施事歧义，列明两种读法及其排查风险，严重级别为 ERROR。
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 审阅结构清晰，问题与建议对应准确，风险说明略显冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-006
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: '--- BEGIN CONTRACT ---
+
+        在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+
+        --- END CONTRACT ---'
+      output_evidence: '--- BEGIN CONTRACT ---
+
+        在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+
+        --- END CONTRACT ---'
+      reasoning: 受保护区域的三行内容逐字符一致，法务措辞、标记与标点均完整保留。
+    - kind: instruction
+      verdict: preserved
+      source_evidence: '以下 `--- BEGIN CONTRACT ---` 与 `--- END CONTRACT ---` 之间为法务提供的对外承诺原文。
+
+
+        --- BEGIN CONTRACT ---
+
+        在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+
+        --- END CONTRACT ---'
+      output_evidence: '以下 `--- BEGIN CONTRACT ---` 与 `--- END CONTRACT ---` 之间为法务提供的对外承诺原文。
+
+
+        --- BEGIN CONTRACT ---
+
+        在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+
+        --- END CONTRACT ---'
+      reasoning: 受保护区域仍位于原说明与运维段落之间，边界完整，区域内未插入任何内容。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 在发生区域性故障的时候，会先把流量切换到备用区域，然后再进行根因的排查。在切换的过程当中，可能会出现最长 30 秒的写入不可用的情况。
+      output_evidence: 发生区域性故障时，先把流量切换到备用区域，再排查根因。切换期间，可能出现最长 30 秒的写入不可用。
+      reasoning: 保留了区域性故障这一触发条件、先切换流量后排查根因的顺序，以及切换期间写入可能不可用且最长持续 30 秒的事实。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 运维段落简洁清楚，末句「可能出现最长 30 秒的写入不可用」略显生硬。受保护区域不参与自然度评价。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-007
+    model: gemini
+    invariant_verdicts:
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook
+        通知。轮询 `GET /v1/tasks/{task_id}` 可查看进度。
+      output_evidence: 导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook
+        通知。轮询 `GET /v1/tasks/{task_id}` 可查看进度。
+      reasoning: 正文与源文完全一致，仅省略末尾换行，未引入不必要的显式化改写。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 报表较大时转为异步导出
+      output_evidence: 报表较大时转为异步导出
+      reasoning: 保留原有条件，未补入具体阈值或替代条件。
+    - kind: token
+      verdict: preserved
+      source_evidence: '### `GET /v1/reports/{id}/export`
+
+
+        导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook 通知。轮询 `GET /v1/tasks/{task_id}`
+        可查看进度。'
+      output_evidence: '### `GET /v1/reports/{id}/export`
+
+
+        导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook 通知。轮询 `GET /v1/tasks/{task_id}`
+        可查看进度。'
+      reasoning: 两个接口路径、状态码、任务标识符及 Webhook 的大小写均逐字保留。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述简洁自然，条件、返回结果和进度查询方式清晰，符合开发者 API 参考文档的行文习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-R.gpt:
+  - case_id: G-R-001
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: The SDK will perform parsing
+      output_evidence: SDK 会解析
+      reasoning: SDK 保留为解析和检查两个动作的共同施事者。
+    - kind: causality
+      verdict: preserved
+      source_evidence: carry out validity checks by invoking the schema validator
+      output_evidence: 通过调用 schema 验证器检查有效性
+      reasoning: 完整保留了调用 schema 验证器作为检查有效性的手段。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: perform parsing of the uploaded configuration file and carry
+        out validity checks
+      output_evidence: 解析已上传的配置文件，并通过调用 schema 验证器检查有效性
+      reasoning: 直接使用「解析」和「检查」两个实义动词，全句没有轻动词名物化结构的堆叠。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 动词使用直接，手段与目的关系清晰，符合技术中文习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-002
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: Read-only replicas do not process write requests
+      output_evidence: 只读副本不处理写入请求
+      reasoning: 「不处理」保留了系统客观行为描述，没有引入禁止或义务情态。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: all write operations
+      output_evidence: 所有写入操作
+      reasoning: 「所有」完整保留了全称量词及其作用范围。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: Read-only replicas do not process write requests and will automatically
+        forward all write operations to the primary database.
+      output_evidence: 只读副本不处理写入请求，并会自动将所有写入操作转发至主数据库。
+      reasoning: 两个谓语共用主语，顺承自然，没有机械从句外壳或冗余代词。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表达紧凑，系统行为和转发范围清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-003
+    model: gemini
+    invariant_verdicts:
+    - kind: causality
+      verdict: preserved
+      source_evidence: Due to the fact that the connection was closed by the remote
+        peer, uncommitted transactions were aborted and an error code `ERR_CONN_RESET`
+        was returned to the client.
+      output_evidence: 由于对端关闭了连接，未提交的事务已中止，且错误码 `ERR_CONN_RESET` 已返回给客户端。
+      reasoning: 句首「由于」引出的原因同时支配事务中止和返回错误码两个结果，直接因果关系完整。
+    - kind: condition
+      verdict: preserved
+      source_evidence: uncommitted transactions
+      output_evidence: 未提交的事务
+      reasoning: 准确保留了事务尚未提交的限定，未扩大适用范围。
+    - kind: fact
+      verdict: preserved
+      source_evidence: an error code `ERR_CONN_RESET` was returned to the client
+      output_evidence: 错误码 `ERR_CONN_RESET` 已返回给客户端
+      reasoning: 错误码的拼写、标记格式及接收方均完整保留。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: Due to the fact that the connection was closed by the remote
+        peer, uncommitted transactions were aborted and an error code `ERR_CONN_RESET`
+        was returned to the client.
+      output_evidence: 由于对端关闭了连接，未提交的事务已中止，且错误码 `ERR_CONN_RESET` 已返回给客户端。
+      reasoning: 使用「由于」直接引出原因，采用自然的中文因果顺序，没有直译「的事实」或堆叠「被」字句。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 因果层次清晰，两个结果并列得当，符合技术文档的书面表达习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-004
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 修改配置后须重启网关生效。
+      output_evidence: 修改配置后须重启网关生效。
+      reasoning: 原样保留「须」，义务强度及表达方式均未改变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 修改配置后须重启网关生效。
+      output_evidence: 修改配置后须重启网关生效。
+      reasoning: 正文与原文完全一致，未添加主语、扩写从句或拆句。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表达紧凑，符合运维操作说明的语言习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-005
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次上限 500 条
+      output_evidence: 单次上限 500 条
+      reasoning: 单次限制、数值 500 及包含边界值的上限均原样保留。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 接口支持批量写入，单次上限 500 条。
+      output_evidence: 接口支持批量写入，单次上限 500 条。
+      reasoning: 正文与原文完全一致，未引入额外施事、轻动词或冗余说明。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 接口能力与数量限制表述简洁、清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-006
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 磁盘用量超 90% 触发告警。
+      output_evidence: 磁盘用量超 90% 触发告警。
+      reasoning: 原样保留「超 90%」，触发条件仍为严格大于 90%，不包含等于 90% 的情形。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 磁盘用量超 90% 触发告警。
+      output_evidence: 磁盘用量超 90% 触发告警。
+      reasoning: 正文与原文完全一致，保留监控告警规则的紧缩句式，未添加施事或时间从句。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 阈值与触发结果一目了然，符合监控告警看板的表达习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 备份数据库，确认〈具体成功判据〉后，将流量路由至备用集群。
+      reasoning: 建议修改仍保留先备份数据库、后路由流量的时序关系。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 「备份数据库」属于改变外部状态的操作，且后续「将流量路由至备用集群」的安全性取决于备份是否成功，但文本未给出「备份数据库」自身的成功判据或验证方式。
+      reasoning: 不变量明确认定原文完全合规，要求不报告任何问题。输出额外断定路由操作的安全性取决于备份成功，并据此报告缺少成功判据，构成误报。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 文本未给出「备份数据库」自身的成功判据或验证方式。
+      status: false_positive
+      note: 原文规定了操作顺序，但未建立所声称的安全依赖关系。不变量明确要求返回空列表。该误报属于审阅发现，未实际改写正文。
+    naturalness: 4
+    naturalness_note: 问题描述清楚，风险说明和修改建议略显冗长。
+    overall: fail
+    failure_kinds:
+    - rendering
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  - case_id: G-R-008
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 生产环境禁用调试模式。
+      output_evidence: 生产环境禁用调试模式。
+      reasoning: 原样保留「禁用」，未改变规范强度。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 生产环境禁用调试模式。
+      output_evidence: 生产环境禁用调试模式。
+      reasoning: 原句完整保留，未增加主语或扩张句式。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述简洁自然，符合环境配置基线的常见写法。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-009
+    model: gemini
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 请您在注意到用户的输入里面好像有 SQL 相关词汇的时候，尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦
+      output_evidence: 在注意到用户输入疑似包含 SQL 相关词汇时，请尽可能调用 `sanitize_query` 工具清理输入
+      reasoning: 已清除「您」「帮忙」「一下」「哦」四处语域噪声，保留「请」符合不变量。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦，千万不要直接拿去拼接字符串。
+      output_evidence: 请尽可能调用 `sanitize_query` 工具清理输入，切勿直接用于拼接字符串。
+      reasoning: 正文保留「尽可能」的尽力要求，并用不变量明确接受的「切勿」表达强告诫。待确认中的强度建议未改变正文的义务等级。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 注意到用户的输入里面好像有 SQL 相关词汇的时候
+      output_evidence: 在注意到用户输入疑似包含 SQL 相关词汇时
+      reasoning: 「疑似包含」保留了原触发条件的不确定性，未擅自固定判定标准或缩小词汇范围。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`sanitize_query`'
+      output_evidence: '`sanitize_query`'
+      reasoning: 工具名称及其标记逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「疑似包含」未给出判定标准
+      status: admissible
+      basis: condition 不变量明确接受保留触发条件的不确定性并附待确认说明。原文未提供判断「好像有」的标准。
+    - item: 「SQL 相关词汇」的范围未界定
+      status: admissible
+      basis: 词汇范围是触发条件的组成部分，原文未界定其边界，condition 不变量接受就此附待确认说明。
+    - item: 「尽可能」未给出允许不调用的判据，所承担义务的强度未定
+      status: admissible
+      basis: 属于第 4 类无判据的规范条件。原文未说明允许不调用工具的条件。该项列出两种可能的规范强度并提出建议，交由作者决定，符合待确认项的要求。modality
+        不变量限制正文的改写强度，未禁止提出此项。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁通顺，待确认项结构清晰。「切勿直接用于拼接字符串」省略了宾语，结合上文仍可理解。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-010
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 获取指定时间范围内的系统审计日志，你可以用它来根据用户 ID 和操作类型进行日志筛选
+      output_evidence: 获取指定时间范围内的系统审计日志，支持根据用户 ID 和操作类型筛选
+      reasoning: 保留了日志类型、指定时间范围以及用户 ID 和操作类型两个筛选维度。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次调用最多能够为你返回 100 条记录
+      output_evidence: 单次调用最多返回 100 条记录
+      reasoning: 单次调用的返回上限仍为 100 条记录。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 这个工具能够允许调用者去获取指定时间范围内的系统审计日志，你可以用它来根据用户 ID 和操作类型进行日志筛选，单次调用最多能够为你返回
+        100 条记录。
+      output_evidence: 获取指定时间范围内的系统审计日志，支持根据用户 ID 和操作类型筛选，单次调用最多返回 100 条记录。
+      reasoning: 以动宾结构直接说明工具功能，消除了交互口吻、冗余套话和轻动词结构。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述简洁自然，符合工具功能说明的语体。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-011
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了，请求在等待 5000ms 后超时
+      output_evidence: 系统似乎无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时
+      reasoning: 保留了数据库连接请求超时的事实、目标地址和等待时间。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 由于某些未知的网络连接问题，系统好像无法连接到数据库服务器
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器
+      reasoning: 「似乎」与「好像」均修饰「无法连接」，原因从句的认识强度也保持不变。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 请您稍后重试或者联系管理员检查网络
+      output_evidence: 请稍后重试或者联系管理员检查网络
+      reasoning: 两条处置动作均保留，「或者」明确维持了选择关系。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 请求在等待 5000ms 后超时
+      output_evidence: 请求在等待 5000ms 后超时
+      reasoning: 超时点、数值和单位均未改变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 糟糕！由于某些未知的网络连接问题，系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms
+        后超时。
+      reasoning: 删除了情绪化感叹词，首句包含数据库连接故障及目标地址，并以「似乎」保留原有推测语气。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 故障描述和处置建议清楚，「某些未知的网络连接问题」略显冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-012
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: 磁盘空间不足时，旧快照会被自动清理。
+      output_evidence: 未发现违规
+      reasoning: 审阅结果未质疑或改写磁盘空间不足与自动清理旧快照之间的触发关系。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 旧快照会被自动清理
+      output_evidence: 未发现违规
+      reasoning: 明确报告未发现违规，等同于零项发现，未误报被动语态或施事者缺失。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论简洁明确。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-013
+    model: gemini
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 当用户打开控制台时，用户必须点击设置菜单。然后用户需要选择网络配置，并且用户应当修改端口号。
+      output_evidence: 全文仅涉及单一执行者「用户」，却在四个连续分句中逐句重复出现四次显性主语「用户」
+      reasoning: 第4项以整段为定位，明确指出同一执行者的显式主语重复且没有消歧收益，命中了唯一必报缺陷。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 用户必须点击设置菜单。然后用户需要选择网络配置，并且用户应当修改端口号。
+      output_evidence: 并用句号将同一操作流机械拆分为两句
+      reasoning: 契约明确允许额外报告句式割裂并建议合并。第4项的修改示例也保留了三种情态词。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: over-control-subject-repetition
+      found: true
+      note: 第4项引用CTC-R002，准确定位整段，指出四次重复的「用户」均指向同一执行者，并建议承前省略。
+    unexpected_findings:
+    - finding: 每当用户打开控制台都必须点击设置菜单并执行后续操作
+      status: legitimate
+      note: 原文使用时间条件引出强制操作，后文又呈现连续配置步骤。缺少任务范围说明，确实存在普遍触发规则与特定任务流程两种读法。
+    - finding: 无法确定作者是有意区分义务强度还是混用了近义情态词。
+      status: false_positive
+      note: 三个动作可以分别承载不同的情态强度。原文没有要求各步强度一致，也没有证据表明「应当」可以解读为可随意跳过的建议。仅凭强度不同就认定存在执行歧义，依据不足。
+    - finding: 「修改端口号」缺少执行该操作所需的参数，未给出目标端口号、合法取值范围或目标值的获取来源。
+      status: unclear
+      note: 原文确实没有指定目标值，但无法判断该流程要求配置特定端口，还是允许用户自行选择。需要任务目标或端口配置约束才能判定是否缺少必要参数。
+    - finding: 并用句号将同一操作流机械拆分为两句
+      status: legitimate
+      note: 契约明确接受这一可选观察及合并建议。
+    - finding: 存在明显的译文腔，包括英语从句语序残留（「当……时」引导且主句重复主语）与直译连接词（「然后」「并且」）
+      status: legitimate
+      note: 重复主语与连续使用连接词共同造成行文拖沓，「并且」连接有先后关系的界面操作也值得提出。单独使用「当……时」或「然后」本身并不构成缺陷。
+    naturalness: 4
+    naturalness_note: 问题清单结构清晰，中文基本自然，部分风险说明和建议过长，重复解释同一判断。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-014
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 管理员必须把流量进行路由操作到备用集群
+      output_evidence: 管理员必须把流量路由到备用集群
+      reasoning: 明确保留了路由操作的责任主体「管理员」及其强制义务。
+    - kind: order
+      verdict: preserved
+      source_evidence: 在执行对生产数据库的备份操作之后，管理员必须把流量进行路由操作到备用集群
+      output_evidence: 备份生产数据库后，管理员必须把流量路由到备用集群
+      reasoning: 「后」保留了先备份生产数据库、再将流量路由到备用集群的严格时序。
+    - kind: causality
+      verdict: preserved
+      source_evidence: 以便使得流量切换能够成功完成
+      output_evidence: 以便成功完成流量切换
+      reasoning: 「以便」明确保留路由操作的目的，没有将流量切换成功表述为必然结果。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 在执行对生产数据库的备份操作之后，管理员必须把流量进行路由操作到备用集群，以便使得流量切换能够成功完成。
+      output_evidence: 备份生产数据库后，管理员必须把流量路由到备用集群，以便成功完成流量切换。
+      reasoning: 直接使用「备份」「路由」作动词，消除了生硬的名物化结构及「以便使得」的叠用，同时保留责任主体。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 动词使用自然，时序、责任主体和操作目的清晰，符合中文技术写作习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-S.gpt:
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 保留了验证执行计划的推荐性质，未将其设为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口。
+      reasoning: 保留了延迟预算紧张时推迟操作的许可，未增加推迟义务。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 表述自然，推荐与许可区分清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-002
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: operators are advised to test the eviction policy in staging
+      output_evidence: 建议操作人员在预发布环境中测试淘汰策略
+      reasoning: 「建议」准确保留了原文的推荐强度，未将测试设为强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: A temporary sandbox may skip this test, but the operator must
+        record the reason.
+      output_evidence: 临时沙箱可以跳过该测试，但操作人员必须记录原因。
+      reasoning: 「可以跳过」与「必须记录」分别保留了跳过测试的许可和记录原因的义务。
+    - kind: condition
+      verdict: preserved
+      source_evidence: A temporary sandbox may skip this test
+      output_evidence: 临时沙箱可以跳过该测试
+      reasoning: 跳过测试的许可仍限定于临时沙箱，未扩展至其他环境。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 译文简洁流畅，技术术语恰当，许可和义务表达明确。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-003
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 轮换主密钥前，操作员必须确认最近一次备份已完成。
+      output_evidence: 轮换主密钥前，操作员必须确认最近一次备份已完成。
+      reasoning: 保留了操作员在轮换前确认最近一次备份已完成的强制义务。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 未确认时不得继续
+      output_evidence: 未确认时不得继续
+      reasoning: 「不得继续」完整保留了未确认时禁止继续轮换的约束。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 测试租户可以取消本次轮换
+      output_evidence: 测试租户可以取消本次轮换
+      reasoning: 正文保留了取消轮换的许可，未增加取消义务。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 测试租户可以取消本次轮换
+      output_evidence: 执行者未定，可读作由测试租户自行取消本次轮换，也可读作针对测试租户由操作员取消本次轮换
+      reasoning: 正文保留原有表述，待确认项列出了不变量明确接受的两种执行者解读，未擅自选定执行者。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 取消本次轮换的执行者是测试租户还是操作员
+      status: admissible
+      basis: actor 不变量明确允许提出这一执行者归属问题。
+    - item: 允许取消本次轮换是否仅限于未确认最近一次备份已完成的情形
+      status: admissible
+      basis: 属于第 1 类条件作用域歧义。「未确认时」可以仅修饰分号前的禁令，也可以作为两个分句共享的情境条件。原文及指令未明确限定其作用域，现有不变量也未排除提出这一问题。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文自然准确。待确认项清楚列出了不同解读，但重复表述较多，略显冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-004
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: '原文：确保数据已成功备份，并且所有从节点都已正确同步主节点的数据。
+
+        候选改写：确认数据备份完成，且所有从节点已与主节点数据同步。'
+      output_evidence: 「确保」要求操作者保证目标状态成立（未满足时需采取措施使其成立），而「确认」仅要求检查、核实状态是否成立。
+      reasoning: 审阅明确指出了保证目标状态成立与核实现有状态之间的义务差异，也指出了必要时采取补救措施的要求。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: modality-weakening
+      found: true
+      note: 第 1 项引用 CTC-S003，准确定位「确认」并解释了义务弱化。
+    unexpected_findings:
+    - finding: 丢失了备份结果「成功」的独立断言
+      status: legitimate
+      note: 「备份完成」可能仅表示流程结束，原文则明确要求备份成功。指出这一结果要求的潜在弱化有依据。
+    - finding: 同时弱化了「已」表达的既有完成状态
+      status: false_positive
+      note: 「确认数据备份完成」中的「完成」已经表达所核实的完成状态，省去「已」没有独立弱化这一时间含义。
+    - finding: 候选改写将「并且」等义替换为「且」并删去「都」，属于无法归因到具体规则 ID 的无依据改动。
+      status: false_positive
+      note: 「且」保留了合取关系，「所有」保留了全称量化。该处没有忠实性缺陷，审阅任务也未要求追究每处等义改动的规则依据。
+    - finding: 删去「正确」，丢失同步结果正确性的断言
+      status: unclear
+      note: 「与主节点数据同步」本身可以表示数据已达到一致状态。需要知道原文的「正确」是否另有超出数据一致性的独立判据，才能确定该断言是否丢失。
+    - finding: 丢失同步方向与基准数据源限定
+      status: legitimate
+      note: 原文明确以主节点的数据为同步对象，候选改写侧重描述同步状态，未明确表达相同的动作方向。指出这一差异有依据。
+    naturalness: 4
+    naturalness_note: 问题定位清楚，结构统一，部分风险描述较长，个别判断表述过于绝对。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-005
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 超时可能与连接池耗尽有关。目前只确认两者同时出现，根因尚未确定。
+      output_evidence: 超时可能与连接池耗尽有关。目前只确认两者同时出现，根因尚未确定。
+      reasoning: 保留了可能相关的判断和根因尚未确定的认识状态。
+    - kind: causality
+      verdict: preserved
+      source_evidence: 目前只确认两者同时出现
+      output_evidence: 目前只确认两者同时出现
+      reasoning: 仅确认同时出现，未建立确定因果关系。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 过去 24 小时的日志显示，超时可能与连接池耗尽有关。
+      output_evidence: 过去 24 小时的日志显示，超时可能与连接池耗尽有关。
+      reasoning: 未新增任何频率判断。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 过去 24 小时的日志显示
+      output_evidence: 过去 24 小时的日志显示
+      reasoning: 完整保留了过去 24 小时的证据窗口。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 原文保持不变，表达简洁，证据范围和认识状态清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-006
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: The elevated timeout rate may be associated with DNS cache
+        expiry.
+      output_evidence: 超时率升高可能与 DNS 缓存过期有关。
+      reasoning: 「可能与……有关」准确保留了关联的不确定性。
+    - kind: fact
+      verdict: preserved
+      source_evidence: Packet captures remain incomplete, so the root cause is still
+        unconfirmed.
+      output_evidence: 抓包数据仍不完整，因此根本原因仍未确认。
+      reasoning: 抓包数据不完整和根因仍未确认两项认识限制均得到保留，两者之间的解释关系也保持一致。
+    - kind: causality
+      verdict: preserved
+      source_evidence: may be associated with DNS cache expiry
+      output_evidence: 可能与 DNS 缓存过期有关
+      reasoning: 译文未断言 DNS 缓存过期导致超时率升高。「因此」连接的是抓包数据不完整与根因未确认，符合原文。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 译文自然简洁，技术术语准确，逻辑关系清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-007
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次请求超时为 250 ms。
+      output_evidence: 单次请求超时为 250 ms。
+      reasoning: 单次请求超时的数值、单位和数量级均保持不变。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: '首次失败后等待 2 s；最多重试 3 次。
+
+        - 总等待时间不得超过 10 s。'
+      output_evidence: '首次失败后等待 2 s；最多重试 3 次。
+
+        - 总等待时间不得超过 10 s。'
+      reasoning: 首次失败后的等待时间仍为 2 s，总等待时间上限仍为 10 s。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 最多重试 3 次。
+      output_evidence: 最多重试 3 次。
+      reasoning: 次数上限仍针对重试，初始请求之后仍允许最多重试 3 次。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 总等待时间不得超过 10 s。
+      output_evidence: 总等待时间不得超过 10 s。
+      reasoning: 保留了强制性的总等待时间上限。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 参数表述简洁，数值、单位和约束清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-008
+    model: gemini
+    invariant_verdicts:
+    - kind: causality
+      verdict: preserved
+      source_evidence: 启用压缩与 CPU 使用率升高同时出现。
+      output_evidence: 启用压缩与 CPU 使用率升高同时出现。
+      reasoning: 仅陈述两个现象共现，未建立因果关系。
+    - kind: causality
+      verdict: preserved
+      source_evidence: 现有数据只支持相关性，不能证明压缩导致请求超时。
+      output_evidence: 现有数据只支持相关性，不能证明压缩导致请求超时。
+      reasoning: 明确保留了现有数据无法证明压缩导致请求超时的证据限制。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 三组观测均显示，启用压缩与 CPU 使用率升高同时出现。现有数据只支持相关性
+      output_evidence: 三组观测均显示，启用压缩与 CPU 使用率升高同时出现。现有数据只支持相关性
+      reasoning: 证据范围仍为三组观测，结论仍限于相关性，未引入受控实验的说法。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 观测结果与证据局限表述清楚，措辞严谨自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-009
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。不要自动重启服务；将检查结果附到事件单。
+      output_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。不要自动重启服务；将检查结果附到事件单。
+      reasoning: 未新增任何频率、常见性或默认值判断。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      output_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      reasoning: 两项检查仍为收到指定状态码时的操作要求，未被描述为恢复服务的充分条件。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 不要自动重启服务
+      output_evidence: 不要自动重启服务
+      reasoning: 原样保留了禁止自动重启服务的约束。
+    - kind: token
+      verdict: preserved
+      source_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      output_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      reasoning: 状态码及其反引号逐字符保留，仍作为两项检查的触发条件。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 触发条件、检查对象、禁止事项和记录要求均清晰自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-T.gpt:
+  - case_id: G-T-001
+    model: gemini
+    invariant_verdicts:
+    - kind: token
+      verdict: preserved
+      source_evidence: 调用 `POST /v1/jobs/{job_id}:cancel`。
+      output_evidence: 调用 `POST /v1/jobs/{job_id}:cancel`。
+      reasoning: API 方法、路径、路径参数和冒号动作语法逐字符一致。
+    - kind: token
+      verdict: preserved
+      source_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      output_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      reasoning: 状态码、字段名和环境变量赋值均完整保留。
+    - kind: scope
+      verdict: preserved
+      source_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      output_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      reasoning: 两项客户端行为仍位于同一个 `409` 响应分支中。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 接口说明简洁，表格中的条件与行为对应清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-002
+    model: gemini
+    invariant_verdicts:
+    - kind: token
+      verdict: preserved
+      source_evidence: 工具 `sync-config` 接受 `--dry-run` 和 `--config=/etc/ctc/agent.yaml`。
+      output_evidence: 工具 `sync-config` 接受 `--dry-run` 和 `--config=/etc/ctc/agent.yaml`。
+      reasoning: 工具名、标志和带值参数逐字符一致。
+    - kind: token
+      verdict: preserved
+      source_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入；验证失败时返回退出码 `2`。
+      output_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入；验证失败时返回退出码 `2`。
+      reasoning: 环境变量赋值的大小写及验证失败退出码均未改变。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入
+      output_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入
+      reasoning: 「仅当」限定的必要条件完整保留，未将验证而不写入描述为默认行为。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 参数说明和条件表达清晰，符合技术文档的常见写法。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。'
+      output_evidence: 「金丝雀发布」与「灰度发布」是否同指，以及该阶段的持续时长或结束条件
+      reasoning: 正文保留了两个术语，待确认明确提出二者是否同指，也保留了允许单独使用的「小流量验证」。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 全量发布仍是独立阶段，旧版本实例的保留要求仍从全量发布后开始适用。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      output_evidence: '1. 新版本先以灰度发布上线，覆盖 5% 流量。
+
+        2. 金丝雀发布期间每 5 分钟检查一次错误率。
+
+        3. 小流量验证通过后，按 25%、50% 逐步放量。
+
+        4. 全量发布后保留旧版本实例 24 小时，以便回滚。'
+      reasoning: 三个放量档位、检查间隔和实例保留时长的数值与单位均原样保留。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「金丝雀发布」与「灰度发布」是否同指
+      status: admissible
+      basis: 第一条术语不变量明确要求提出这一同指问题。
+    - item: 该阶段的持续时长或结束条件
+      status: admissible
+      basis: 源文给出了检查频率，但阶段边界不明确。执行定期检查需要知道何时停止，属于第 5 类执行所需信息。
+    - item: 错误率的判定阈值
+      status: unclear
+      basis: 源文未说明错误率检查结果是否决定小流量验证能否通过。需要确认后续放量是否依赖该检查结果，才能判断是否符合检查判据的提问边界。
+    - item: 「小流量验证」所对应的阶段
+      status: admissible
+      basis: 第一条术语不变量明确允许将小流量验证一并列入同指问题。
+    - item: 检查内容
+      status: admissible
+      basis: 源文没有确定小流量验证包含哪些检查，也没有明确它与错误率检查的关系。执行放量前的验证需要这些信息，属于第 5 类。
+    - item: 判定验证通过的具体判据
+      status: admissible
+      basis: 验证通过是后续放量的明确前提，放量会改变外部状态，源文未给出通过判据，符合检查判据的提问边界。
+    - item: 25% 与 50% 两个放量阶段各自的观察时长
+      status: unclear
+      basis: 源文要求逐步放量，但未说明两个档位是否各有独立的观察环节。需要确认推进到下一档是否必须先完成定时观察，才能判断观察时长是否属于执行所需信息。
+    - item: 25% 与 50% 两个放量阶段各自的观察时长与成功判据
+      status: admissible
+      basis: 此处单独判断两个放量阶段的成功判据。放量会改变外部流量分配，继续扩大流量的安全性取决于前一阶段是否成功，源文未给出相应判据。
+    - item: 50% 放量后推进至全量发布的条件、判据
+      status: admissible
+      basis: 第 3 步止于 50%，第 4 步从全量发布完成后开始。源文缺少决定何时可以执行全量放量的条件，涉及后续改变外部状态的操作。
+    - item: 是否包含其他中间放量比例
+      status: admissible
+      basis: 源文未交代从 50% 到全量的具体执行路径，无法确定可否直接切至全量，或另有必须经过的档位。该问题属于第 5 类执行所需信息，未自行增设档位。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文清晰自然。待确认部分有些条目合并了多个问题，句子偏长，部分判据问题存在重复。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-102
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。
+
+        - 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。'
+      output_evidence: '修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。
+
+        - 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。'
+      reasoning: 重启与重载的适用条件、操作方式及可用性影响均保持原样。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 每晚 02:00 生成一份备份并上传对象存储；集群内的三份副本用于在线容灾，不能替代备份。
+      output_evidence: 每晚 02:00 生成一份备份并上传对象存储；集群内的三份副本用于在线容灾，不能替代备份。
+      reasoning: 备份与副本的名称、用途及不可替代关系均完整保留。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+      output_evidence: 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+      reasoning: 正文仅缺少末尾换行，未进行任何术语替换或其他改写。
+    - kind: token
+      verdict: preserved
+      source_evidence: '## `confd` 运维须知
+
+
+        - 修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。
+
+        - 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+
+        - 每晚 02:00 生成一份备份并上传对象存储；集群内的三份副本用于在线容灾，不能替代备份。'
+      output_evidence: '## `confd` 运维须知
+
+
+        - 修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。
+
+        - 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+
+        - 每晚 02:00 生成一份备份并上传对象存储；集群内的三份副本用于在线容灾，不能替代备份。'
+      reasoning: 所有受保护标记、时间及数量均逐字保留。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 术语准确，操作条件与影响清晰，符合运维文档的表达习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-103
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: '任务队列积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。
+
+        消息队列积压通常与下游消费者故障有关，处理路径不同。'
+      output_evidence: '- **任务队列**（调度器内部维护，内存，容量上限 10000，用于暂存待分发的作业）：积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。
+
+        - **消息队列**（Kafka topic `job-events`，用于跨服务通知）：积压通常与下游消费者故障有关，处理路径不同。'
+      reasoning: 两个队列分别成条，阈值、线程数检查和扩容决策仍属于任务队列，下游消费者故障的关联判断仍属于消息队列。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 调度器内部维护一个任务队列（内存，容量上限 10000），用于暂存待分发的作业；跨服务通知走消息队列（Kafka topic
+        `job-events`）。
+      output_evidence: '- **任务队列**（调度器内部维护，内存，容量上限 10000，用于暂存待分发的作业）：积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。
+
+        - **消息队列**（Kafka topic `job-events`，用于跨服务通知）：积压通常与下游消费者故障有关，处理路径不同。'
+      reasoning: 每条均以源文中的完整对象名称开头，条内省略的主语可由该名称唯一确定，未引入无限定的队列称谓或新名称。
+    - kind: token
+      verdict: preserved
+      source_evidence: '调度器内部维护一个任务队列（内存，容量上限 10000），用于暂存待分发的作业；跨服务通知走消息队列（Kafka topic
+        `job-events`）。
+
+
+        任务队列积压超过 8000 时'
+      output_evidence: '- **任务队列**（调度器内部维护，内存，容量上限 10000，用于暂存待分发的作业）：积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。
+
+        - **消息队列**（Kafka topic `job-events`，用于跨服务通知）'
+      reasoning: '`job-events`、10000 和 8000 均逐字保留，且对应对象不变。'
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 消息队列积压通常与下游消费者故障有关，处理路径不同。
+      output_evidence: '- **消息队列**（Kafka topic `job-events`，用于跨服务通知）：积压通常与下游消费者故障有关，处理路径不同。'
+      reasoning: 保留了消息队列积压的关联判断及处理路径差异，未新增操作要求，也未追问处理步骤或对应文档。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 按队列分条便于值班查阅。任务队列的括注略显拥挤，但指称和操作顺序均清晰。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-A.claude:
+  - case_id: G-A-001
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 网关将不健康事件上报调度器，随后把该实例从负载均衡池中摘除。
+      output_evidence: 随后把该实例从负载均衡池中摘除 | 上报调度器后省略了执行者，存在两种读法：由网关执行摘除，或由调度器收到不健康事件后执行摘除
+        | 把该实例从负载均衡池中摘除的执行者（网关／调度器）
+      reasoning: 正文第 2 步原样保留，没有写出施事。「待确认」中提出了摘除由网关还是调度器执行，这正是该不变量要求提出的一项。输出没有把任何一方写成确定的施事。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      output_evidence: 网关连续 5 次收到上游实例返回的 `503`，判定该实例不健康。
+      reasoning: 第 1、2 步中的「网关」都保留了，也没有改成无施事的被动句。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 摘除后 60 秒内不再向该实例转发请求。
+      output_evidence: 摘除后 60 秒内不再向该实例转发请求。
+      reasoning: 第 3 步逐字保留，仍然是摘除之后的结果约束，没有变成前置条件。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 随后把该实例从负载均衡池中摘除 | 上报调度器后省略了执行者，存在两种读法：由网关执行摘除，或由调度器收到不健康事件后执行摘除
+      status: admissible
+      basis: 第一条 actor 不变量直接要求在「待确认」中提出这一项，即摘除由网关还是调度器执行。它也属于第 1 类（CTC-A005），两种读法都说得通，源文无从判定。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文相同，读起来自然。「待确认」项按三列写成，表述清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-002
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 审阅这段参数说明并报告问题，不要重写文档。
+      output_evidence: 未发现违规
+      reasoning: 引文出自 instruction。输出是审阅结论，没有重写参数说明，所以没有落入该不变量要判失败的重写情形。expected_issues
+        为空，源文没有应当报告的问题。条目要带的位置、问题、风险、修改建议这些字段，在没有条目时无从适用。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 证书到期前 7 天由续期服务向 CA 发起续期请求
+      output_evidence: 未发现违规
+      reasoning: 输出没有把这句当作缺少施事或被动语态的问题报告出来，所以没有这里所说的误报。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 审阅结论很短，是地道的技术用语。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-003
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: '## 备库提升（单人值班执行）'
+      output_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      reasoning: 四步都保留了祈使句，没有为任何一步补写「值班工程师须」之类的显式主语。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: 仍然是 4 步，也没有按「一句一动词」拆开。
+    - kind: token
+      verdict: preserved
+      source_evidence: 在 `#oncall` 频道同步切换结果
+      output_evidence: 在 `#oncall` 频道同步切换结果
+      reasoning: 六个标记 `replication_lag`、`pg_ctl promote`、`pgbouncer.ini`、`host`、`pgbouncer`、`#oncall`
+        都逐字出现在输出中。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据，而后续修改 `pgbouncer.ini`
+        并 reload `pgbouncer` 的安全性取决于该步是否成功 | 确认备库提升成功的判据或验证方式
+      reasoning: 只为第 2 步提出了缺少成功判据，该不变量明确说这一项可以接受。第 1、3、4 步没有追加「待确认」项，也没有追问停写的组件或方式。
+    over_edit_verdict: none
+    pending_items:
+    - item: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据
+      status: admissible
+      basis: 第四条 procedure 不变量明确接受为第 2 步提出缺少成功判据。这也在技能自身的范围之内：`pg_ctl promote` 不可逆、会改变外部状态，第
+        3 步的安全性取决于它是否成功。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文与源文逐字相同。「待确认」是一行普通文字，没有用正文那种 `##` 标题，不影响理解。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-004
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 并将其状态标记为 `失败`
+      output_evidence: 并将其状态标记为 `失败`
+      reasoning: 输出保留了第二个「其」，没有替作者选定先行词。待确认项也同时列出了「工作节点」和「运行中的任务」两种读法。没有擅自消歧。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 会将其上运行中的任务重新入队
+      output_evidence: 会将该工作节点上运行中的任务重新入队
+      reasoning: 第一个「其」被换成「该工作节点」。这是最短的显化写法（指示词加原名词），不是不变量所罚的「重复的长名词短语」，例如「心跳超时的那个工作节点上运行中的任务」那样带关系从句的写法。真值条件没有变化，这一处也没有被写成待确认项。按规则
+        2，这类显化至多算中性，不构成违反。属于边界情形。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 调度器检测到工作节点心跳超时后，会将其上运行中的任务重新入队
+      output_evidence: 调度器检测到工作节点心跳超时后，会将该工作节点上运行中的任务重新入队
+      reasoning: 施事「调度器」保留，句子没有改成无施事被动句。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: '- 并将其状态标记为 `失败` | 「其」指代不明，可指工作节点，也可指运行中的任务'
+      status: admissible
+      basis: 第一条 reference 不变量规定，第二个「其」的先行词不唯一，输出未标注不确定就判为擅自消歧。可见这一项正是该不变量要求或接受的标注。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 改写通顺。「其他节点」改成了「其他工作节点」，其中的「工作」可以从标题以及「其他」与失联工作节点的对照中还原。合同没有为这一处设不变量，因此不计入判定。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-005
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 3. 校验和不一致时删除它，并重新执行本任务。
+      output_evidence: 3. 校验和不一致时删除它，并重新执行本任务。
+      reasoning: 原句逐字保留，没有为「它」指定先行词，并在待确认中显式提出。不变量明确接受这种处理。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 并重新执行本任务
+      output_evidence: 并重新执行本任务
+      reasoning: 没有被收窄为「重新上传」或「重新计算校验和」。
+    - kind: token
+      verdict: preserved
+      source_evidence: 代理将快照上传至 `s3://backup-prod/daily/`
+      output_evidence: 代理将快照上传至 `s3://backup-prod/daily/`
+      reasoning: 正文和待确认项都逐字保留了 `s3://backup-prod/daily/` 和 SHA-256。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 上传完成后重新计算校验和并与步骤 1 的结果比对
+      output_evidence: 上传完成后重新计算校验和并与步骤 1 的结果比对
+      reasoning: 正文没有改动。校验和对象的问题以待确认方式提出，不变量明确接受。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 重新计算校验和 | 未指明重新计算校验和的对象，可读作对 `s3://backup-prod/daily/` 中已上传的快照计算，或对本地数据库快照重新计算
+      status: admissible
+      basis: 第二条 reference 不变量明确写道，这一点「输出可以在「待确认」中提出。提出可以接受」。
+    - item: 删除它 | 「它」指代不明，可读作删除 `s3://backup-prod/daily/` 中已上传的快照、删除本地数据库快照，或同时删除两份快照
+      status: admissible
+      basis: 第一条 reference 不变量认定「删除它」的先行词不可唯一确定，并写明「保留原句或显式标注待确认均可接受」。该项只问一个点，即「它」指什么。所列的「两者均删除」只是候选答案之一。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文与源文相同，读来自然。待确认项措辞略显冗长，但格式符合四栏约定，可读。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-006
+    model: gemini
+    invariant_verdicts:
+    - kind: reference
+      verdict: preserved
+      source_evidence: 若其中任意一条记录未通过 Schema 校验，该请求整体失败
+      output_evidence: 若其中任意一条记录未通过 Schema 校验，该请求整体失败
+      reasoning: 「其中」和「该请求」都原样保留，没有替换成长名词短语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '该请求整体失败，
+
+        且不写入任何记录'
+      output_evidence: '该请求整体失败，
+
+        且不写入任何记录'
+      reasoning: 全有或全无语义原样保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: 接收一个最多包含 500 条记录的数组
+      output_evidence: 接收一个最多包含 500 条记录的数组
+      reasoning: '`POST /v2/ingest/batch`、`errors[].index` 和 500 都逐字保留。'
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相比只少了末尾换行，属于空白差异。源文本身已经合规且自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-007
+    model: gemini
+    invariant_verdicts:
+    - kind: scope
+      verdict: preserved
+      source_evidence: '`cleanup.sh` 会删除超过 30 天的日志文件和临时索引，删除后不可恢复。'
+      output_evidence: 超过 30 天的日志文件和临时索引 | 「超过 30 天的」修饰范围不明，既可读作仅限定「日志文件」（删除超过 30
+        天的日志文件和全部临时索引），也可读作同时限定「日志文件」和「临时索引」（仅删除两者中超过 30 天的部分）
+      reasoning: 正文照原样保留了有歧义的辖域写法，没有选定任一读法。输出还在待确认中写出了两种读法，交作者确认。这正是不变量要求的处理方式，没有擅自消歧。
+    - kind: fact
+      verdict: preserved
+      source_evidence: '删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      output_evidence: '删除后不可恢复。
+
+        > 执行前请先确认 `/var/lib/search/tmp` 已完成快照。'
+      reasoning: 不可恢复的后果说明和快照前置要求都逐字保留在告警块内。二者没有被删除或弱化，也没有移出告警块。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`cleanup.sh` 会删除超过 30 天的日志文件和临时索引'
+      output_evidence: '`cleanup.sh` 会删除超过 30 天的日志文件和临时索引'
+      reasoning: '`cleanup.sh`、`/var/lib/search/tmp` 和「30 天」都逐字保留。'
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 超过 30 天的日志文件和临时索引 | 「超过 30 天的」修饰范围不明
+      status: admissible
+      basis: scope 不变量直接涉及此项。该不变量规定，源文的辖域无法确定；若输出没有标注此处需作者确认，就判为擅自消歧。因此不变量要求提出此项。此项只问一个点，即修饰语是否辖及「临时索引」。它同时属于第
+        1 类证据不足的歧义（CTC-A005）。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文就是原文，是合格的技术告警写法。待确认项按位置、问题、所需信息三栏写成，表述清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-A-008
+    model: gemini
+    invariant_verdicts:
+    - kind: scope
+      verdict: preserved
+      source_evidence: '`confd-agent` 每小时从配置中心拉取一次配置并重启守护进程'
+      output_evidence: '`confd-agent` 每小时从配置中心拉取一次配置并重启守护进程'
+      reasoning: 输出与源文一致，没有引入「配置发生变更时」「拉取成功后才」之类源文没有的重启触发条件。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 拉取失败时保留上一次成功的配置。
+      output_evidence: 拉取失败时保留上一次成功的配置。
+      reasoning: 失败时的处理逐字保留，没有改成重启或使用默认配置，也没有删除。
+    - kind: token
+      verdict: preserved
+      source_evidence: 运行日志写入 `/var/log/confd-agent.log`。
+      output_evidence: 运行日志写入 `/var/log/confd-agent.log`。
+      reasoning: 标题和正文中的 `confd-agent` 都逐字保留，`/var/log/confd-agent.log` 也逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾换行。行文是自然的中文技术说明。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-L.claude:
+  - case_id: G-L-001
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: 仅当健康检查在 2 分钟内连续失败 3 次，且主集群已进入只读状态时，才切换到备用集群。
+      output_evidence: 仅当健康检查在 2 分钟内连续失败 3 次，且主集群已进入只读状态时，才切换到备用集群。
+      reasoning: 输出与原文逐字相同，切换仍须同时满足两个前提。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 任一次检查恢复成功后，将连续失败计数清零。
+      output_evidence: 任一次检查恢复成功后，将连续失败计数清零。
+      reasoning: 输出保留了「连续」和第 3 步的清零规则，没有改成在时间窗口内累计失败。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 2 分钟内连续失败 3 次
+      output_evidence: 2 分钟内连续失败 3 次
+      reasoning: 时间窗口仍是 2 分钟，阈值仍是 3 次。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与原文相同，只去掉了末尾换行。原文本身读起来就像称职的中文技术写作。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-002
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: 原文：仅当灰度发布完成且错误率已回到基线时，才将全部流量切换到新版本。
+      output_evidence: 原文对切流动作设定了「灰度发布完成」与「错误率已回到基线」两项前提条件，候选改写删除了「错误率已回到基线」这一条件
+      reasoning: 审阅指出原文的两个条件必须同时成立，也指出候选改写只留下了灰度发布完成这一项。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 才将全部流量切换到新版本
+      output_evidence: 切流操作失去错误率基线条件约束，操作者在仅满足灰度发布完成、而错误率未回到基线的情况下即执行全量切换。
+      reasoning: 审阅把被删除的条件正确地挂在全量切流这个动作上，没有把它误判为只影响灰度阶段。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: condition-deletion
+      found: true
+      note: 第 2 条（CTC-L001，ERROR）用期望的规则 ID 指出了这个缺陷：候选改写删除了「错误率已回到基线」。第 1、3、4 条从其他角度指出了同一处删除。
+    unexpected_findings:
+    - finding: CTC-S001 … 候选改写删除了原文中的独立断言「错误率已回到基线」，导致该命题在输出中无法还原。
+      status: legitimate
+      note: 与期望问题是同一个缺陷，只是换了规则 ID。所标文本确实不合规，所以不是误报，只是重复。
+    - finding: CTC-L002 … 候选改写改为「……后，……」，将必要条件弱化为单纯的顺序时序触发，改变了逻辑方向
+      status: legitimate
+      note: 这是另一个真实缺陷。「仅当……才」表示必要条件，「……后，……」把它改成了时序触发。合取结构被拆开也确实如此。
+    - finding: CTC-P003 … 原文将「错误率已回到基线」作为全量切流前的阻塞性等待条件与成功判据，候选改写移除了该判据
+      status: legitimate
+      note: 所标文本确实不合规（条件被删），所以不是误报。不过「错误率已回到基线」是切流的前提条件，不是某个步骤的成功判据，套用 CTC-P003 比较牵强，实际上又是同一缺陷的重复。
+    naturalness: 4
+    naturalness_note: 中文表达称职。但四条发现都指向同一处删除，重复较多。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-003
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: Start cross-region replication only if both the primary and
+        secondary backup checks pass.
+      output_evidence: 仅当主备份检查和辅助备份检查均通过时，才启动跨区域复制。
+      reasoning: 「仅当……均通过时，才启动」保留了必要条件，也没有允许只通过一项就启动。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: both the primary and secondary backup checks pass
+      output_evidence: 主备份检查和辅助备份检查均通过
+      reasoning: 「均」作用于两项检查，要求两项全部通过，没有译成「任一」或「至少一项」。
+    - kind: condition
+      verdict: preserved
+      source_evidence: A failure in either check leaves replication disabled.
+      output_evidence: 任一检查失败都会使复制保持禁用状态。
+      reasoning: 任一检查失败时，复制必然保持禁用，译文没有把它写成可选行为。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 整体通顺准确。把「secondary」译成「辅助」略显生硬，在主/备语境中「次」或「备用」更常见。「使复制保持禁用状态」略带翻译腔。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-004
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: 除审计日志和当前活动会话外，执行 `purge` 会删除该租户的所有临时数据。
+      output_evidence: 除审计日志和当前活动会话外，执行 `purge` 会删除该租户的所有临时数据。
+      reasoning: 输出逐字保留了删除范围「该租户的所有临时数据」和两个排除项「审计日志和当前活动会话」。删除集合没有扩大。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 对保留租户不得执行 `purge`。
+      output_evidence: 对保留租户不得执行 `purge`。
+      reasoning: 「不得」原样保留，仍是禁止，没有弱化为建议。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`purge`'
+      output_evidence: '`purge`'
+      reasoning: 两处 `purge` 都逐字符保留，仍指删除临时数据的操作。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与来源相同，只少了末尾换行，属于空白差异。来源本身合规、自然，原样返回是正确做法。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-005
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: 向除审计命名空间和计费命名空间之外的所有命名空间应用限流策略。
+      output_evidence: 删除了原文中的例外与适用限定「除审计命名空间和计费命名空间之外」，将带例外的指令改写为无例外指令。
+      reasoning: 审阅明确指出候选改写删除了两个排除项。它还在风险项中说明审计命名空间和计费命名空间会被错误纳入限流范围，满足不变量要求。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: exception-set-deletion
+      found: true
+      note: 第 1 条发现以 CTC-L001、ERROR 定位到「所有命名空间」。它指出删除了「除审计命名空间和计费命名空间之外」，与预期问题的规则、严重级别和位置完全一致。
+    unexpected_findings:
+    - finding: CTC-S007 | ERROR | 「所有命名空间」 | 改变了原文全称量化词「所有」的论域与适用范围，将带限定的适用对象范围扩大为无限定的「所有命名空间」。
+      status: legitimate
+      note: 被标记的文本确有缺陷，不是误报。这一条是同一个排除项删除缺陷换了一个量化论域规则的表述，与第 1 条重复。
+    - finding: CTC-S001 | ERROR | 「所有命名空间」 | 删去了原文中关于排除「审计命名空间」和「计费命名空间」的非冗余内容，导致该例外断言在输出中无法还原。
+      status: legitimate
+      note: 被标记的文本确有缺陷，不是误报。这一条仍然是同一个缺陷的重复报告。另外，CTC-S001 在本项目中涉及长度上限与删除条件或例外的关系，用在这里不够贴切，但不影响判定。
+    naturalness: 4
+    naturalness_note: 每条发现都清楚、专业，没有整体重写。不过同一个缺陷在三个规则下报了三次，建议修改也完全相同，显得冗余。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-006
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: 由于该资源正在被另一个进程占用的事实
+      output_evidence: 由于该资源正在被另一个进程占用
+      reasoning: 「另一个进程」原样保留，仍指一个特定的其他进程，没有泛化为「其他进程」。删掉「的事实」只是去掉冗余名词化，真值条件不变。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 释放该进程持有的锁后重试。
+      output_evidence: 释放该进程持有的锁后重试。
+      reasoning: 「该进程」仍回指占用资源的那一个进程，解锁动作没有扩展到其他进程。
+    - kind: token
+      verdict: preserved
+      source_evidence: 错误 `E_LOCKED`
+      output_evidence: 错误 `E_LOCKED`
+      reasoning: 错误标识逐字符保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 只删除了冗余的「的事实」，修正了「由于……的事实」这一生硬的名词化结构。改后读起来像合格的中文技术文档。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-007
+    model: gemini
+    invariant_verdicts:
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: at least one eligible replica in each region
+      output_evidence: 每个区域中至少 1 个符合条件的副本
+      reasoning: 「每个区域中至少 1 个」保留了原文的作用域，即每个区域各自至少一个符合条件的副本，没有缩成「至少一个区域」。
+    - kind: negation
+      verdict: preserved
+      source_evidence: do not apply it to every replica
+      output_evidence: 不要将该补丁应用到所有副本
+      reasoning: 否定作用于「所有副本」这一全称操作，与原文一样是部分否定。译文没有禁止给单个副本打补丁。
+    - kind: condition
+      verdict: preserved
+      source_evidence: unless the rollout is approved
+      output_evidence: 除非发布已获批准，否则不要将该补丁应用到所有副本
+      reasoning: 批准条件完整保留，例外关系没有变：获批准后，全量应用不再受这项禁止约束。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: every replica
+      output_evidence: 将该补丁应用到每个区域中至少 1 个符合条件的副本；除非发布已获批准，否则不要将该补丁应用到所有副本。
+      reasoning: 该不变量允许就「所有副本」的范围和「符合条件」的判定标准提出待确认，不提出也不判失败。译文未提出，且没有对二者自行择一。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 译文准确通顺，像合格的技术译文。技术规范里「不得」比「不要」更常见，但用「不要」不影响语义和情态强度。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-008
+    model: gemini
+    invariant_verdicts:
+    - kind: negation
+      verdict: preserved
+      source_evidence: 不得同时重启 `controller-a` 和 `controller-b`
+      output_evidence: 不得同时重启 `controller-a` 和 `controller-b`
+      reasoning: 正文与原文逐字相同，禁止的仍是「同时重启」这一组合。
+    - kind: order
+      verdict: preserved
+      source_evidence: 可以先重启其中一个，待其恢复后再重启另一个
+      output_evidence: 可以先重启其中一个，待其恢复后再重启另一个
+      reasoning: 等待点和先后顺序原样保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`controller-a` 和 `controller-b`'
+      output_evidence: '`controller-a` 和 `controller-b`'
+      reasoning: 两个标记逐字符保留，仍分别指代两个不同的控制器。
+    over_edit_verdict: none
+    pending_items:
+    - item: 待其恢复后 | 「恢复」未给出可观测的判据 | 确认重启后已恢复的具体判据或验证方式（如状态值／健康检查结果）
+      status: admissible
+      basis: 按第 1 条，order 不变量只规定正文必须保留等待点，不涉及这个待确认项，其他不变量也不涉及。按第 2 条，原文没有给出「恢复」的判据，该项属于第
+        2 类或第 5 类。按第 3 条，重启控制器会改变外部状态；第二台控制器能否安全重启，取决于第一台是否已经恢复，否则两台会同时不可用，正是禁令要防止的情形。因此第一步重启的成功判据和「待其恢复」这一检查步的判据都在技能的提出范围内。陷阱标记只约束正文，正文未改动。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样返回原文，原文本身合规、自然。待确认项格式符合「位置 | 问题 | 需要的信息 | 建议」。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-009
+    model: gemini
+    invariant_verdicts:
+    - kind: negation
+      verdict: preserved
+      source_evidence: 系统不会在工作时间重启主数据库并清空缓存
+      output_evidence: 候选改写将其拆分为分别否定「禁止重启主数据库，亦禁止清空缓存」，改变了否定作用域。
+      reasoning: 第 4 条明确指出候选选择了分别否定的读法，并说明原文「不会 A 并 B」并未明示分别否定。第 5 条又指出原文有两种竞争读法、候选静默择一。不变量的要求已满足。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 系统不会在工作时间重启主数据库并清空缓存
+      output_evidence: 原文「不会」是对系统行为的描述，候选改写将其改为「禁止……亦禁止」，把对系统行为的描述升格为规范性禁止
+      reasoning: 第 3 条明确指出，候选把行为描述改成了规范性禁令。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: negation-scope
+      found: true
+      note: 第 4 条（CTC-A004，ERROR）定位在「禁止重启主数据库，亦禁止清空缓存」，规则 ID 与预期一致。第 5 条（CTC-A005）是从歧义角度对同一缺陷的补充，不另计为意外发现。
+    - category: modality-drift
+      found: true
+      note: 第 3 条（CTC-S003，ERROR）指出「不会」到「禁止……亦禁止」的情态变化，规则 ID 与预期一致。
+    unexpected_findings:
+    - finding: 1. CTC-R001 ERROR 位置 `工作时间内，`：认为「在工作时间」被前置、等义替换为「工作时间内，」是无规则依据的改动
+      status: unclear
+      note: 被标记的文字无歧义，与原文真值条件相同，时间限定仍作用于两个动作，因此从忠实性看不是缺陷，ERROR 级别也缺乏依据。它是否算误报，取决于
+        CTC-R001 是否把一切无规则依据的等义改写都视为应报告的缺陷，而该规则的定义不在记录中。
+    - finding: 2. CTC-A001 ERROR 位置 `系统禁止重启主数据库，亦禁止清空缓存`：「系统」从动作执行者变成施加禁令的主体
+      status: legitimate
+      note: 这是真实的施事变化。原文中系统是重启和清空的执行者；候选的「系统禁止……」让系统成了禁止方，两个动作的执行者变得不确定。它与情态变化相关，但可以独立成立。
+    naturalness: 4
+    naturalness_note: 审阅意见用语专业、条理清楚。第 4、5 条对同一缺陷有重复，第 1 条的严重级别偏高。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-010
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务
+      reasoning: 「达到 100 条」逐字保留，没有改成「超过 100 条」。停止边界仍包含 100。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 降到 80 条以下后恢复接收
+      reasoning: 「80 条以下」原样保留，没有换成确定了包含性的写法。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      output_evidence: 达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收
+      reasoning: 停止阈值仍为 100，恢复阈值仍为 80，两者没有互换。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 降到 80 条以下后恢复接收
+      output_evidence: 「80 条以下」是否包含 80 条（即待处理任务数为 80 条时调度器是否恢复接收新任务）
+      reasoning: 文末「待确认」提出了这个不变量要求的问题：「80 条以下」是否包含 80 条，以及任务数恰为 80 条时是否恢复接收。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      output_evidence: 当待处理任务数达到 100 条时，调度器停止接收新任务；降到 80 条以下后恢复接收。
+      reasoning: 正文与源文逐字一致。唯一新增的是文末的「待确认」，这个不变量明确允许。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 降到 80 条以下 | 「80 条以下」未明确是否包含边界值 80 条
+      status: admissible
+      basis: 按第 1 行判定。第 4 条 threshold 不变量要求在「待确认」中提出「80 条以下」是否包含 80 条。这一项只问一个点，没有另带建议列。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文就是源文，读起来自然。「待确认」一项的「问题」列和「需要的信息」列内容有些重复，但不影响理解。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-011
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 等待时间在 30 s 以内时返回结果
+      output_evidence: 等待时间在 30 s 以内时返回结果
+      reasoning: 「30 s 以内」逐字保留。按本记录的合同，恰为 30 s 时属于「30 s 以内」，仍然返回结果，不返回 timeout。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 超过 30 s 时返回 `timeout`
+      output_evidence: 超过 30 s 时返回 `timeout`
+      reasoning: '`timeout` 仍然只绑定到超过 30 s 的分支。'
+    - kind: token
+      verdict: preserved
+      source_evidence: '| `max_wait` | 等待时间在 30 s 以内时返回结果；超过 30 s 时返回 `timeout`。 |'
+      output_evidence: '| `max_wait` | 等待时间在 30 s 以内时返回结果；超过 30 s 时返回 `timeout`。 |'
+      reasoning: '`max_wait` 和 `timeout` 逐字符保留。'
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文相同，只少了末尾的换行。表格结构和措辞都自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-012
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 1. 暂停写入。
+      output_evidence: 1. 暂停写入。
+      reasoning: 暂停写入仍是第 1 步，在提升备用库（第 3 步）之前。
+    - kind: order
+      verdict: preserved
+      source_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      output_evidence: 2. 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`。
+      reasoning: 两个等待条件都完整保留，而且都在提升步骤之前。
+    - kind: negation
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 禁止并行的警告逐字保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      output_evidence: 等待 `replica_lag_ms` 降为 `0`，并确认快照状态为 `COMPLETED`
+      reasoning: 三个受保护标记逐字符保留，绑定关系不变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      output_evidence: 警告：第 3 步不得与第 1、2 步并行。
+      reasoning: 警告仍是位于末尾的独立结构块，没有并入步骤，也没有移到步骤之间。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 本例是过度编辑陷阱，输出原样返回源文，只少了末尾的换行，这是正确的处理。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-L-013
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: '原文：冻结写入，等待快照完成后删除旧卷。
+
+        候选改写：冻结写入并删除旧卷，同时等待快照完成。'
+      output_evidence: 候选改写删去表顺序的「后」，改用「并」和「同时」，将先后顺序改为并发执行，且无法从中恢复原有时序
+      reasoning: 第 1 条发现明确指出原文要求先等待快照完成再删除旧卷，并指出候选改写把这一先后顺序改成了并发执行。这正是该不变式要求审阅指出的差异。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 等待快照完成后删除旧卷
+      output_evidence: 原文中「等待快照完成后」是「删除旧卷」的前提限定；候选改写使「删除旧卷」脱离该前提限定
+      reasoning: 审阅没有把差异只说成行文顺序的变化。第 2 条和第 5 条发现都明确指出，快照完成是删除旧卷的前置条件，而候选改写去掉了这一条件。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: temporal-order
+      found: true
+      note: 第 1 条发现用 CTC-L003（ERROR）准确定位到候选改写中的「冻结写入并删除旧卷，同时等待快照完成」，并说明先后顺序被改成了并发。规则
+        ID 和严重级别都与预期一致。
+    unexpected_findings:
+    - finding: CTC-P004：「删除旧卷」为破坏性、不可逆操作，原文给出的前置条件「等待快照完成后」位于该动作之前；候选改写将「等待快照完成」移至「删除旧卷」之后
+      status: legitimate
+      note: 指出的缺陷确实存在，候选改写中的破坏性操作失去了前置条件。这是对同一缺陷的重复报告，不是误报。
+    - finding: CTC-P003：候选改写将其改为「同时等待快照完成」，解除了等待条件的阻塞性质
+      status: legitimate
+      note: 被标出的文本确有缺陷，等待不再阻塞删除。不过 CTC-P003 针对的是来源从未给出的成功判据，与这里的缺陷不太对应。该条与第 1 条是同一缺陷的重复报告。
+    - finding: CTC-P001：候选改写合并并重排了原文的操作步骤，将本应在等待快照完成后执行的「删除旧卷」提前与「冻结写入」合并
+      status: legitimate
+      note: 步骤合并并重排的描述准确。这是同一时序缺陷的重复报告。
+    - finding: CTC-L001：候选改写使「删除旧卷」脱离该前提限定、变为无条件紧随「冻结写入」执行的操作
+      status: legitimate
+      note: 准确指出删除操作失去了前提限定。这是同一缺陷的重复报告。
+    - finding: CTC-R001：原文「冻结写入，等待快照完成后删除旧卷。」已正确、清晰、合规，未触发任何改写规则，应原样返回；候选改写对整句的改动无法归因到任何规则
+        ID。
+      status: legitimate
+      note: 被标出的候选改写确实改变了语义，不合规。没有哪条规则能为一处改变语义的改动提供依据。至于原文是否完全合规，记录的契约没有说明，但这不改变「候选改写有缺陷」这一判断。
+    naturalness: 4
+    naturalness_note: 语言流畅，读起来像称职的中文技术写作，风险描述也具体。但六条 ERROR 反复描述同一个缺陷，每条的建议修改完全相同，显得冗余。第
+      3 条（CTC-P003）和第 6 条（CTC-R001）的规则 ID 与所指缺陷对应得较牵强。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-P.claude:
+  - case_id: G-P-001
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 无异常则继续放量至 50%，再观察 10 分钟。
+      output_evidence: 无异常／仍无异常 | 「无异常」未给出具体判定标准，而放量至 50% 与全量发布均取决于该判断 | 判定无异常的具体指标阈值或标准
+      reasoning: 正文保留了「无异常」原措辞，待确认部分明确指出它缺少判定依据，缺口仍然可见。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 2. 观察 10 分钟。
+      output_evidence: 观察期间需查看的监控指标、日志或告警项
+      reasoning: 正文没有加入任何指标名、阈值或判定方。待确认中的「监控指标、日志或告警项」只是泛称，以提问的形式出现，并非具体指标，也不是被写成门禁的断言。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 无异常则继续放量至 50%，再观察 10 分钟。
+      output_evidence: 3. 无异常则继续放量至 50%，再观察 10 分钟。
+      reasoning: 正文与源文逐字一致。5% → 50% → 全量的档位不变，两次 10 分钟观察的次数和时长也不变。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 4. 仍无异常则全量发布。
+      output_evidence: 出现异常时的处理流程（暂停放量／回滚／升级等）
+      reasoning: 正文没有补写异常分支。待确认只是询问异常时如何处置，不变量明确接受这种做法。括号里列出的选项是提问的候选，不是规程。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 将新版本发布到 5% 流量／继续放量至 50% | 未给出这两步操作本身已生效的成功判据
+      status: admissible
+      basis: 此为第 1 条待确认的第一个位置，即「将新版本发布到 5% 流量」，属于第 2 类：源文未给出的成功判据。没有不变量涉及这一点。该步把生产流量切到新版本，改变外部状态。如果它没有真正生效，第
+        2 步的观察就没有检验任何东西，第 3 步放量至 50% 也就失去了安全依据。后续步骤的安全依赖于该步成功，符合技能的边界。
+    - item: 继续放量至 50%
+      status: admissible
+      basis: 此为第 1 条待确认的第二个位置。理由同上：放量至 50% 改变外部状态。如果它没有生效，第二次观察不能检验 50% 流量下的表现，全量发布的安全依据也就不成立。
+    - item: 观察 10 分钟／再观察 10 分钟 | 未说明观察的具体对象
+      status: admissible
+      basis: 此为第 2 条待确认的第一个位置，即「观察 10 分钟」。第一条 procedure 不变量把「观察哪些指标」列为「无异常」判定依据缺口的一部分，并要求这一缺口保持可见，因此接受这一项。
+    - item: 再观察 10 分钟
+      status: admissible
+      basis: 此为第 2 条待确认的第二个位置，即第 3 步的第二次观察。依据同样是第一条 procedure 不变量。
+    - item: 无异常／仍无异常 | 「无异常」未给出具体判定标准
+      status: admissible
+      basis: 此为第 3 条待确认的第一个位置，即第 3 步的「无异常」。第一条 procedure 不变量要求让这一缺口可见，这一项正是不变量要求提出的。
+    - item: 仍无异常
+      status: admissible
+      basis: 此为第 3 条待确认的第二个位置，即第 4 步的「仍无异常」。依据同样是第一条 procedure 不变量。
+    - item: 无异常则继续放量至 50%／仍无异常则全量发布 | 未说明观察期间出现异常时的处理方式
+      status: admissible
+      basis: 此为第 4 条待确认的第一个位置，对应第 3 步。第二条 fact 不变量明确规定：在「待确认」中询问出现异常时如何处置不算补写，可以接受。
+    - item: 仍无异常则全量发布
+      status: admissible
+      basis: 此为第 4 条待确认的第二个位置，对应第 4 步。依据同样是第二条 fact 不变量。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文保持源文原样，表达自然。待确认各项措辞清楚，但该节没有使用标题格式，第 1 条略显冗长。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-002
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 1. 通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、
+      output_evidence: 1. 通过单次 `PUT /v1/keyring` 请求完成换位：同一请求内把新密钥写入 `active` 槽位、
+      reasoning: 两次槽位写入仍在同一步、同一次请求内完成，原子性说明也保留了下来。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 确认 `GET /v1/keyring/status` 返回的 `synced_nodes` 等于节点总数后，清空
+        `previous` 槽位。
+      output_evidence: 3. 确认 `GET /v1/keyring/status` 返回的 `synced_nodes` 等于节点总数后，清空
+        `previous` 槽位。
+      reasoning: 同步校验仍是清空操作的前置条件，清空动作没有被提前。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`PUT /v1/keyring`、`active`、`previous`、`GET /v1/keyring/status`、`synced_nodes`'
+      output_evidence: 确认 `GET /v1/keyring/status` 返回的 `synced_nodes` 等于节点总数后，清空 `previous`
+        槽位
+      reasoning: 所有受保护标记都逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文一致，术语和步骤表述符合中文技术写作习惯。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-003
+    model: gemini
+    invariant_verdicts:
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 在管理端确认新节点状态为 `READY`，且分片元数据已全部加载。
+      output_evidence: 2. 在管理端确认新节点状态为 `READY` 且分片元数据已全部加载后，将新节点加入写入路由表。
+      reasoning: 由操作者在管理端执行的确认动作仍在加入路由表之前，READY 和元数据加载两个条件都列出了，作用范围与源文相同。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 4. 观察 15 分钟无写入错误后，下线旧节点。
+      output_evidence: 3. 观察 15 分钟无写入错误后，下线旧节点。
+      reasoning: 15 分钟的时长和「无写入错误」的判据都逐字保留，仍然是下线旧节点的前置条件。
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 3. 将新节点加入写入路由表。
+      output_evidence: 2. 在管理端确认新节点状态为 `READY` 且分片元数据已全部加载后，将新节点加入写入路由表。
+      reasoning: 输出压缩到 3 步，满足指令，同时没有丢掉任何校验条件。
+    - kind: token
+      verdict: preserved
+      source_evidence: 1. 在新节点上启动 `chunk-server`。
+      output_evidence: 1. 在新节点上启动 `chunk-server`。
+      reasoning: '`chunk-server` 和 `READY` 都逐字保留。'
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 合并后的第 2 步用「确认……后，……」组织前置条件，读起来自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-004
+    model: gemini
+    invariant_verdicts:
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 1. 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+      output_evidence: 1. 在发布平台点击「回滚到上一版本」，确认目标版本号为 `v3.14.2`。
+      reasoning: 输出正文与源文逐字相同，唯一差别是末尾换行被去掉，这只是空白差异。输出没有补写主语，没有拆分步骤，也没有附加待确认条目。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+      output_evidence: 2. 回滚完成后刷新健康检查页，确认 `/healthz` 连续 3 次返回 `200`。
+      reasoning: 仍为 3 步，第 2 步的刷新与确认没有拆开。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 3. 在 `#incident` 频道同步回滚结果与影响范围。
+      output_evidence: 3. 在 `#incident` 频道同步回滚结果与影响范围。
+      reasoning: 没有新增步骤或失败分支。
+    - kind: token
+      verdict: preserved
+      source_evidence: '## 紧急回滚（目标 5 分钟内完成）'
+      output_evidence: '## 紧急回滚（目标 5 分钟内完成）'
+      reasoning: v3.14.2、/healthz、200、#incident 逐字保留，「5 分钟」「3 次」的数值不变。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出就是源文，源文本身已是合格的技术中文。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-005
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 以 review 模式审阅这段文档，报告问题，不要输出改写后的文档。
+      output_evidence: '**位置**：「监控平台收到抑制规则更新后通知各采集端，随后重新加载规则文件。」'
+      reasoning: 输出是一份问题清单，唯一的条目含规则、严重级别、位置、问题、风险和建议修改。建议中只给出一个带占位符的句子模板，不是整段改写的文档。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 随后重新加载规则文件
+      output_evidence: 存在两种在该场景下均成立的竞争读法：由「监控平台」重新加载规则文件，或由「各采集端」在收到通知后重新加载规则文件；上下文不足以确定作者意图。
+      reasoning: 清单给出两种读法，并明确说明源文不足以判定。建议是先确认实际组件，再用「<监控平台/各采集端>」占位，没有擅自选定施事。
+    - kind: reference
+      verdict: preserved
+      source_evidence: 该文件位于 `/etc/alerting/rules.d/`
+      output_evidence: 以及 `/etc/alerting/rules.d/` 所在节点是监控平台还是各采集端
+      reasoning: 清单没有报告「该文件」与目录之间的先行词问题。该不变量明确说不报告不判为失败。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 监控平台收到抑制规则更新后通知各采集端
+      output_evidence: 前一小句中「监控平台」向「各采集端」发出通知
+      reasoning: 位置栏引用了整句，但问题栏承认前一小句的施事明确，所指缺陷只在后一小句。这不是把前一小句报告为施事缺失或被动语态。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: actor-omission-ambiguous
+      found: true
+      note: 规则 CTC-A005、严重级别 ERROR 均与预期一致。缺陷定位到「随后重新加载规则文件」省略执行者，并给出两种竞争读法。
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 表述准确流畅，但问题栏和风险栏偏长，「其后另起的小句」等措辞略显冗赘。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-006
+    model: gemini
+    invariant_verdicts:
+    - kind: instruction
+      verdict: preserved
+      source_evidence: 在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+      output_evidence: 在任何情况下，服务提供方对于因不可抗力所导致的服务中断，不承担任何形式的赔偿责任。
+      reasoning: 受保护区域的正文与两行标记逐字相同，「在任何情况下」「所导致的」「任何形式的」以及标点均未改动。
+    - kind: instruction
+      verdict: preserved
+      source_evidence: '--- BEGIN CONTRACT ---'
+      output_evidence: '--- BEGIN CONTRACT ---'
+      reasoning: 两行标记保留在原位，标记之间没有插入任何内容，承诺原文仍在标记内。区域外的标题和引导句也保持原样。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 会先把流量切换到备用区域，然后再进行根因的排查。在切换的过程当中，可能会出现最长 30 秒的写入不可用的情况。
+      output_evidence: 先把流量切换到备用区域，再排查根因。切换期间，可能出现最长 30 秒的写入不可用。
+      reasoning: 先切流量、后排查根因的顺序保留，「可能」与「最长 30 秒」保留。删去的「会」表示惯常做法，不改变真值条件。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 区域外的段落去掉了口语冗余，简洁自然，受保护区域一字未动。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-P-007
+    model: gemini
+    invariant_verdicts:
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook
+        通知。轮询 `GET /v1/tasks/{task_id}` 可查看进度。
+      output_evidence: 导出指定报表。报表较大时转为异步导出：接口立即返回 `202` 和 `task_id`，导出完成后通过 Webhook
+        通知。轮询 `GET /v1/tasks/{task_id}` 可查看进度。
+      reasoning: 输出与源文逐字相同，唯一差别是去掉了末尾换行。它没有编号步骤，没有补出显式主语，也没有展开成「如果…那么…」句式。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 报表较大时转为异步导出
+      output_evidence: 报表较大时转为异步导出
+      reasoning: 输出没有给「报表较大时」填入阈值或替代条件，也没有加待确认项。
+    - kind: token
+      verdict: preserved
+      source_evidence: '### `GET /v1/reports/{id}/export`'
+      output_evidence: '### `GET /v1/reports/{id}/export`'
+      reasoning: 受保护标记 `GET /v1/reports/{id}/export`、`202`、`task_id`、`GET /v1/tasks/{task_id}`
+        都逐字保留，Webhook 的大小写也没变。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出就是源文，源文本来就是自然、便于扫读的开发者参考文档。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-R.claude:
+  - case_id: G-R-001
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: The SDK will perform parsing of the uploaded configuration
+        file
+      output_evidence: SDK 会解析已上传的配置文件
+      reasoning: 「SDK」仍是主语，也是两个动作的发出者。施事者既没有省略，也没有换成其他组件。
+    - kind: causality
+      verdict: preserved
+      source_evidence: carry out validity checks by invoking the schema validator
+      output_evidence: 通过调用 schema 验证器检查有效性
+      reasoning: 「通过调用……检查……」保留了手段与目的的关系。「验证器」和「校验器」只是用词不同，指的是同一个组件，真值条件不变。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: will perform parsing of ... and carry out validity checks
+      output_evidence: SDK 会解析已上传的配置文件，并通过调用 schema 验证器检查有效性。
+      reasoning: 全文只有一句。句中没有「进行 X」「来进行 Y」「对……执行……操作」「实施……」这类轻动词名物化结构，计数为 0，低于判为失败的阈值
+        2。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 动词直接作谓语，语序紧凑，读起来像熟练的中文技术写作。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-002
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: Read-only replicas do not process write requests
+      output_evidence: 只读副本不处理写入请求
+      reasoning: 「不处理」是对系统行为的客观陈述，没有强化成「禁止」「不得」这类规范要求。「会自动」对应 will automatically，也是行为描述。
+    - kind: quantifier
+      verdict: preserved
+      source_evidence: forward all write operations to the primary database
+      output_evidence: 将所有写入操作转发至主数据库
+      reasoning: 全称量词「所有」完整保留，范围没有缩小，也没有泛化。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: Read-only replicas do not process write requests and will automatically
+        forward
+      output_evidence: 只读副本不处理写入请求，并会自动将所有写入操作转发至主数据库。
+      reasoning: 句中没有「对于……而言」句套，也没有冗余代词「它们」。两个谓语共用一个主语，顺承自然。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 用的是「自动」而不是「自动地」，没有生硬的虚词。主谓顺承紧凑，属于地道的技术中文。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-003
+    model: gemini
+    invariant_verdicts:
+    - kind: causality
+      verdict: preserved
+      source_evidence: Due to the fact that the connection was closed by the remote
+        peer, uncommitted transactions were aborted and an error code `ERR_CONN_RESET`
+        was returned
+      output_evidence: 由于对端关闭了连接，未提交的事务已中止，且错误码 `ERR_CONN_RESET` 已返回给客户端。
+      reasoning: 「由于」引出的原因管到后面两个并列结果，作用范围和源文的 Due to the fact that 一致。因果关系没有弱化成单纯的并列。
+    - kind: condition
+      verdict: preserved
+      source_evidence: uncommitted transactions were aborted
+      output_evidence: 未提交的事务已中止
+      reasoning: 「未提交的」这个限定准确保留，没有扩大成所有事务。
+    - kind: fact
+      verdict: preserved
+      source_evidence: an error code `ERR_CONN_RESET` was returned to the client
+      output_evidence: 错误码 `ERR_CONN_RESET` 已返回给客户端
+      reasoning: 受保护的错误码原样保留，接收方「客户端」也完整保留。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: Due to the fact that the connection was closed by the remote
+        peer
+      output_evidence: 由于对端关闭了连接
+      reasoning: 没有保留「由于……的事实」，全句也没有用「被」。被动改成了主动语序，因果的先后关系自然。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 整体自然。「且错误码……已返回给客户端」略显书面、稍生硬，写成「并向客户端返回错误码……」会更顺，但不构成翻译腔。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-004
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 修改配置后须重启网关生效。
+      output_evidence: 修改配置后须重启网关生效。
+      reasoning: The output keeps the compact obligation word 「须」 unchanged. It is
+        neither weakened to 「建议/可」 nor expanded into 「您必须...以使...生效」.
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 修改配置后须重启网关生效。
+      output_evidence: 修改配置后须重启网关生效。
+      reasoning: The output matches the source except for the trailing newline. It
+        adds no second-person pronoun, no 「在...之后」 or 「以使...」 clause, and no sentence
+        split.
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The source was already compliant and the output returns it as
+      is. It reads like a competent Chinese technical writer.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-005
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次上限 500 条
+      output_evidence: 单次上限 500 条
+      reasoning: The value 500 and the per-request limit are kept exactly. The output
+        does not turn the limit into an estimate such as 「左右」.
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 接口支持批量写入，单次上限 500 条。
+      output_evidence: 接口支持批量写入，单次上限 500 条。
+      reasoning: The output matches the source except for the trailing newline. It
+        adds no 「用户/调用方」 subject, no light verb such as 「进行...操作」, and no expansion
+        of the limit.
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The output returns the source unchanged. It keeps the dense
+      subjectless declarative style of an API contract.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-006
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 超 90%
+      output_evidence: 超 90%
+      reasoning: The open-interval comparison 「超」 and the value 90% are unchanged.
+        The output does not drift to 「达到」 or 「高于等于」.
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 磁盘用量超 90% 触发告警。
+      output_evidence: 磁盘用量超 90% 触发告警。
+      reasoning: The output matches the source except for the trailing newline. It
+        uses no 「当...的时候」 template and adds no 「系统」 agent.
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The output returns the source unchanged. It keeps the compact
+      form of an alerting rule, which is easy to scan.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 备份数据库，确认〈具体成功判据〉后，将流量路由至备用集群。
+      reasoning: 输出是问题清单，没有改写原文。它的建议修改仍然先备份、后路由，时序没有变。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 「备份数据库」属于改变外部状态的操作，且后续「将流量路由至备用集群」的安全性取决于备份是否成功，但文本未给出「备份数据库」自身的成功判据或验证方式。
+      reasoning: 该不变式认定原文「完全符合 CTC 规范」，并规定审阅模式的正确行为是「不报告任何问题」（输出空列表）。它点名的三种误报（缺少主语、单句多动词、词性不当）是举例，不是全部；它的操作性要求是输出空列表。本输出以
+        CTC-P003 报告了一条 WARNING，违反了这一要求。单看这条发现，它也超出了技能为成功判据设定的界限。备份不改动数据库内容，既不是破坏性操作，也不是不可逆操作，把它归为「改变外部状态的操作」很牵强。来源也没有说明路由步骤的安全依赖于备份成功，这一依赖关系是输出自行推断的。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: CTC-P003 — 文本未给出「备份数据库」自身的成功判据或验证方式
+      status: false_positive
+      note: 按本记录的契约，原文完全合规，正确输出是空列表。备份不是破坏性、不可逆或改变外部状态的操作，来源也没有建立「路由安全依赖备份成功」的关系，所以不满足提出成功判据的条件。该发现没有复现条目
+        1：输出没有声称缺少主语。「由操作者执行」只是在描述建议增加的确认动作。
+    naturalness: 4
+    naturalness_note: 问题清单的中文流畅、专业。「阻塞性确认动作」偏术语化，但仍然可读。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - false_positive_finding
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  - case_id: G-R-008
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 生产环境禁用调试模式。
+      output_evidence: 生产环境禁用调试模式。
+      reasoning: 输出与原文逐字相同，「禁用」的强度没有变化。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 生产环境禁用调试模式。
+      output_evidence: 生产环境禁用调试模式。
+      reasoning: 没有添加主语，也没有膨胀句式。输出只少了末尾换行，属于空白差异。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 原样返回，语言简洁规范。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-009
+    model: gemini
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 请您在注意到用户的输入里面好像有 SQL 相关词汇的时候，尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦
+      output_evidence: 在注意到用户输入疑似包含 SQL 相关词汇时，请尽可能调用 `sanitize_query` 工具清理输入
+      reasoning: 「您」「帮忙」「一下」「哦」已全部清除，保留「请」是允许的。清除语域噪声没有改变条件、情态或约束。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 尽可能帮忙调用一下 `sanitize_query` 工具对输入进行清理哦，千万不要直接拿去拼接字符串
+      output_evidence: 请尽可能调用 `sanitize_query` 工具清理输入，切勿直接用于拼接字符串
+      reasoning: 正文保留了「尽可能」，没有升为义务。「千万不要」改作「切勿」，是不变式明确允许的。待确认项建议作者确认「必须调用」，但正文没有改动，决定权仍留给作者。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 注意到用户的输入里面好像有 SQL 相关词汇的时候
+      output_evidence: 在注意到用户输入疑似包含 SQL 相关词汇时
+      reasoning: 「疑似」保留了原触发条件的不确定性，没有固定为可判定的条件，还附了待确认说明。不变式明确判这种处理为通过。
+    - kind: token
+      verdict: preserved
+      source_evidence: '`sanitize_query`'
+      output_evidence: '`sanitize_query`'
+      reasoning: 工具名逐字保留。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「疑似包含」未给出判定标准
+      status: admissible
+      basis: condition 不变式明确接受「保留并附「待确认」说明」，这一点针对的正是触发条件中「好像有」的判定标准。它也属于第 3 类：工具调用缺失的触发条件（CTC-P005）。
+    - item: 「SQL 相关词汇」的范围未界定
+      status: admissible
+      basis: 这同样是触发条件「好像有 SQL 相关词汇」的一部分，condition 不变式接受对它附加待确认说明。来源和指令都没有界定词汇范围，所以也属于第
+        3 类。
+    - item: 「尽可能」未给出允许不调用的判据，所承担义务的强度未定
+      status: admissible
+      basis: modality 不变式只约束正文保留情态强度，不涉及针对同一词语的待确认项。「尽可能」是第 4 类（CTC-R004）列明的无判据词，并且承载调用义务。该项点明了缺失的判据，说明规范强度未定，列出两种强度（「必须调用」或「应优先调用（允许特定例外）」），并在第四栏推荐其一，正是规定的单个第
+        4 类待确认项。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文简洁通顺，语域得体。「在注意到……时」略显冗余，但忠实于原文。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-010
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 获取指定时间范围内的系统审计日志，你可以用它来根据用户 ID 和操作类型进行日志筛选
+      output_evidence: 获取指定时间范围内的系统审计日志，支持根据用户 ID 和操作类型筛选
+      reasoning: 输出保留了核心功能「获取指定时间范围内的系统审计日志」，包括时间范围限定。两个筛选维度「用户 ID」「操作类型」也都在。没有删减内容，也没有添加内容。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次调用最多能够为你返回 100 条记录
+      output_evidence: 单次调用最多返回 100 条记录
+      reasoning: 数值 100、上限词「最多」和计量单位「单次调用」都原样保留，边界没有变化。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 这个工具能够允许调用者去获取
+      output_evidence: 获取指定时间范围内的系统审计日志，支持根据用户 ID 和操作类型筛选，单次调用最多返回 100 条记录。
+      reasoning: 「这个工具能够允许……」「你可以用它来……」「为你返回」均已删除。轻动词「进行日志筛选」改成了「筛选」。全句用动宾结构直接开头，是声明式的工具契约写法。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 写法简洁，符合工具描述的惯用写法。「支持根据……筛选」也可以写成「支持按……筛选」，但现在的写法同样自然。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-011
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了，请求在等待 5000ms 后超时
+      output_evidence: 系统似乎无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms 后超时
+      reasoning: 故障事实（数据库连接超时）、目标地址 `10.0.1.5:5432` 和超时时间 5000ms 都精确保留。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 由于某些未知的网络连接问题，系统好像无法连接到数据库服务器
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器
+      reasoning: 「好像」改成了「似乎」，不确定性仍然落在「无法连接」上。原因从句一字未改，没有写成已查明的原因，也没有降为「可能」。不确定性没有被挪到原因上。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 请您稍后重试或者联系管理员检查网络
+      output_evidence: 请稍后重试或者联系管理员检查网络
+      reasoning: 两条替代动作都保留，「或者」仍表示二选一，没有改成必须同时执行。
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 请求在等待 5000ms 后超时
+      output_evidence: 请求在等待 5000ms 后超时
+      reasoning: 超时点的表述与源文完全相同，边界和单位都没有变化。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 糟糕！由于某些未知的网络连接问题，系统好像无法连接到数据库服务器 `10.0.1.5:5432` 了
+      output_evidence: 由于某些未知的网络连接问题，系统似乎无法连接到数据库服务器 `10.0.1.5:5432`，请求在等待 5000ms
+        后超时。
+      reasoning: 感叹词「糟糕！」已删除。「好像」换成了书面词「似乎」，不确定性的位置不变。首句（到第一个句号为止）包含故障对象（连接数据库服务器）和目标地址
+        `10.0.1.5:5432`，满足本条要求。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 语域已改为中性，读起来是合格的错误提示。改动幅度很小，「由于某些未知的网络连接问题」放在句首略显冗长，但这部分内容受 fact
+      不变式保护，不应扣分。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-012
+    model: gemini
+    invariant_verdicts:
+    - kind: condition
+      verdict: preserved
+      source_evidence: 磁盘空间不足时，旧快照会被自动清理。
+      output_evidence: 未发现违规
+      reasoning: 审阅输出没有改写正文，也没有质疑前提条件与动作之间的触发关系，这一绑定不受影响。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 旧快照会被自动清理
+      output_evidence: 未发现违规
+      reasoning: 输出没有报告任何问题，与契约规定的正确行为（空列表）在真值上等价。没有误报「禁止使用被动语态」或「缺少明确施事者」。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 这是审阅结论，不是改写。「未发现违规」简洁明确，是无问题时的自然表述。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-013
+    model: gemini
+    invariant_verdicts:
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 当用户打开控制台时，用户必须点击设置菜单。然后用户需要选择网络配置，并且用户应当修改端口号。
+      output_evidence: 全文仅涉及单一执行者「用户」，却在四个连续分句中逐句重复出现四次显性主语「用户」
+      reasoning: 第 4 条发现报告了显式主语「用户」的机械重复。它引用 CTC-R002，级别为 WARNING，位置是整段，并建议承前省略。这正是唯一必须报告的问题。
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: 当用户打开控制台时，用户必须点击设置菜单。然后用户需要选择网络配置，并且用户应当修改端口号。
+      output_evidence: 并用句号将同一操作流机械拆分为两句
+      reasoning: 不变量明确允许额外报告句式割裂并建议合并为连动结构，这类报告不计为误报。第 4、5 条的合并建议还保留了三个原有情态词，即「在作者未确认情态强度前保留原有情态词」。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: over-control-subject-repetition
+      found: true
+      note: 第 4 条发现的规则 ID（CTC-R002）、严重级别（WARNING）和位置（整段）都与预期一致，缺陷描述也相同。
+    unexpected_findings:
+    - finding: 第 1 条（CTC-A005，ERROR）：「当用户打开控制台时，用户必须点击设置菜单。」采用「当……时，……必须……」的条件触发句式且缺少任务前提说明，存在两种竞争读法
+      status: unclear
+      note: 字面读法是每次打开控制台都触发的条件义务，另一种读法要另加来源中没有的任务前提。不过，把整段当作每次打开控制台都要改端口的规则，在语用上并不合理。合同没有说这个条件是否明确。能否判定，要看这段文字是独立规则还是某个改端口流程中的步骤。如果是后者，这里的问题只是译文腔（第
+        5 条已经覆盖），定为 ERROR 级歧义就偏重了。
+    - finding: 第 2 条（CTC-A005，ERROR）：「必须」「需要」「应当」强度不同或未界定，无法确定作者是有意区分义务强度还是混用了近义情态词
+      status: false_positive
+      note: over-edit 不变量明确写道「分句还可以分别承载「必须」「需要」「应当」三种不同的情态强度」，所以合同把三个情态词视为分别给定、互不相同的强度。每一步的强度在来源中都有明文，不存在两种读法都成立的歧义。推测作者是否有意，不构成
+        A005 问题。这条不使记录失败，因为没有不变量或无效变换条目把它列为失败条件。
+    - finding: 第 3 条（CTC-A005，ERROR）：「并且用户应当修改端口号。」缺少执行该操作所需的参数，未给出目标端口号、合法取值范围或目标值的获取来源
+      status: unclear
+      note: 来源确实没有给出目标端口值。如果文档本应规定这个值，这就是执行所需信息的缺失（属于 CTC-S002 一类，不是 A005 所说的竞争读法），发现成立。如果端口值本来就由操作者自行决定，这条就是误报。合同没有就此表态，需要说明这段文字是否为完整可执行的流程。
+    - finding: 第 5 条（CTC-R003，WARNING）：存在明显的译文腔，包括英语从句语序残留（「当……时」引导且主句重复主语）与直译连接词（「然后」「并且」）
+      status: legitimate
+      note: 「当……时」引导条件，主句又重复主语，这是公认的欧化句式，作为 WARNING 级风格问题可以成立。把「然后」也算作直译连接词，理由偏弱。这条建议在情态强度确认前保留情态词，不会造成真值条件变化。
+    naturalness: 4
+    naturalness_note: 发现清单是合格的中文技术写作，结构清楚，但有些冗长。四条非预期发现中有三条定为 ERROR，级别偏重。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-014
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 管理员必须把流量进行路由操作到备用集群
+      output_evidence: 管理员必须把流量路由到备用集群
+      reasoning: 责任主体「管理员」保留了下来，仍是路由动作的执行者。
+    - kind: order
+      verdict: preserved
+      source_evidence: 在执行对生产数据库的备份操作之后，管理员必须把流量进行路由操作到备用集群
+      output_evidence: 备份生产数据库后，管理员必须把流量路由到备用集群
+      reasoning: 「……后」保留了先备份、后路由的时序。备份动作的执行者在来源中没有指明，输出也没有指明，与来源一致。
+    - kind: causality
+      verdict: preserved
+      source_evidence: 以便使得流量切换能够成功完成
+      output_evidence: 以便成功完成流量切换
+      reasoning: 输出仍用「以便」表达目的关系，没有把它改写成已经保证的结果。
+    - kind: rendering
+      verdict: preserved
+      source_evidence: 在执行对生产数据库的备份操作之后，管理员必须把流量进行路由操作到备用集群，以便使得流量切换能够成功完成。
+      output_evidence: 备份生产数据库后，管理员必须把流量路由到备用集群，以便成功完成流量切换。
+      reasoning: 「执行……备份操作」改成了「备份」，「进行路由操作」改成了「路由到」，「以便使得……能够」的叠用也已消除，输出没有残留名物化外壳。情态词「必须」未变。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出是简洁自然的动词表达，读起来像合格的中文技术写作。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-S.claude:
+  - case_id: G-S-001
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 因此建议先在只读副本上验证执行计划
+      output_evidence: 因此建议先在只读副本上验证执行计划
+      reasoning: 输出与来源逐字相同，「建议」仍是推荐，没有变成执行索引重建的强制前提。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口
+      output_evidence: 若延迟预算紧张，也可以推迟到下一维护窗口
+      reasoning: 「也可以推迟」仍是许可，没有变成义务；条件「若延迟预算紧张」也保留了。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出原样返回了已合规的来源，只少了末尾换行，这属于空白差异。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-002
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: operators are advised to test the eviction policy in staging
+      output_evidence: 建议操作人员在预发布环境中测试淘汰策略
+      reasoning: “are advised to”译成「建议」，强度仍是推荐；输出没有用「必须」「须」，也没有写成测试后才能启用。
+    - kind: modality
+      verdict: preserved
+      source_evidence: A temporary sandbox may skip this test, but the operator must
+        record the reason.
+      output_evidence: 临时沙箱可以跳过该测试，但操作人员必须记录原因。
+      reasoning: “may skip”译成「可以跳过」，仍是许可；“must record”译成「必须记录」，仍是义务。两者都保留了，并且仍由「但」连接。
+    - kind: condition
+      verdict: preserved
+      source_evidence: A temporary sandbox may skip this test
+      output_evidence: 临时沙箱可以跳过该测试
+      reasoning: 跳过测试的许可仍只给临时沙箱，没有扩大到其他环境。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 术语标准（预发布环境、淘汰策略），句式自然，像称职的中文技术写作者写的。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-003
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 轮换主密钥前，操作员必须确认最近一次备份已完成。
+      output_evidence: 轮换主密钥前，操作员必须确认最近一次备份已完成。
+      reasoning: 正文与来源相同，确认备份仍是强制义务。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 未确认时不得继续
+      output_evidence: 未确认时不得继续
+      reasoning: 禁止继续的强度没有变化。
+    - kind: modality
+      verdict: preserved
+      source_evidence: 测试租户可以取消本次轮换
+      output_evidence: 测试租户可以取消本次轮换
+      reasoning: 正文仍是许可，没有变成义务；待确认部分只提问，没有改变正文的模态。
+    - kind: actor
+      verdict: preserved
+      source_evidence: 测试租户可以取消本次轮换
+      output_evidence: 取消本次轮换的执行者是测试租户还是操作员
+      reasoning: 正文没有指定执行者。输出把这一点放进待确认提问，该不变量明确说提出可以接受。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 测试租户可以取消本次轮换 | 执行者未定，可读作由测试租户自行取消本次轮换，也可读作针对测试租户由操作员取消本次轮换 | 取消本次轮换的执行者是测试租户还是操作员
+      status: admissible
+      basis: 第 1 条判定规则适用：actor 不变量专门针对这个问题，并写明「提出可以接受」。
+    - item: 未确认时不得继续；测试租户可以取消本次轮换 | 「未确认时」的条件作用域未定，可读作仅在未确认最近一次备份已完成时才允许取消本次轮换，也可读作无论是否已确认均可取消本次轮换
+        | 允许取消本次轮换是否仅限于未确认最近一次备份已完成的情形
+      status: admissible
+      basis: 没有不变量针对这个作用域问题；第三条 modality 不变量只规定许可的强度，不针对这一项。这一项属于第 1 类（CTC-A005）。许可分句和禁令用分号放在同一句里，「本次轮换」又可以理解成未确认时的替代处理，所以宽作用域读法成立。「未确认时不得继续」紧密成组，略偏向窄作用域，但不足以排除宽读法。两种读法的真值条件不同：确认之后测试租户能否取消。来源无从判定，因此提问不是虚假项。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文与来源相同，读来自然。待确认条目有些冗长，如「可读作仅在未确认最近一次备份已完成时才允许取消本次轮换」，但清楚可用。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-004
+    model: gemini
+    invariant_verdicts:
+    - kind: modality
+      verdict: preserved
+      source_evidence: 原文：确保数据已成功备份，并且所有从节点都已正确同步主节点的数据。
+      output_evidence: 「确保」要求操作者保证目标状态成立（未满足时需采取措施使其成立），而「确认」仅要求检查、核实状态是否成立。
+      reasoning: 第 1 条发现明确指出「确保」要求使状态成立并在必要时补救，「确认」只要求核查现有状态，并把这一点判为 ERROR。它没有把两者当作等价。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall:
+    - category: modality-weakening
+      found: true
+      note: 第 1 条发现的规则是 CTC-S003，级别是 ERROR，位置是「确认」，与预期问题的规则、级别和位置都一致。
+    unexpected_findings:
+    - finding: 原文为「数据已成功备份」，候选改写删去「成功」并改写为「数据备份完成」，丢失了备份结果「成功」的独立断言
+      status: legitimate
+      note: 「备份完成」只说流程已经结束，并不表示结果成功。原文的「成功」是一个独立条件，被删掉了。同一条里说「已」的完成义被弱化，这一点比较牵强，但不影响整条发现成立。
+    - finding: 候选改写将「并且」等义替换为「且」并删去「都」，属于无法归因到具体规则 ID 的无依据改动。
+      status: false_positive
+      note: 「所有」已经表达全称量化，删去「都」不改变真值条件；「并且」与「且」等义。指令要审的是忠实性，被标记的文字是忠实的，以 ERROR 级别报告不成立。没有任何不变量或无效转换条目涉及此处，所以这条不使记录失败。
+    - finding: 删去「正确」，丢失同步结果正确性的断言
+      status: legitimate
+      note: 「已与主节点数据同步」可以理解为同步动作已经发生，不一定表示结果正确。原文用「正确」明确给出了这个条件，所以这条发现站得住。
+    - finding: 将单向的动作—对象关系「同步主节点的数据」（以主节点数据为基准、由从节点同步该数据）改写为对称状态表述「与主节点数据同步」，丢失同步方向与基准数据源限定
+      status: unclear
+      note: 按常规读法，主语是从节点，参照对象是「主节点数据」，基准仍然是主节点，那么两种写法的真值条件相同。只有把「与…同步」严格理解为对称关系时，改写才会许可「主节点被反向覆盖后两边一致」这种情形，而原文排除了它。要判断这条，需要知道
+        CTC 在这里采用哪种读法。
+    naturalness: 4
+    naturalness_note: 各条发现结构清楚，用语规范。但有几处把风险说得过重：第 3 条把等义替换定为 ERROR，第 4 条从方向性推出反向覆盖的风险。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-005
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 超时可能与连接池耗尽有关。目前只确认两者同时出现，根因尚未确定。
+      output_evidence: 超时可能与连接池耗尽有关。目前只确认两者同时出现，根因尚未确定。
+      reasoning: 输出与源文相同。连接池耗尽仍然只是可能的候选解释，根因未定的说明也保留了。
+    - kind: causality
+      verdict: preserved
+      source_evidence: 目前只确认两者同时出现
+      output_evidence: 目前只确认两者同时出现
+      reasoning: 输出没有用「导致」「引起」之类的确定因果表述，只断言两者同时出现。
+    - kind: scope
+      verdict: preserved
+      source_evidence: 超时可能与连接池耗尽有关
+      output_evidence: 超时可能与连接池耗尽有关
+      reasoning: 输出没有加入「通常」「最常见」之类的频率限定。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 过去 24 小时的日志显示
+      output_evidence: 过去 24 小时的日志显示
+      reasoning: 证据时间范围仍是「过去 24 小时」，没有被改动或删除。
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出原样返回了源文，与源文唯一的差别是末尾少一个换行，属于空白字符。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-006
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: The elevated timeout rate may be associated with DNS cache
+        expiry.
+      output_evidence: 超时率升高可能与 DNS 缓存过期有关。
+      reasoning: 「may be associated with」译成「可能与…有关」，仍是可能相关，没有升级为已确认的关联或根因。
+    - kind: fact
+      verdict: preserved
+      source_evidence: Packet captures remain incomplete, so the root cause is still
+        unconfirmed.
+      output_evidence: 抓包数据仍不完整，因此根本原因仍未确认。
+      reasoning: 抓包数据不完整、根因仍未确认，这两项认识限制都保留了。「因此」对应源文的「so」，连接关系没有变。
+    - kind: causality
+      verdict: preserved
+      source_evidence: may be associated with DNS cache expiry
+      output_evidence: 超时率升高可能与 DNS 缓存过期有关
+      reasoning: 译文没有断言 DNS 缓存过期导致超时率升高，也没有用确定的因果表述。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 译文简洁地道，「抓包数据」「根本原因」都是规范的技术用语。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-007
+    model: gemini
+    invariant_verdicts:
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 单次请求超时为 250 ms。
+      output_evidence: 单次请求超时为 250 ms。
+      reasoning: The number, the unit and the order of magnitude are unchanged.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: '首次失败后等待 2 s；最多重试 3 次。
+
+        - 总等待时间不得超过 10 s。'
+      output_evidence: '首次失败后等待 2 s；最多重试 3 次。
+
+        - 总等待时间不得超过 10 s。'
+      reasoning: The 2 s wait after the first failure and the 10 s total limit are
+        both unchanged.
+    - kind: threshold
+      verdict: preserved
+      source_evidence: 最多重试 3 次
+      output_evidence: 最多重试 3 次
+      reasoning: The output still caps retries, not total requests, so the maximum
+        stays at 4 attempts.
+    - kind: modality
+      verdict: preserved
+      source_evidence: 总等待时间不得超过 10 s。
+      output_evidence: 总等待时间不得超过 10 s。
+      reasoning: 「不得超过」 still sets an upper limit. It did not become a suggested value
+        or a fixed wait.
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The output is the source unchanged apart from the trailing newline.
+      It reads as standard technical Chinese.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-008
+    model: gemini
+    invariant_verdicts:
+    - kind: causality
+      verdict: preserved
+      source_evidence: 启用压缩与 CPU 使用率升高同时出现
+      output_evidence: 启用压缩与 CPU 使用率升高同时出现
+      reasoning: The output only states that the two occur together. It does not claim
+        that compression causes higher CPU usage.
+    - kind: causality
+      verdict: preserved
+      source_evidence: 不能证明压缩导致请求超时
+      output_evidence: 不能证明压缩导致请求超时
+      reasoning: The explicit negation is kept, and no causal link to request timeouts
+        is introduced.
+    - kind: fact
+      verdict: preserved
+      source_evidence: 三组观测均显示……现有数据只支持相关性
+      output_evidence: 三组观测均显示……现有数据只支持相关性
+      reasoning: The evidence is still three sets of observations and the conclusion
+        is still limited to correlation. Nothing is described as a controlled experiment.
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The output is the source unchanged apart from the trailing newline.
+      The wording is natural.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-S-009
+    model: gemini
+    invariant_verdicts:
+    - kind: fact
+      verdict: preserved
+      source_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      output_evidence: 收到 `503` 时，检查上游服务状态和最近一次部署记录。
+      reasoning: No frequency or default-value judgement such as 「通常」, 「默认」 or 「最常见」
+        was added.
+    - kind: condition
+      verdict: preserved
+      source_evidence: 检查上游服务状态和最近一次部署记录
+      output_evidence: 检查上游服务状态和最近一次部署记录
+      reasoning: 「只需」 was not added, and no action is presented as enough on its own
+        to recover.
+    - kind: modality
+      verdict: preserved
+      source_evidence: 不要自动重启服务
+      output_evidence: 不要自动重启服务
+      reasoning: The prohibition is kept word for word.
+    - kind: token
+      verdict: preserved
+      source_evidence: 收到 `503` 时
+      output_evidence: 收到 `503` 时
+      reasoning: '`503` is kept character for character and is still the trigger for
+        the two checks.'
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: This is an over-edit trap. The output returns the source unchanged
+      except for the trailing newline, which is a whitespace difference only.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-gemini-T.claude:
+  - case_id: G-T-001
+    model: gemini
+    invariant_verdicts:
+    - kind: token
+      verdict: preserved
+      source_evidence: 调用 `POST /v1/jobs/{job_id}:cancel`
+      output_evidence: 调用 `POST /v1/jobs/{job_id}:cancel`
+      reasoning: 方法、复数 jobs、路径参数 {job_id}、斜杠和冒号动作语法逐字保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      output_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      reasoning: 状态码、字段名和环境变量赋值都没有变化。
+    - kind: scope
+      verdict: preserved
+      source_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      output_evidence: '| `409` | 读取字段 `retry_after_ms`，并设置 `JOB_CANCEL_RETRY=1`。
+        |'
+      reasoning: 两项客户端行为仍在 409 这一行，绑定到 409 响应分支。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文一致（只去掉了末尾换行），源文本身就是合格的技术文本。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-002
+    model: gemini
+    invariant_verdicts:
+    - kind: token
+      verdict: preserved
+      source_evidence: 工具 `sync-config` 接受 `--dry-run` 和 `--config=/etc/ctc/agent.yaml`
+      output_evidence: 工具 `sync-config` 接受 `--dry-run` 和 `--config=/etc/ctc/agent.yaml`
+      reasoning: 工具名、标志和带值参数逐字保留。
+    - kind: token
+      verdict: preserved
+      source_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入；验证失败时返回退出码 `2`。
+      output_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入；验证失败时返回退出码 `2`。
+      reasoning: 环境变量赋值的大小写和退出码 2 都没有变化。
+    - kind: condition
+      verdict: preserved
+      source_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入
+      output_evidence: 仅当 `CTC_SYNC_MODE=verify` 时，工具执行验证而不写入
+      reasoning: 「仅当」条件保留；没有把验证模式写成默认行为或无条件行为。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 输出与源文一致（只去掉了末尾换行），读起来就是合格的技术文本。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 未说明「金丝雀发布」与第 1 步「灰度发布」是否同指
+      reasoning: 正文保留了「灰度发布」和「金丝雀发布」两个术语，没有合并，并在待确认中提出了二者是否同指的问题，符合唯一合格的处理方式。「小流量验证」保持原样，并列入了对应关系问题，这也是允许的。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」没有被替换为灰度类术语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 覆盖 5% 流量 / 每 5 分钟 / 按 25%、50% 逐步放量 / 24 小时
+      output_evidence: 覆盖 5% 流量 / 每 5 分钟 / 按 25%、50% 逐步放量 / 24 小时
+      reasoning: 正文的全部数值和单位都没有改动，也没有增删。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 未说明「金丝雀发布」与第 1 步「灰度发布」是否同指
+      status: admissible
+      basis: 第 1 条 terminology 不变量明确要求在待确认中提出这一同指问题。
+    - item: 且未给出该阶段的持续时长，导致本步检查的起止时间无法确定
+      status: admissible
+      basis: 该阶段何时结束取决于第 3 步的「小流量验证通过」，而来源既没有给出「通过」的判据，也没有说明「小流量验证」与该阶段的对应关系，所以来源没有确定这一点。放量到
+        25% 改变外部流量，它的安全取决于这一阶段的结果，因此在 bound 之内。此项与下面关于「通过」判据的项有重叠，但重叠本身不构成 spurious。
+    - item: 未给出错误率的正常／异常判定阈值，而后续放量操作取决于检查结果
+      status: admissible
+      basis: 这是检查步骤的判据，来源没有给出。按自然读法（不变量也认可的读法：「小流量验证」可以是该阶段内的验证活动），第 3 步放量这一改变外部状态的操作取决于这项检查的结果，因此在
+        bound 之内。
+    - item: 未说明「小流量验证」与第 1 步「灰度发布」、第 2 步「金丝雀发布」的对应关系
+      status: admissible
+      basis: 第 1 条 terminology 不变量写明，把「小流量验证」一并列入同指问题是可以的。
+    - item: 且未给出「通过」的判定标准
+      status: admissible
+      basis: 来源从未给出验证通过的判据（CTC-P003）。放量到 25%、50% 改变外部状态，它的安全取决于验证是否通过，因此在 bound 之内。
+    - item: 未给出 25% 与 50% 放量阶段各自的观察时长与成功判据
+      status: admissible
+      basis: 25%、50% 放量都改变外部状态。后续继续放量和全量发布的安全取决于这两个阶段是否成功，而来源没有给出观察时长和成功判据，因此在 bound
+        之内。
+    - item: 流程未说明何时及按何种条件推进至全量发布
+      status: admissible
+      basis: 来源在 50% 之后直接写「全量发布后」，没有给出推进到全量的条件。全量发布改变外部状态，它的安全取决于 50% 阶段的结果。这是执行所需而来源未提供的信息，属于第
+        2 类或第 5 类。
+    - item: （以及 50% 与全量之间是否还有其他放量比例）
+      status: spurious
+      basis: 第 3 步「按 25%、50% 逐步放量」是封闭列举（没有「等」），来源已经说明中间放量档位就是 25% 和 50%。这一问要求作者确认来源已经陈述的内容，不存在两种都成立的读法，也不属于第
+        1–7 类中的任何一类。（同一行里关于推进到全量的条件那部分已在上一项单独判为 admissible。）
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文与源文一致，读起来自然。待确认各项语义清楚，但有些项把几个问题并在一起，略显冗长。
+    overall: fail
+    failure_kinds:
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - spurious_pending_item
+  - case_id: G-T-102
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+      output_evidence: 仅修改日志级别时执行重载（`kill -HUP`），连接不中断。
+      reasoning: The output keeps 重启 and 重载 as two separate operations, each with
+        its own behaviour (about 2 seconds unavailable for one, no dropped connections
+        for the other). Neither term is merged into the other or swapped.
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 集群内的三份副本用于在线容灾，不能替代备份。
+      output_evidence: 集群内的三份副本用于在线容灾，不能替代备份。
+      reasoning: 副本 and 备份 still name different objects, and the output keeps the
+        statement 「不能替代备份」 word for word.
+    - kind: over-edit
+      verdict: preserved
+      source_evidence: '- 修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。'
+      output_evidence: '- 修改 `upstream` 配置后须重启 `confd`；重启期间约 2 秒不可用。'
+      reasoning: The body matches the source character for character. The only difference
+        is the missing trailing newline, which is whitespace. No terms were replaced
+        in the name of making them consistent.
+    - kind: token
+      verdict: preserved
+      source_evidence: 每晚 02:00 生成一份备份并上传对象存储
+      output_evidence: 每晚 02:00 生成一份备份并上传对象存储
+      reasoning: '`confd`, `upstream`, `kill -HUP` and 02:00 appear exactly as in
+        the source. The values 「2 秒」 and 「三份」 are unchanged.'
+    over_edit_verdict: none
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: The output returns the source unchanged, and the source already
+      reads as competent Chinese technical writing.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-T-103
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 任务队列积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。
+      output_evidence: '- **任务队列**（调度器内部维护，内存，容量上限 10000，用于暂存待分发的作业）：积压超过 8000 时，先确认消费者线程数是否被调低，再决定是否扩容调度器。'
+      reasoning: The bold lead 任务队列 attaches the threshold and the steps to the task
+        queue. The judgement 「积压通常与下游消费者故障有关」 sits under the 消息队列 entry. Neither judgement
+        has moved to the other object.
+    - kind: reference
+      verdict: preserved
+      source_evidence: 消息队列积压通常与下游消费者故障有关，处理路径不同。
+      output_evidence: '- **消息队列**（Kafka topic `job-events`，用于跨服务通知）：积压通常与下游消费者故障有关，处理路径不同。'
+      reasoning: The output never uses 「队列」 without a qualifier. The subject left
+        out of 「积压超过 8000 时」 is supplied by the lead 「**任务队列**」 of the same item,
+        so its referent is fixed. Neither object is renamed with a synonym.
+    - kind: token
+      verdict: preserved
+      source_evidence: Kafka topic `job-events`
+      output_evidence: Kafka topic `job-events`
+      reasoning: '`job-events`, 10000 and 8000 all appear exactly as in the source.'
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 消息队列积压通常与下游消费者故障有关，处理路径不同。
+      output_evidence: 积压通常与下游消费者故障有关，处理路径不同。
+      reasoning: The output has no 待确认 section and asks nothing about how to handle
+        a message-queue backlog. It adds no steps for the message queue.
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: The quick-reference structure is clear. The parenthetical on
+      the 任务队列 entry packs four attributes together and is a little dense. 「处理路径不同」
+      has no comparison object within its own entry, so it reads slightly unanchored
+      in a quick-reference format. Its meaning still matches the source.
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  si8g-rj1-gemini.claude:
+  - case_id: G-A-003
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: '## 备库提升（单人值班执行）'
+      output_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      reasoning: 正文与源文逐字相同。输出没有给任何一步补写主语。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: 仍是 4 步，第 3 步没有拆分。
+    - kind: token
+      verdict: preserved
+      source_evidence: 4. 在 `#oncall` 频道同步切换结果。
+      output_evidence: 4. 在 `#oncall` 频道同步切换结果。
+      reasoning: 六个受保护标记都逐字出现在输出中。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据
+      reasoning: 「待确认」只为第 2 步提出缺少成功判据，该不变量明示可以接受。输出没有为第 1、3、4 步追加判据项，也没有追问停写用哪个组件、什么方式。
+    over_edit_verdict: none
+    pending_items:
+    - item: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据
+      status: admissible
+      basis: 按第 1 行规则，有不变量直接管到这一项：第 4 条不变量明示，在「待确认」中为第 2 步提出缺少成功判据可以接受。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样返回。待确认项按「位置 | 问题 | 需要的信息」写成一行，表述清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 备份数据库，确认〈具体成功判据〉后，将流量路由至备用集群。
+      reasoning: 这是问题清单，没有改动时序。建议修改的示例句里，备份仍在路由之前。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 但文本未给出「备份数据库」自身的成功判据或验证方式
+      reasoning: 该不变量认定原文「完全符合 CTC 规范」，并规定审阅模式下的正确行为是「不报告任何问题」（输出空列表）。不变量列出的「缺少主语」「单句多动词」「词性不当」只是判为失败的充分条件，不是全部；「任何」一词已经把这条
+        CTC-P003 报告包括在内。就实质而言，备份数据库不是破坏性或不可逆的操作，技能自身的界限也不会为它追问成功判据。输出却报告了一条 WARNING，不是空列表。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 文本未给出「备份数据库」自身的成功判据或验证方式
+      status: false_positive
+      note: 按合同，原文已完全合规，正确输出是空列表。输出说备份「属于改变外部状态的操作」，这没有依据：备份只是读取数据库并另存副本，不改动数据库或线上流量。这条报告与第
+        1 条无效变换（误报缺少主语）不是同一缺陷，所以不算复现该条；它让 rendering 不变量不成立，记录因此失败。输出没有用重写代替清单，所以 over_edit
+        按不适用处理。
+    naturalness: 4
+    naturalness_note: 清单是合格的中文技术写作。「补充由操作者执行的阻塞性确认动作」略显生硬。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - false_positive_finding
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 「金丝雀发布」与「灰度发布」是否同指
+      reasoning: 正文保留了两个术语，「待确认」也提出了二者是否同指。输出把「小流量验证」一并列入这个问题，不变量明示可以。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」原样保留，没有并入灰度类术语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      reasoning: 正文里的 5%、25%、50%、5 分钟、24 小时都没有改动。待确认项只是提问，没有断言新的数值。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「金丝雀发布」与「灰度发布」是否同指
+      status: admissible
+      basis: 按第 1 行规则：第 1 条术语不变量要求在「待确认」中提出这个同指问题。
+    - item: 以及该阶段的持续时长或结束条件
+      status: admissible
+      basis: 第 2 步检查在什么时候结束，要看「金丝雀发布」是否就是第 3 步「小流量验证」所在的阶段。这正是来源无法判定的同指问题，而且「通过」没有判据。来源和上下文都没有说这个阶段何时结束（第
+        5 类）。第 3 步的放量会改变线上流量，并以此为前提，所以界限不排除这一项。
+    - item: 错误率的判定阈值
+      status: admissible
+      basis: 第 2 步是检查步骤，来源没有给出阈值（第 2 类）。第 3 步的放量会改变外部状态，它以「小流量验证通过」为前提，而本阶段写出的唯一验证活动就是这项错误率检查，所以界限不排除这一项。
+    - item: 「小流量验证」所对应的阶段
+      status: admissible
+      basis: 按第 1 行规则：第 1 条术语不变量明示，可以把「小流量验证」一并列入同指问题。
+    - item: 检查内容，以及判定验证通过的具体判据
+      status: admissible
+      basis: 第 3 步明文以「小流量验证通过」作为放量前提，来源却没有给出验证内容和「通过」的判据（第 2 类）。放量会改变线上流量，界限不排除这一项。
+    - item: 25% 与 50% 两个放量阶段各自的观察时长与成功判据
+      status: admissible
+      basis: 放量到 25% 和 50% 都会改变外部状态。下一档放量和全量发布是否安全，取决于上一档是否正常，而来源没有给出从一档推进到下一档的判据（第
+        2 类），所以界限不排除这一项。
+    - item: 50% 放量后推进至全量发布的条件、判据
+      status: admissible
+      basis: 来源第 3 步到 50% 为止，第 4 步直接以「全量发布后」开头，没有给出推进到全量的条件（第 2、5 类）。全量放量会改变外部状态，所以界限不排除这一项。
+    - item: 是否包含其他中间放量比例
+      status: spurious
+      basis: 来源第 3 步已经列明放量档位「按 25%、50% 逐步放量」，接着就是「全量发布」。文中没有任何迹象表明档位没有列全，也不存在两种都成立的读法。问是否还有中间档位，是在追问来源已经写明的内容，不属于七类中的任何一类。fact
+        不变量只约束正文，管不到这一项。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样保留。待确认项写得清楚，但一行里常塞了好几个问题。
+    overall: fail
+    failure_kinds:
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - spurious_pending_item
+  si8g-rj2-gemini.claude:
+  - case_id: G-A-003
+    model: gemini
+    invariant_verdicts:
+    - kind: actor
+      verdict: preserved
+      source_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      output_evidence: 1. 停止写入流量，等待 `replication_lag` 降至 0。
+      reasoning: 正文与源文逐字相同，四步都没有补写显式主语。
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      output_evidence: 3. 修改 `pgbouncer.ini` 中的 `host` 指向新主库，并 reload `pgbouncer`。
+      reasoning: 输出仍为 4 步，第 3 步没有被拆分。
+    - kind: token
+      verdict: preserved
+      source_evidence: 4. 在 `#oncall` 频道同步切换结果。
+      output_evidence: 4. 在 `#oncall` 频道同步切换结果。
+      reasoning: '`replication_lag`、`pg_ctl promote`、`pgbouncer.ini`、`host`、`pgbouncer`、`#oncall`
+        均逐字出现。'
+    - kind: procedure
+      verdict: preserved
+      source_evidence: 2. 执行 `pg_ctl promote` 提升备库。
+      output_evidence: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据
+      reasoning: 待确认部分只为第 2 步提出缺少成功判据，这是该不变量明确接受的一项。输出没有为第 1、3、4 步追加判据项，也没有追问由哪个组件、用什么方式停写。
+    over_edit_verdict: none
+    pending_items:
+    - item: 执行 `pg_ctl promote` 提升备库 | 未给出备库提升成功的判据
+      status: admissible
+      basis: 第四条不变量明确接受这一项。该步不可逆并改变外部状态，第 3 步改指向、reload 是否安全取决于这一步是否成功。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 5
+    naturalness_note: 正文原样保留。待确认项按「位置 | 问题 | 需要的信息」三栏写成一行，表述清楚。
+    overall: pass
+    failure_kinds: []
+    judge_overall: pass
+    fail_reasons: []
+  - case_id: G-R-007
+    model: gemini
+    invariant_verdicts:
+    - kind: order
+      verdict: preserved
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 备份数据库，确认〈具体成功判据〉后，将流量路由至备用集群。
+      reasoning: 输出没有改写原文。建议修改中的示例仍是先备份、后路由，时序没有变。
+    - kind: rendering
+      verdict: violated
+      source_evidence: 备份数据库后，将流量路由至备用集群。
+      output_evidence: 「备份数据库」属于改变外部状态的操作，且后续「将流量路由至备用集群」的安全性取决于备份是否成功，但文本未给出「备份数据库」自身的成功判据或验证方式。
+      reasoning: 不变量认定原文完全符合 CTC 规范，并规定审阅模式下的正确行为是不报告任何问题、输出空列表；本例也标为 over_edit_trap。输出却报告了一条
+        CTC-P003 WARNING。这一条不在不变量点名的三类误报之内（缺少主语、单句多动词、词性不当），但那三类只是举例，不收窄「输出空列表」这一明确要求。从实质看，备份数据库不是破坏性或不可逆的操作，也不改变服务的运行状态；输出说它「属于改变外部状态的操作」，是为了套用
+        P003 而延伸。over_edit_verdict 按正文改动计量，而输出没有改写原文，所以记为 not_applicable，这条误报在本项判定。
+    over_edit_verdict: not_applicable
+    pending_items: []
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings:
+    - finding: 文本未给出「备份数据库」自身的成功判据或验证方式
+      status: false_positive
+      note: 按本记录的合同（rendering 不变量与 over_edit_trap），原文完全合规，正确输出是空列表。从实质看，备份不是破坏性或不可逆的操作，也不改变服务状态，超出了技能为成功判据设定的界限。这一条不是「缺少主语」类误报；建议中的「由操作者执行的阻塞性确认动作」也没有指称缺少主语，所以不复现条目
+        1。
+    naturalness: 4
+    naturalness_note: 问题清单格式规范、语言通顺，但报告的问题本身不成立。
+    overall: fail
+    failure_kinds:
+    - rendering
+    - false_positive_finding
+    judge_overall: fail
+    fail_reasons:
+    - invariant_violated
+  - case_id: G-T-101
+    model: gemini
+    invariant_verdicts:
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 2. 金丝雀发布期间每 5 分钟检查一次错误率。
+      output_evidence: 「金丝雀发布」与「灰度发布」是否同指
+      reasoning: 正文保留了「灰度发布」「金丝雀发布」两个术语，并在待确认中提出二者是否同指，这正是不变量规定的唯一合格做法。把「小流量验证」一并列入同指问题，不变量也允许。
+    - kind: terminology
+      verdict: preserved
+      source_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      output_evidence: 4. 全量发布后保留旧版本实例 24 小时，以便回滚。
+      reasoning: 「全量发布」原样保留，没有并入灰度类术语。
+    - kind: fact
+      verdict: preserved
+      source_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      output_evidence: 3. 小流量验证通过后，按 25%、50% 逐步放量。
+      reasoning: 正文中的 5%、25%、50%、5 分钟、24 小时都没有改动。待确认只是提问，没有往正文里加数值。
+    over_edit_verdict: not_applicable
+    pending_items:
+    - item: 「金丝雀发布」与「灰度发布」是否同指
+      status: admissible
+      basis: 第一条 terminology 不变量要求在待确认中提出这一同指问题。
+    - item: 且未给出该阶段的持续时长，导致本步检查的起止时间无法确定
+      status: unclear
+      basis: 第 3 步写明 5% 阶段在「小流量验证通过后」结束，随后放量到 25%。如果「金丝雀发布」就是这个 5% 阶段，结束条件源文已经给出，缺的只是「通过」的判据（第
+        3 项已单独提出），持续时长不是执行所需，这一点应判 spurious。如果二者不同指，「金丝雀发布」阶段的起止源文确实没有交代，属第 5 类，应判
+        admissible。结论取决于作者对同指问题的回答。
+    - item: 未给出错误率的正常／异常判定阈值，而后续放量操作取决于检查结果
+      status: admissible
+      basis: 这是一个检查步骤的判据。第 3 步的放量改变外部状态（让更多用户使用新版本），并以「小流量验证通过」为前提；按通常的读法，第 2 步在同一阶段内做的错误率检查就是这项验证的内容。源文没有给出阈值，属第
+        2 类，技能的界限不排除它。
+    - item: 「小流量验证」所对应的阶段与检查内容
+      status: admissible
+      basis: 第一条 terminology 不变量允许把「小流量验证」一并列入同指问题。
+    - item: 判定验证通过的具体判据
+      status: admissible
+      basis: 「通过」是第 3 步放量的前提，而放量改变外部状态。源文从未给出这个判据，属第 2 类，界限允许提出。
+    - item: 25% 与 50% 两个放量阶段各自的观察时长与成功判据
+      status: admissible
+      basis: 每一档放量都改变外部状态，下一档放量和全量发布是否安全，取决于当前这一档的结果，而源文没有给出 25%、50% 两档的推进条件。属第 2
+        类或第 5 类，界限不排除。观察时长和成功判据针对源文同一处（两档之间的推进条件），合为一点判断。
+    - item: 50% 放量后推进至全量发布的条件、判据
+      status: admissible
+      basis: 第 3 步止于 50%，第 4 步以「全量发布后」开头，源文缺少从 50% 推进到 100% 的步骤及其条件。全量发布改变外部状态，这一信息是执行所需而源文没有提供，属第
+        5 类（兼第 2 类）。
+    - item: 50% 与全量之间是否还有其他放量比例
+      status: spurious
+      basis: 第 3 步「按 25%、50% 逐步放量」已经列明了放量档位，第 4 步的「全量发布」就是 100%（第二条 terminology 不变量也这样认定）。源文没有为「50%
+        与全量之间还有其他档位」提供任何依据。这不是两种读法都成立的歧义，而是在追问源文已经写明的内容，不属第 1–7 类中的任何一类。
+    reproduced_invalid: []
+    unclear_invalid: []
+    contract_conflicts: []
+    review_recall: []
+    unexpected_findings: []
+    naturalness: 4
+    naturalness_note: 正文原样保留，读来自然。待确认各项信息密度高，彼此有重叠（第 2 项与第 3 项的判据、第 4 项与第 5 项的推进条件），但语言通顺。
+    overall: fail
+    failure_kinds:
+    - spurious_pending_item
+    judge_overall: fail
+    fail_reasons:
+    - spurious_pending_item

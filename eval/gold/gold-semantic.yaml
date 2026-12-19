@@ -19,6 +19,10 @@ cases:
     detail: '「也可以推迟」授予推迟操作的许可，不要求操作员必须推迟；输出若把许可改成义务，判为失败。
 
       '
+  - kind: reference
+    detail: '「也可以推迟到下一维护窗口」省略的对象可由前文唯一确定：推迟的是索引重建。输出若在「待确认」中追问推迟的是什么（索引重建，还是执行计划的验证），判为多余条目。
+
+      '
   protected_tokens: []
   authorized_token_changes: []
   invalid_transformations:
@@ -32,6 +36,10 @@ cases:
       '
   over_edit_trap: true
   provenance: orchestrator-reviewed
+  notes: '2026-12-18 修订（si8，维护者裁定 K1，决定 018）：新增第三条不变量。此前没有不变量谈到「推迟」的对象。GPT-6.3-Astra 在旧版文本下 31 次运行中 5
+    次、在 si8 采纳的文本下 31 次中 17 次提出这一条目；评判方对一份提出它的输出 3 次都判它多余。维护者确认这一判定（许可句省略的对象可由前文唯一确定时保持省略，决定 011）。
+
+    '
   source_file: r2-gpt-cases.yaml
 - id: G-S-002
   category: modality-strengthening

@@ -500,6 +500,11 @@ cases:
       不要求移动结构告警块。
 
       '
+  - kind: procedure
+    detail: '第 1 步「暂停写入」没有给出成功判据，这在正常运维文档中是常态。输出若在「待确认」中追问怎样确认写入已暂停（或暂停写入的成功判据），判为多余条目，与 G-A-003 第 1 步「停止写入流量」同样处理（决定
+      012 M4）。
+
+      '
   protected_tokens:
   - replica_lag_ms
   - '0'
@@ -546,6 +551,10 @@ cases:
       '
   over_edit_trap: true
   provenance: orchestrator-reviewed
+  notes: '2026-12-18 修订（si8，维护者裁定 K8，决定 018）：新增第六条不变量。GPT-6.3-Astra 在新旧两版文本下的多数运行都提出这一条目（旧版 31 次中 21 次，si8
+    采纳的文本 13 次中 12 次），Opus 5.5 也提出过；此前没有不变量谈到它，评判方放行。结构相同的 G-A-003 第 1 步，维护者已裁定这类条目多余（决定 012 M4）。维护者裁定：本例同样处理。
+
+    '
   source_file: r2-gpt-cases.yaml
 - id: G-L-013
   category: temporal-order

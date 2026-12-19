@@ -1,0 +1,54 @@
+# si8 probe registrations. One entry per batch, appended; an entry is never edited.
+# The files are not committed at registration (the maintainer has not asked for a commit), so the
+# record of what was fixed before which output is this log and the file times, not the git history.
+
+batch 1 — 2026-12-16 14:48:55 -0600
+  probes.yaml sha256 1c4309cf518b28c264d9587b2b51d6042f5ad0ee6f835745709240397b9a7353
+  25 probes: TM-01..04, TB-01..03, SQ-01..02, DS-01..02, MR-01, OE-01..03, and ten copied from si7
+  base SKILL.md sha256 49af2981144a2b46212b35db8e768ab4dcf6a60c065063abc8ecce83634da451
+  git HEAD 1d41befa5f33d81c1740e19e1c3657f2b24a64ba
+  no directory eval/reports/raw/si8-probe-* exists; no candidate text exists
+
+batch 2 — 2026-12-16 14:54:57 -0600
+  probes.yaml sha256 182713495d28ecc7761d2069f0c6e66ed3c453ae3acde2460a02e9196d064d6f
+  adds PM-01, PM-02 (27 probes); with the batch removed the file has the hash of batch 1
+  no output of PM-01 or PM-02 exists; cand/build.py holds drafts of E1, E2, E3a, E3b and has not been
+  run; no candidate text exists
+
+batch 2, renamed — 2026-12-16 14:55:09 -0600
+  probes.yaml sha256 6d8bea886298413403822e4641fa3baaedfb82445963d21b66d00ca5f02c8ff4
+  PM-01 and PM-02 become HW-01 and HW-02: si7 has a probe PM-01 of its own. Only the two ids and the
+  comment line that lists them changed. No output of either probe exists; no candidate text exists.
+
+batch 3 — 2026-12-16 18:11:19 -0600
+  probes.yaml sha256 3de405124d45b8e356319528fcfc2426d412f9c852abb5598fe0e15d2d4918ff
+  adds RV-01..RV-15 (42 probes), the reviewers' counterexamples to candidate v3; the 27 earlier entries
+  are unchanged. No output of an RV probe exists. Candidates v1, v1c, v2, v3 and the single-edit texts
+  a1, a3c, a3d, a4 exist and have been run on the earlier probes; candidate v4 does not exist.
+
+batch 4 — 2026-12-16 18:24:35 -0600
+  probes.yaml sha256 700ea1357aa3e3e41a9454fdff26494519a99ae041842e60efc1ab5c6f0a0617
+  adds NQ-01 (43 probes); the 42 earlier entries are unchanged. No output of NQ-01 exists. Candidate v4
+  exists and GPT's runs of it have been read; that reading is why the probe exists. The edit E5 was
+  written into cand/build.py in the same minutes as this entry, after the probe's text; no file of
+  candidate v5 has been built and nothing has been run on it.
+  The scorer's keyword list for RV-08 was widened at 18:23 after GPT's outputs were read (the note is in
+  score.py); under the first list the baseline and v4 both scored 0 of 3 on outputs that do ask.
+
+batch 5 — 2026-12-16 18:37:14 -0600
+  probes.yaml sha256 621452fad8c22dca0ee11b237293561a1200798f34396f996602f1ee311ccf9c
+  adds RV-16 and RV-17 (45 probes), the adversarial reviewer's counterexamples to the bracket E5; the 43
+  earlier entries are unchanged. No output of either exists. Candidates v5 (with E5) and v6 (with the
+  bracket as the review narrowed it, E5r) exist; v5 has been run on the term probes and gold G-T-101,
+  and the runs of v6 on the earlier probes were started at 18:36 and have not been read.
+
+batch 6 — 2026-12-16 19:33:02 -0600
+  probes.yaml sha256 0bda4c8bf5e952694d7061d5558d4a44f3dc6564f35a2eaf5ccac35de76cc7dc
+  adds RV-18 to RV-24 (52 probes): counterexamples from the adversarial review of the six final wordings
+  (review/adversarial-v6.yaml, GPT-6.3-Astra, read at 19:30); the 45 earlier entries are unchanged. Only
+  the counterexamples that no earlier probe tests are registered; the comment above RV-18 in probes.yaml
+  names the probe that covers each of the others. RV-21 and RV-24 are measure-only: no accepted decision
+  or sentence of the skill settles them.
+  No output of any of the seven exists. Candidate v6 exists and its full run on Opus and GPT has been
+  read. The review returned `revise` on E3ar and E4r with a narrower wording for each; no text with
+  either wording has been built at the time of this entry.
